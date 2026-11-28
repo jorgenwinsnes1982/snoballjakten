@@ -230,6 +230,11 @@ body.playing #muteBtn{display:none}
 <script src="models/snowman.js"></script>
 <script src="models/stag.js"></script>
 <script src="models/bridge.js"></script>
+<script src="models/houses.js"></script>
+<script src="models/groomers.js"></script>
+<script src="models/props.js"></script>
+<script src="models/people.js"></script>
+<script src="snowfx/arch.js"></script>
 <script src="snowfx/config.js"></script>
 <script src="snowfx/pipeline.js"></script>
 <script src="snowfx/sky.js"></script>
@@ -826,8 +831,10 @@ function makeRock() {
     P_(new THREE.IcosahedronGeometry(.8, 0), C.snow, 0, .62, 0, .1, 1, 0, 1.08, .4, 1.0),
   ]);
 }
-const railProto = paint(new THREE.BoxGeometry(.08, .1, 1), C.wood);
-const postProto = merge([P_(new THREE.BoxGeometry(.13, 1.2, .13), C.wood, 0, .6, 0), P_(new THREE.BoxGeometry(.17, .08, .17), C.snow, 0, 1.24, 0)]);
+/* trackside props, pickups, sleigh and church modelled in Blender (tools/blender/props.py); null = use the hand-built one */
+const PROP = name => { const h = window.PROPS_PACK && window.PROPS_PACK[name]; return h ? packedGeo(h) : null; };
+const railProto = PROP('fenceRail') || paint(new THREE.BoxGeometry(.08, .1, 1), C.wood);
+const postProto = PROP('fencePost') || merge([P_(new THREE.BoxGeometry(.13, 1.2, .13), C.wood, 0, .6, 0), P_(new THREE.BoxGeometry(.17, .08, .17), C.snow, 0, 1.24, 0)]);
 function paintRGB(geo, r, g, b) {
   const q = geo.index ? geo.toNonIndexed() : geo, n = q.attributes.position.count, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = g; a[i * 3 + 2] = b; }
@@ -893,7 +900,7 @@ function makeLampWood() {
 }
 const CHALET_WIN = [[-2.2, 1.4, .9, 1.0], [2.2, 1.4, .9, 1.0], [-1.8, 3.9, .9, 1.0], [1.8, 3.9, .9, 1.0], [0, 6.0, .75, .85]];
 const CHURCH_WIN = [[0, 9.4, 1.25, 1.25, 1], [0, 6.6, .55, 1.3], [0, 3.8, .55, 1.3]];
-const torchProto = merge([P_(new THREE.CylinderGeometry(.045, .065, 1.95, 6), 0x3a2414, 0, .97, 0), P_(new THREE.CylinderGeometry(.13, .06, .26, 8), C.iron, 0, 2.0, 0),
+const torchProto = PROP('torch') || merge([P_(new THREE.CylinderGeometry(.045, .065, 1.95, 6), 0x3a2414, 0, .97, 0), P_(new THREE.CylinderGeometry(.13, .06, .26, 8), C.iron, 0, 2.0, 0),
   P_(new THREE.SphereGeometry(.3, 8, 6), C.snow, 0, 0, 0, 0, 0, 0, 1, .35, 1)]);
 const flameMat = new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color().setRGB(3.2, 1.25, .3), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 const flameCoreMat = new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color().setRGB(4.5, 3.2, 1.4), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
@@ -915,7 +922,13 @@ function makePlow() {    // orange snowplough truck: drive around it (blocks a l
     ...[[-.95, -1.3], [.95, -1.3], [-.95, 1.1], [.95, 1.1]].map(([x, z]) => P_(new THREE.CylinderGeometry(.42, .42, .3, 12), 0x16161a, x, .42, z, 0, 0, Math.PI / 2)),
     P_(new THREE.BoxGeometry(.5, .12, .25), 0x222222, 0, 2.5, 1.3), P_(new THREE.BoxGeometry(1.95, .12, .12), 0x222222, 0, .95, 2.06)]);
 }
+let bannerParts;
 function makeBanner(halfW) {   // string of lights + banner between two poles: duck under it
+  if (bannerParts === undefined) { const post = PROP('bannerPost'), cloth = PROP('bannerCloth'); bannerParts = post && cloth ? { post, cloth } : null; }
+  if (bannerParts) {
+    const g = [bannerParts.post.clone().translate(-halfW, 0, 0), bannerParts.post.clone().translate(halfW, 0, 0), bannerParts.cloth.clone().scale(halfW * 2, 1, 1)], m = merge(g);
+    g.forEach(q => q.dispose()); return m;
+  }
   const w = halfW, L = [P_(new THREE.BoxGeometry(.14, 2.6, .14), 0x3a2414, -w, 1.3, 0), P_(new THREE.BoxGeometry(.14, 2.6, .14), 0x3a2414, w, 1.3, 0),
     P_(new THREE.BoxGeometry(.24, .1, .24), C.snow, -w, 2.64, 0), P_(new THREE.BoxGeometry(.24, .1, .24), C.snow, w, 2.64, 0),
     P_(new THREE.BoxGeometry(w * 2, .55, .06), 0xb52a22, 0, 1.78, 0), P_(new THREE.BoxGeometry(w * 2, .07, .08), 0xf0c050, 0, 2.08, 0), P_(new THREE.BoxGeometry(w * 2, .07, .08), 0xf0c050, 0, 1.49, 0)];
@@ -953,7 +966,18 @@ function makeGroomer() {   // snow groomer / piste basher, facing +z (towards th
   for (let x = -1.15; x <= 1.16; x += .23) L.push(P_(new THREE.BoxGeometry(.05, .22, .5), 0x4a4d55, x, .15, -2.95));
   return merge(L);
 }
-const groomerProto = makeGroomer();
+/* the groomers modelled in Blender (tools/blender/groomers.py -> models/groomers.js); the hand-built ones are the fallback */
+function packedGeo(h) {
+  const raw = (s, T) => { const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); return new T(u.buffer); };
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(raw(h.pos, Int16Array), v => v / 1000), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(raw(h.nrm, Int8Array), v => v / 127), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(raw(h.col, Uint8Array), v => Math.pow(v / 255, 2.2)), 3));
+  g.computeBoundingSphere(); return g;
+}
+const GROOM = (() => { try { return window.GROOMERS_PACK ? Object.fromEntries(Object.entries(window.GROOMERS_PACK).map(([k, h]) => [k, packedGeo(h)])) : null; } catch (e) { console.warn('[groomers] using the old models', e); return null; } })();
+const REAL = GROOM && GROOM.real || null;        // the true-to-life piste basher: for every groomer you only drive past
+const groomerProto = REAL || (GROOM ? GROOM.groomer : makeGroomer());
 const headMat = new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color().setRGB(4, 3.8, 3.3), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 const beamMat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xfff1d6, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 const beamGeo = new THREE.PlaneGeometry(4.5, 11).rotateX(-Math.PI / 2).translate(0, 0, 7.5);
@@ -961,7 +985,7 @@ const groomers = [];
 const groomerPool = Array.from({ length: 12 }, () => {
   const g = new THREE.Group(), m = new THREE.Mesh(groomerProto, vcMat); m.castShadow = m.receiveShadow = true; g.add(m);
   for (const x of [-.6, -.2, .2, .6]) { const sp = new THREE.Sprite(headMat); sp.position.set(x, 2.74, 1.2); sp.scale.setScalar(.75); g.add(sp); }
-  for (const x of [-.55, .55]) { const sp = new THREE.Sprite(headMat); sp.position.set(x, 1.55, 1.36); sp.scale.setScalar(.6); g.add(sp); }
+  for (const x of [-.55, .55]) { const sp = new THREE.Sprite(headMat); sp.position.set(REAL ? x * .91 : x, REAL ? 1.26 : 1.55, REAL ? 1.84 : 1.36); sp.scale.setScalar(.6); g.add(sp); }
   const bc = new THREE.Sprite(plowGlowMat); bc.position.set(0, 2.95, .2); bc.scale.setScalar(1.3); g.add(bc);
   const beam = new THREE.Mesh(beamGeo, beamMat); beam.position.y = .08; g.add(beam);
   g.visible = false; scene.add(g); return { g, used: false };
@@ -1107,17 +1131,32 @@ const makeMachinePool = () => Array.from({ length: 16 }, () => {
   for (const m of [mP, mT]) { m.castShadow = m.receiveShadow = true; g.add(m); }
   const cab = new THREE.Sprite(cabMat); cab.position.set(0, 1.92, 2.2); cab.scale.setScalar(1.1); g.add(cab);
   const bc = new THREE.Sprite(beaconMat); bc.position.set(.7, PHYS.ROOF_HEIGHT + .3, -2.7); bc.scale.setScalar(1.2); g.add(bc);
-  g.visible = false; scene.add(g); return { g, mP, mT, used: false };
+  let mR = null; if (REAL) { mR = new THREE.Mesh(REAL, vcMat); mR.castShadow = mR.receiveShadow = true; mR.visible = false; g.add(mR); }
+  g.visible = false; scene.add(g); return { g, mP, mT, mR, cab, bc, used: false };
 });
 function spawnMachine(z, lane, ramp, cont, gap, rampRun, runEnd) {
-  if (!machinePool) { parkedProto = { P: makeParked(true), T: makeParked(false) }; machinePool = makeMachinePool(); }
+  if (!machinePool) { parkedProto = GROOM ? { P: GROOM.parkedRamp, T: GROOM.parkedBlock } : { P: makeParked(true), T: makeParked(false) }; machinePool = makeMachinePool(); }
   const it = machinePool.find(x => !x.used); if (!it) return;
   it.used = true; it.g.visible = true; it.mP.visible = ramp; it.mT.visible = !ramp;
   machines.push({ it, z, lane, ramp, cont, gap, rampRun, runEnd, u: laneU(lane, z) });
   placeOnPath(it.g, laneU(lane, z), z);
+  styleMachines();
+}
+/* which look a standing groomer gets. Flat roof (rideable) when it has a ramp, belongs to a run with a ramp, or stands beside
+   such a run (you can swerve over from that roof). Otherwise the true-to-life machine. Looks only: the collision is the same. */
+function styleMachines() {
+  for (const m of machines) {
+    let real = !!REAL && !m.ramp && !m.rampRun && !machines.some(o => o !== m && o.lane !== m.lane && (o.ramp || o.rampRun) && Math.abs(o.z - m.z) < PHYS.machineLen + 3);
+    if (real && Math.abs(P.lat - m.u) < 1.5 && Math.abs(P.z - m.z) < 5 && P.h > 1.7 && P.rocketT <= 0) m.landed = true;   // landed on it after all: give it a roof
+    if (m.landed) real = false;
+    const it = m.it; if (it.mR) it.mR.visible = real;
+    it.mT.visible = !m.ramp && !real; it.mP.visible = m.ramp; it.cab.visible = !real;
+    it.bc.position.set(real ? 0 : .7, real ? 2.95 : PHYS.ROOF_HEIGHT + .3, real ? .2 : -2.7); m.real = real;
+  }
 }
 function freeMachines() { machines.splice(0).forEach(m => { m.it.used = false; m.it.g.visible = false; }); }
 function updateMachines() {
+  styleMachines();
   beaconMat.opacity = Math.max(0, Math.sin(G.T * 3.2)) ** 3 * .85;
   for (let i = machines.length - 1; i >= 0; i--) { const m = machines[i]; if (m.z > P.z + 20 + (m.runEnd || 6)) { m.it.used = false; m.it.g.visible = false; machines.splice(i, 1); } }
 }
@@ -1290,6 +1329,7 @@ const teams = [], teamPool = [];
 const lanternMat = new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color().setRGB(3.2, 2.4, 1.2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 const teamBeamMat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffd9a0, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 function makeSleigh() {
+  const packed = PROP('sleigh'); if (packed) return new THREE.Mesh(packed, vcMat);
   const L = [], wood = 0x7a2a1e, trim = 0xd8b04a;
   L.push(P_(new THREE.BoxGeometry(1.5, .55, 2.8), wood, 0, .75, 0));
   L.push(P_(new THREE.BoxGeometry(1.5, .9, .25), wood, 0, 1.1, -1.3));                 // high back
@@ -1321,8 +1361,8 @@ function buildTeams(geo, map) {
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
     root.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3a2214 })));
     // the nisse: grey and red knit, red cap, grey beard, sitting at the back facing you
-    const nisse = makePerson({ pose: 'sit', w: 1.15, face: true, coat: 0x8d9198, coat2: 0xb3261e, hat: 0xb3261e, hat2: 0x8d9198, pants: 0x4a4a52, mitt: 0xb3261e, scale: 1 });
-    nisse.root.add(new THREE.Mesh(merge([P_(new THREE.SphereGeometry(.2, 10, 8), 0xc9ccd2, 0, .84, -.12, 0, 0, 0, 1, 1.15, .8), P_(new THREE.ConeGeometry(.2, .45, 12), 0xb3261e, 0, 1.3, .05, -.35)]), vcMat));
+    const nisse = makePerson({ model: 'nisse', pose: 'sit', w: 1.15, face: true, coat: 0x8d9198, coat2: 0xb3261e, hat: 0xb3261e, hat2: 0x8d9198, pants: 0x4a4a52, mitt: 0xb3261e, scale: 1 });
+    if (!person_('nisse_sit')) nisse.root.add(new THREE.Mesh(merge([P_(new THREE.SphereGeometry(.2, 10, 8), 0xc9ccd2, 0, .84, -.12, 0, 0, 0, 1, 1.15, .8), P_(new THREE.ConeGeometry(.2, .45, 12), 0xb3261e, 0, 1.3, .05, -.35)]), vcMat));
     nisse.root.position.set(0, .82, -10.6); nisse.root.rotation.y = Math.PI; root.add(nisse.root);
     const lamp = new THREE.Sprite(lanternMat); lamp.position.set(.7, 1.9, -8.7); lamp.scale.setScalar(.9); root.add(lamp);
     const beam = new THREE.Mesh(new THREE.PlaneGeometry(3, 12).rotateX(-Math.PI / 2).translate(0, .06, 5), teamBeamMat); root.add(beam);   // lantern light on the snow ahead
@@ -2875,17 +2915,17 @@ function houseAttr(geo, map) {
   }
   geo.setAttribute('aB', new THREE.BufferAttribute(a, 3)); return geo;
 }
-const logProto = merge([P_(new THREE.CylinderGeometry(.42, .46, 5.3, 10), 0x4a3220, 0, .4, 0, 0, 0, Math.PI / 2), P_(new THREE.CylinderGeometry(.43, .43, .06, 10), 0xc9a878, 2.66, .4, 0, 0, 0, Math.PI / 2),
+const logProto = PROP('log') || merge([P_(new THREE.CylinderGeometry(.42, .46, 5.3, 10), 0x4a3220, 0, .4, 0, 0, 0, Math.PI / 2), P_(new THREE.CylinderGeometry(.43, .43, .06, 10), 0xc9a878, 2.66, .4, 0, 0, 0, Math.PI / 2),
   P_(new THREE.CylinderGeometry(.43, .43, .06, 10), 0xc9a878, -2.66, .4, 0, 0, 0, Math.PI / 2), P_(new THREE.BoxGeometry(5.1, .16, .5), C.snow, 0, .82, 0)]);
 const PROTO = {
   conifer: [0, 1, 2].map(makeConifer), bare: [0, 1, 2].map(makeBare),
-  lamp: makeLamp(), bench: makeBench(), snowman: makeSnowman(), rock: makeRock(),
+  lamp: PROP('lamp') || makeLamp(), bench: PROP('bench') || makeBench(), snowman: makeSnowman(), rock: makeRock(),
   house: [[0x5b2e25, 0x2a4a2e], [0x4a3530, 0x6a1d18], [0x63392b, 0x1f2f4a]].map(a => houseAttr(makeHouse(...a), [[a[0], 1], [0x6a4a3a, 4]])),
   chalet: [[0xdcd3c2, 0x5a3a21, 0x2c5a3a], [0xd6cbb6, 0x4a2f1c, 0x7a2a22], [0xe2dccf, 0x63432a, 0x2a3f5e]].map(a => houseAttr(makeChalet(...a), [[a[0], 3], [a[1], 2], [0x5d5853, 4], [0x5e5a56, 4]])),
-  church: houseAttr(makeChurch(), [[0xe4ddcf, 3]]), lampWood: makeLampWood(),
+  church: PROP('church') || houseAttr(makeChurch(), [[0xe4ddcf, 3]]), lampWood: PROP('lampWood') || makeLampWood(),
   spruce: [0, 1].map(v => makeConifer(v + 1).scale(.85, 1.45, .85)),
 };
-const flagProto = merge([P_(new THREE.CylinderGeometry(.03, .03, 1.3, 5), C.iron, 0, .65, 0), P_(new THREE.ConeGeometry(.22, .5, 3), 0xd23b2b, .18, 1.1, 0, 0, 0, -Math.PI / 2, 1, 1, .2)]);
+const flagProto = PROP('flag') || merge([P_(new THREE.CylinderGeometry(.03, .03, 1.3, 5), C.iron, 0, .65, 0), P_(new THREE.ConeGeometry(.22, .5, 3), 0xd23b2b, .18, 1.1, 0, 0, 0, -Math.PI / 2, 1, 1, .2)]);
 
 /* ================================================================
    Shared FX materials
@@ -2928,6 +2968,9 @@ const FAIRY = [0xff4a3a, 0x3cff7a, 0xffc94a, 0x4aa8ff, 0xff7ad9].map(h => new TH
 /* ================================================================
    World chunks
 ================================================================ */
+/* winter houses: procedural facades, dressed in Blender (tools/). If the files are missing, the old hand-built houses are used. */
+let ARCH = null;
+try { if (window.SNOWFX_ARCH && window.HOUSES_PACK) ARCH = window.SNOWFX_ARCH.create(THREE, renderer); } catch (e) { console.warn('[arch] using the old houses', e); }
 const CH = 40, NCH = 8, TERR = [[48, 20], [64, 26], [92, 40]];
 /* the snow surface drawn by SnowFX: the same ground, but the valley sides carry on into hills instead of ending in a straight edge */
 function terrH(u, z) {
@@ -3006,7 +3049,13 @@ class Chunk {
     const z0 = -index * CH;
     this.buildTerrain();
 
-    const hparts = [], houses = [];   // houses get their own mesh (brick and planks)
+    const logs = [];   // things you jump over keep their own mesh (vcMat: little snow on them), so they stand out against the snow
+    const hparts = [], houses = [], aparts = [];   // houses get their own mesh (brick and planks); aparts = the Blender-built facades
+    const archHouse = (v, HM) => {      // places one facade house, with its string of lights and chimney
+      aparts.push(v.geo.clone().applyMatrix4(HM));
+      v.eave.forEach((p, i) => { const q = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(HM); fairy.push(q.x, q.y, q.z); const c = FAIRY[i % FAIRY.length]; fcol.push(c.r, c.g, c.b); });
+      houses.push({ m: HM, kind: 'arch', chim: v.chim });
+    };
     const parts = [];
     const add = (proto, u, z, ry = 0, sc = 1, h = 0) => { const g = proto.clone(); xf(g, cx(z) + u, gY(u, z) + h, z, 0, ry, 0, sc); parts.push(g); };
     const addTree = (k, u, z, ry, sc, sy = sc, h = -.25) => {   // GLB tree instance
@@ -3060,13 +3109,14 @@ class Chunk {
         const z = zs - k * 7.05, uc = side * 18.6, base = gY(side * 15.6, z) - .25;
         _M.compose(_V.set(cx(z) + uc, base, z), _Q.setFromEuler(_E.set(0, pathYaw(z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2), 0)), _S.set(1, 1, 1));
         const HM = _M.clone();
-        hparts.push(PROTO.house[(R() * 3) | 0].clone().applyMatrix4(HM)); houses.push({ m: HM, kind: 'house' });
+        const pick = (R() * 3) | 0, av = ARCH && ARCH.park[(pick * 2 + (Math.abs(index + k) % 2)) % ARCH.park.length];   // no extra R() calls: the course stays the same
+        if (av) { if (window.SNOWFX) HM.elements[13] += window.SNOWFX.drift(side * 15.4, z, halfW(z), 0) * .85; archHouse(av, HM); } else { hparts.push(PROTO.house[pick].clone().applyMatrix4(HM)); houses.push({ m: HM, kind: 'house' }); }
         for (const [x, y] of WIN_POS) {
           const lit = R() < .72, c = WIN_LIT[(R() * WIN_LIT.length) | 0], dim = .7 + R() * .5;
           const g = paintRGB(new THREE.PlaneGeometry(.95, 1.5).translate(x, y, 3.03), lit ? c[0] * dim : .05, lit ? c[1] * dim : .07, lit ? c[2] * dim : .14);
-          wins.push(g.applyMatrix4(HM));
+          if (!av) wins.push(g.applyMatrix4(HM)); else g.dispose();
         }
-        for (let x = -3.3; x <= 3.31; x += .3) { // eave fairy lights with a little sag
+        if (!av) for (let x = -3.3; x <= 3.31; x += .3) { // eave fairy lights with a little sag
           const v = new THREE.Vector3(x, 9.85 - Math.abs(Math.sin(x * 1.4)) * .18, 3.3).applyMatrix4(HM);
           fairy.push(v.x, v.y, v.z); const c = FAIRY[(Math.round(x * 10 / 3) + 50) % FAIRY.length]; fcol.push(c.r, c.g, c.b);
         }
@@ -3084,12 +3134,15 @@ class Chunk {
           const base = gY(u, z) - .3, yaw = pathYaw(z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2) + (R() - .5) * (village ? .2 : .5);
           _M.compose(_V.set(cx(z) + u, base, z), _Q.setFromEuler(_E.set(0, yaw, 0)), _S.set(1, 1, 1));
           const HM = _M.clone();
-          hparts.push((church ? PROTO.church : PROTO.chalet[(R() * 3) | 0]).clone().applyMatrix4(HM)); houses.push({ m: HM, kind: church ? 'church' : 'chalet' });
+          const pick = church ? 0 : (R() * 3) | 0, av = !church && ARCH && ARCH.tirol[pick % ARCH.tirol.length];
+          if (av) archHouse(av, HM);
+          else if (church && !PROTO.church.attributes.aB) { parts.push(PROTO.church.clone().applyMatrix4(HM)); houses.push({ m: HM, kind: 'church' }); }
+          else { hparts.push((church ? PROTO.church : PROTO.chalet[pick]).clone().applyMatrix4(HM)); houses.push({ m: HM, kind: church ? 'church' : 'chalet' }); }
           for (const [x, y, w, h, clock] of church ? CHURCH_WIN : CHALET_WIN) {
             const lit = clock || R() < .78, c = clock ? [2.6, 2.3, 1.6] : WIN_LIT[(R() * WIN_LIT.length) | 0], dim = .7 + R() * .5;
-            wins.push(paintRGB(new THREE.PlaneGeometry(w, h).translate(x, y, church ? 2.83 : 3.03), lit ? c[0] * dim : .05, lit ? c[1] * dim : .07, lit ? c[2] * dim : .14).applyMatrix4(HM));
+            if (!av) wins.push(paintRGB(new THREE.PlaneGeometry(w, h).translate(x, y, church ? 2.83 : 3.03), lit ? c[0] * dim : .05, lit ? c[1] * dim : .07, lit ? c[2] * dim : .14).applyMatrix4(HM));
           }
-          if (!church) for (let t = 0; t <= 1.001; t += .045) for (const sd of [-1, 1]) {
+          if (!church && !av) for (let t = 0; t <= 1.001; t += .045) for (const sd of [-1, 1]) {
             const v = new THREE.Vector3(sd * 4.1 * (1 - t), 4.95 + 2.6 * t - Math.abs(Math.sin(t * 9)) * .12, 4.0).applyMatrix4(HM);
             fairy.push(v.x, v.y, v.z); const c = FAIRY[(Math.round(t * 22) + (sd > 0 ? 2 : 0)) % FAIRY.length]; fcol.push(c.r, c.g, c.b);
           }
@@ -3196,7 +3249,7 @@ class Chunk {
           const ch = pat[l]; let e = l; while (e + 1 < 3 && pat[e + 1] === ch && ch !== 'B' && ch !== '.') e++;
           const uc = ((l + e) / 2 - 1) * lw, hw = (e - l + 1) * lw / 2;
           if (ch === 'L') {
-            const g = logProto.clone(); xf(g, cx(z) + uc, gY(uc, z), z, 0, pathYaw(z), 0, hw * 2 / 5.3, 1, 1); parts.push(g);
+            const g = logProto.clone(); xf(g, cx(z) + uc, gY(uc, z), z, 0, pathYaw(z), 0, hw * 2 / 5.3, 1, 1); logs.push(g);
             this.colliders.push({ z, u: uc, r: .55, w: hw - .1, hgt: .9, log: true, kind: 'tømmerstokk' });
           } else if (ch === 'H') {
             const g = makeBanner(hw - .05); xf(g, cx(z) + uc, gY(uc, z) - .05, z, 0, pathYaw(z), 0, 1); parts.push(g);
@@ -3295,6 +3348,14 @@ class Chunk {
       g.setAttribute('position', new THREE.Float32BufferAttribute(fairy, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(fcol, 3));
       const p = new THREE.Points(g, fairyMat); p.userData.own = true; this.group.add(p);
+    }
+    if (logs.length) {
+      const m = new THREE.Mesh(merge(logs), vcMat); m.userData.own = true; m.castShadow = m.receiveShadow = true; this.group.add(m);
+      logs.forEach(p => p.dispose());
+    }
+    if (aparts.length) {
+      const m = new THREE.Mesh(merge(aparts), ARCH.mat); m.userData.own = true; m.castShadow = m.receiveShadow = true; this.group.add(m);
+      aparts.forEach(p => p.dispose());
     }
     if (GFX) GFX.world.chunk(this, chunks.indexOf(this), { rows, houses });
   }
@@ -3529,7 +3590,34 @@ function makeSled(o = {}) {
   for (const zz of [len / 2 - .18, -len / 2 + .3]) L.push(P_(new THREE.BoxGeometry(wid + .1, .05, .08), o.dark || 0x7a4f2a, 0, .3, zz));
   return new THREE.Mesh(merge(L), vcMat);
 }
+/* The thieves, the park keeper and the nisse are sculpted in Blender (models/people.js, tools/blender/people.py).
+   Same moving parts as the code-built figure below, which stays as the fallback and still builds the kid's rig. */
+const PEOPLE_CACHE = {};
+const person_ = name => {
+  if (!(name in PEOPLE_CACHE)) {
+    const h = window.PEOPLE_PACK && window.PEOPLE_PACK[name];
+    try { PEOPLE_CACHE[name] = h ? packedGeo(h) : null; } catch (e) { console.warn('[people] using the old figure', name, e); PEOPLE_CACHE[name] = null; }
+  }
+  return PEOPLE_CACHE[name];
+};
+function packedPerson(o) {
+  const sit = o.pose === 'sit', m = o.model;
+  const geo = [m + (sit ? '_sit' : '_stand'), m + '_arm_l', m + '_arm_r', ...(sit ? [] : [m + '_leg'])].map(person_);
+  if (geo.some(g => !g)) return null;
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  body.add(new THREE.Mesh(geo[0], vcMat));
+  const arms = [-1, 1].map((s, i) => {
+    const a = new THREE.Group(); a.position.set(s * (sit ? .27 : .29), sit ? .66 : .54, 0);
+    a.add(new THREE.Mesh(geo[1 + i], vcMat));
+    a.rotation.x = sit ? 1.05 : 0; a.rotation.z = s * .12; body.add(a); return a;
+  });
+  const legs = sit ? [] : [-1, 1].map(s => { const l = new THREE.Group(); l.position.set(s * .15, 0, 0); l.add(new THREE.Mesh(geo[3], vcMat)); root.add(l); return l; });
+  const sack = o.sack && person_('sack'); if (sack) root.add(new THREE.Mesh(sack, vcMat));
+  root.scale.setScalar(o.scale || 1);
+  return { root, body, arms, legs, tail: null, ball: null };
+}
 function makePerson(o) {
+  if (o.model) { const p = packedPerson(o); if (p) return p; }
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
   const sit = o.pose === 'sit';
@@ -3668,7 +3756,7 @@ const KIDM = { pivot: null };
    Title splash: a little Christmas diorama built from the real models
 ================================================================ */
 /* ================================================================
-   Lens snow from the TeamPlay gift shop (src/components/Sno.tsx), ported to plain JS.
+   Lens snow, ported to plain JS.
    Two canvases: far flakes behind the title menu, near ones in front of it. The pointer is an
    elastic magnet. Runs only while the title screen is up.
 ================================================================ */
@@ -3830,7 +3918,7 @@ function buildSplash() {
   const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color().setRGB(3, 2.4, 1), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   starGlow.scale.setScalar(4); starGlow.position.copy(star.position); g.add(starGlow); SPL.star = starGlow;
   [[-1.6, -3.9, .2, 0x2f7d4a], [.5, -3.6, -.4, 0xb52a22], [-.4, -3.1, .7, 0x2a4a8a], [1.4, -4.3, .3, 0xc89a2a], [-2.3, -4.6, -.6, 0xb52a22]].forEach(([x, z, ry, col], i) => {
-    const s = .6 + (i % 3) * .18, gm2 = merge([P_(new THREE.BoxGeometry(s, s * .8, s), col, 0, s * .4, 0), P_(new THREE.BoxGeometry(s + .04, s * .82, .09), 0xf0c050, 0, s * .4, 0), P_(new THREE.BoxGeometry(.09, s * .82, s + .04), 0xf0c050, 0, s * .4, 0)]);
+    const s = .6 + (i % 3) * .18, pg = PROP('gift'), gm2 = pg && i === 0 ? pg.scale(s / .6, s / .6, s / .6) : merge([P_(new THREE.BoxGeometry(s, s * .8, s), col, 0, s * .4, 0), P_(new THREE.BoxGeometry(s + .04, s * .82, .09), 0xf0c050, 0, s * .4, 0), P_(new THREE.BoxGeometry(.09, s * .82, s + .04), 0xf0c050, 0, s * .4, 0)]);
     at(new THREE.Mesh(gm2, vcMat), x, hill(x, z), z, ry);
   });
   // street lamp with its warm cone and pool, a cosy chalet with lit windows, a forest ring
@@ -3842,11 +3930,13 @@ function buildSplash() {
   const cone = new THREE.Mesh(coneGeo, coneMat); cone.position.copy(bulb).add(new THREE.Vector3(0, -.1, 0)); g.add(cone);
   const pool = new THREE.Mesh(poolGeo, poolMat); pool.position.set(lampP.x + 1, lampP.y + .1, lampP.z - .5); g.add(pool);
   const chM = new THREE.Matrix4().compose(new THREE.Vector3(-13, hill(-13, -15) - .4, -15), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, .55, 0)), new THREE.Vector3(1, 1, 1));
-  const ch = new THREE.Mesh(PROTO.chalet[1].clone().applyMatrix4(chM), vcMat); ch.castShadow = ch.receiveShadow = true; g.add(ch);
+  const spArch = ARCH && ARCH.tirol[0];
+  const ch = new THREE.Mesh((spArch ? spArch.geo : PROTO.chalet[1]).clone().applyMatrix4(chM), spArch ? ARCH.mat : vcMat); ch.castShadow = ch.receiveShadow = true; g.add(ch);
   const wins = CHALET_WIN.map(([x, y, w, h]) => { const c = WIN_LIT[(x * 7 + y * 3 & 3) >>> 0] || WIN_LIT[0]; return paintRGB(new THREE.PlaneGeometry(w, h).translate(x, y, 3.03), c[0], c[1], c[2]).applyMatrix4(chM); });
-  g.add(new THREE.Mesh(merge(wins), winMat));
+  if (!spArch) g.add(new THREE.Mesh(merge(wins), winMat));
   const eave = []; const ec = [];
-  for (let t = 0; t <= 1.001; t += .045) for (const sd of [-1, 1]) { const v = new THREE.Vector3(sd * 4.1 * (1 - t), 4.95 + 2.6 * t, 4.0).applyMatrix4(chM); eave.push(v.x, v.y, v.z); const c = FAIRY[(Math.round(t * 22) + (sd > 0 ? 2 : 0)) % FAIRY.length]; ec.push(c.r, c.g, c.b); }
+  if (spArch) spArch.eave.forEach((p, i) => { const v = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(chM); eave.push(v.x, v.y, v.z); const c = FAIRY[i % FAIRY.length]; ec.push(c.r, c.g, c.b); });
+  else for (let t = 0; t <= 1.001; t += .045) for (const sd of [-1, 1]) { const v = new THREE.Vector3(sd * 4.1 * (1 - t), 4.95 + 2.6 * t, 4.0).applyMatrix4(chM); eave.push(v.x, v.y, v.z); const c = FAIRY[(Math.round(t * 22) + (sd > 0 ? 2 : 0)) % FAIRY.length]; ec.push(c.r, c.g, c.b); }
   const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(eave, 3)); eg.setAttribute('color', new THREE.Float32BufferAttribute(ec, 3)); g.add(new THREE.Points(eg, fairyMat));
   let seed = 7; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 46; k++) {
@@ -3903,18 +3993,18 @@ const THIEF_STYLES = [
 const runners = THIEF_STYLES.map((st, i) => {
   const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); scene.add(root);
   inner.add(makeSled({ len: 1.9, wid: .78, runner: 0x2a2d33, wood: 0x7d5532, slats: 6 }));
-  const person = makePerson({ pose: 'sit', w: 1.18, face: true, sack: true, ...st, scale: 1.08 });
+  const person = makePerson({ model: 'thief' + i, pose: 'sit', w: 1.18, face: true, sack: true, ...st, scale: 1.08 });
   person.root.position.set(0, .36, .08); inner.add(person.root);
   const blob = new THREE.Mesh(blobGeo, blobMat); blob.scale.set(1.6, 1, 2.6); scene.add(blob);
   root.visible = blob.visible = false; setShadow(root);
-  const hat = new THREE.Mesh(merge([P_(new THREE.SphereGeometry(.24, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), st.hat), P_(new THREE.CylinderGeometry(.25, .25, .1, 14), st.hat2 || st.hat, 0, .03, 0)]), vcMat);
+  const hat = new THREE.Mesh(person_(`thief${i}_hat`) || merge([P_(new THREE.SphereGeometry(.24, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), st.hat), P_(new THREE.CylinderGeometry(.25, .25, .1, 14), st.hat2 || st.hat, 0, .03, 0)]), vcMat);
   hat.visible = false; hat.castShadow = true; scene.add(hat);
   return { id: i, root, inner, person, blob, hat, stars: makeStars(), active: false, state: 'off', trail: new Trail([-.39, .39], .065, 90) };
 });
 const pins = [];
 const pinPool = Array.from({ length: 7 }, (_, i) => {
   const st = THIEF_STYLES[i % 3];
-  const p = makePerson({ pose: 'stand', w: 1.2, face: true, ...st, scale: 1.15 });
+  const p = makePerson({ model: 'thief' + (i % 3), pose: 'stand', w: 1.2, face: true, ...st, scale: 1.15 });
   const g = new THREE.Group(); g.add(p.root); p.root.position.y = .98; scene.add(g); g.visible = false;
   const blob = new THREE.Mesh(blobGeo, blobMat); blob.scale.set(1.2, 1, 1.2); scene.add(blob); blob.visible = false; setShadow(g);
   return { g, p, blob, used: false };
@@ -3948,6 +4038,7 @@ PK.magnet = () => new THREE.Mesh(merge([
   P_(new THREE.TorusGeometry(.32, .11, 10, 20, Math.PI), 0xd23b2b, 0, .62, 0),
   P_(new THREE.CylinderGeometry(.11, .11, .3, 12), 0xd23b2b, -.32, .47, 0), P_(new THREE.CylinderGeometry(.11, .11, .3, 12), 0xd23b2b, .32, .47, 0),
   P_(new THREE.CylinderGeometry(.115, .115, .16, 12), 0xe8eef5, -.32, .25, 0), P_(new THREE.CylinderGeometry(.115, .115, .16, 12), 0xe8eef5, .32, .25, 0)]), vcMat);
+for (const k of ['ammo', 'heart', 'gift', 'rocket', 'magnet']) { const g = PROP(k); if (g) PK[k] = () => new THREE.Mesh(g, vcMat); }
 const pickupPool = { ammo: [], heart: [], gift: [], rocket: [], magnet: [] };
 const PK_COL = { heart: 0xff6a5a, gift: 0xffd27a, ammo: 0xbfd4ff, rocket: 0xffa040, magnet: 0x8ec8ff };
 for (const k in pickupPool) for (let i = 0; i < (k === 'gift' ? 16 : 8); i++) {   // 16 gifts: chunks pre-place pickups far ahead, KO gifts must still find a free one
@@ -3969,7 +4060,7 @@ const cratePool = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(cra
 
 // small gifts to collect: one instanced draw call
 const COINN = 240, coins = [];
-const coinMesh = new THREE.InstancedMesh(merge([
+const coinMesh = new THREE.InstancedMesh(PROP('coin') || merge([
   P_(new THREE.BoxGeometry(.42, .36, .42), 0x2f8d52, 0, 0, 0), P_(new THREE.BoxGeometry(.45, .38, .09), 0xf0c050, 0, 0, 0), P_(new THREE.BoxGeometry(.09, .38, .45), 0xf0c050, 0, 0, 0),
   P_(new THREE.SphereGeometry(.09, 6, 5), 0xf0c050, 0, .22, 0)]),
   new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, emissive: 0xffa030, emissiveIntensity: .22 }), COINN);
@@ -4097,7 +4188,7 @@ const snowfall = new THREE.Points(snowGeo, new THREE.ShaderMaterial({
       vec3 p=o+mod(position*(nearL?bx/uBox:vec3(1.))+drift*(nearL?.7:1.)+(nearL?uRushN:uRush)-o,bx);   // + headwind rushing at the lens
       vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
       float d=-mv.z;
-      // lens model from the TeamPlay shop snow: sharp around the focus distance, soft discs near the lens
+      // lens model: sharp around the focus distance, soft discs near the lens
       float diam=(.04+aR*.065)*uScale/max(d,.1);
       float coc=abs(1./max(d,.25)-1./uFocus)*.09*uScale*(d<uFocus?1.:.4);
       float size=max(1.6,diam+coc*1.6);
@@ -4839,7 +4930,7 @@ const chaser = (() => {
     P_(new THREE.BoxGeometry(.12, .05, 1.3), 0x2a2a2a, -.42, .03, -.72), P_(new THREE.BoxGeometry(.12, .05, 1.3), 0x2a2a2a, .42, .03, -.72),
     P_(new THREE.BoxGeometry(.97, .09, .12), 0xe0b03a, 0, .5, -.86),
     P_(new THREE.CylinderGeometry(.03, .03, .74, 6), 0x333333, 0, .96, -.2, 0, 0, Math.PI / 2)]), vcMat));
-  const person = makePerson({ pose: 'sit', w: 1.22, face: true, coat: 0xc8641e, coat2: 0x2b3a55, hat: 0x2b3a55, pants: 0x23262e, mitt: 0x151515, scale: 1.08 });
+  const person = makePerson({ model: 'keeper', pose: 'sit', w: 1.22, face: true, coat: 0xc8641e, coat2: 0x2b3a55, hat: 0x2b3a55, pants: 0x23262e, mitt: 0x151515, scale: 1.08 });
   person.root.position.set(0, .66, .42); inner.add(person.root);
   const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color().setRGB(2.4, 2.1, 1.5), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 }));
   lamp.position.set(0, .66, -1.1); lamp.scale.setScalar(1.3); inner.add(lamp);
@@ -5626,7 +5717,7 @@ if (window.SNOWFX && window.SNOWFX.create && !URLP.headless) try {
       sfxBackdrop(); camera.far = on ? 2400 : 1700; camera.updateProjectionMatrix();
     },
   });
-  GFX.sideWindows = (houses, index) => { const L = []; let h = 0; for (const o of houses) { if (o.kind === 'church') continue; const park = o.kind === 'house'; for (const sd of [-1, 1]) for (const [a, y] of park ? [[-1.4, 2.8], [1.2, 2.8], [-1.4, 5.6], [1.2, 5.6], [-1.4, 8.2], [1.2, 8.2]] : [[-1.2, 1.4], [1.2, 1.4], [0, 3.9]]) { h++; const q = hash(index * 3.7 + h, h * 1.9), c = WIN_LIT[(q * 97 | 0) % WIN_LIT.length], lit = q < .34, k = .42 + hash(h, index) * .3; L.push(paintRGB(new THREE.PlaneGeometry(.95, park ? 1.5 : 1.05).rotateY(sd * Math.PI / 2).translate(sd * (park ? 3.215 : 3.815), y, a), lit ? c[0] * k : .05, lit ? c[1] * k : .07, lit ? c[2] * k : .14).applyMatrix4(o.m)); } } if (!L.length) return null; const g = merge(L); L.forEach(x => x.dispose()); return g; };
+  GFX.sideWindows = (houses, index) => { const L = []; let h = 0; for (const o of houses) { if (o.kind === 'church' || o.kind === 'arch') continue; const park = o.kind === 'house'; for (const sd of [-1, 1]) for (const [a, y] of park ? [[-1.4, 2.8], [1.2, 2.8], [-1.4, 5.6], [1.2, 5.6], [-1.4, 8.2], [1.2, 8.2]] : [[-1.2, 1.4], [1.2, 1.4], [0, 3.9]]) { h++; const q = hash(index * 3.7 + h, h * 1.9), c = WIN_LIT[(q * 97 | 0) % WIN_LIT.length], lit = q < .34, k = .42 + hash(h, index) * .3; L.push(paintRGB(new THREE.PlaneGeometry(.95, park ? 1.5 : 1.05).rotateY(sd * Math.PI / 2).translate(sd * (park ? 3.215 : 3.815), y, a), lit ? c[0] * k : .05, lit ? c[1] * k : .07, lit ? c[2] * k : .14).applyMatrix4(o.m)); } } if (!L.length) return null; const g = merge(L); L.forEach(x => x.dispose()); return g; };
   GFX.patchRig = m => { const old = m.onBeforeCompile; GFX.patch(m, old, sh => { old.call(m, sh); GFX.world.compileCloth(sh, { s1: '2.0', s2: '8.0', fuzz: '.5', weave: '.6', snow: '.3' }); }); };
   GFX.patchAll({ snow: snowMat, chunk: chunkMat, house: houseMat, vc: vcMat, knit: knitMat, ice: iceMat, creek: creekIceMat, loop: loopMat, coin: coinMesh.material });
   if (URLP.mood) GFX.sky.forced = URLP.mood;

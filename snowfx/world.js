@@ -108,7 +108,8 @@
       if (!tirol) for (let i = 0; i < 46; i++) { const { u, z } = at(26, 74, .9); if (!flat(u, z)) continue; const sc = .8 + R() * .9, n = vn(u * .04, z * .04); if (n < .34) continue; put('far', cx(z) + u, W.height(u, z) - .4, z, R() * 6.28, sc, sc * (1 + R() * .35), sc, (R() - .5) * .06, (R() - .5) * .06); }
       else for (let i = 0; i < 46; i++) { const { u, z } = at(8, 64, .8); if (blocked(u, z) || !flat(u, z)) continue; const sc = .8 + R() * .9; put('far', cx(z) + u, W.height(u, z) - .4, z, R() * 6.28, sc, sc * (1.1 + R() * .4), sc); }
       chunk.chim = [];
-      for (const h of info.houses) { const park = h.kind === 'house', eY = park ? 9.96 : 4.86, w = park ? 3.4 : 4.1;
+      for (const h of info.houses) { if (h.kind === 'arch') { if (h.chim) { const c = new THREE.Vector3(h.chim[0], h.chim[1], h.chim[2]).applyMatrix4(h.m); c.ph = R() * 5; chunk.chim.push(c); } continue; }   // icicles are modelled on these
+        const park = h.kind === 'house', eY = park ? 9.96 : 4.86, w = park ? 3.4 : 4.1;
         for (let i = 0; i < (park ? 14 : 10); i++) { const x = -w + 2 * w * R(), L = .35 + R() * .9; if (park) _p.set(x, eY, 3.24); else { const t = R(), sd = R() < .5 ? -1 : 1; _p.set(sd * 4.15 * (1 - t), 4.9 + 2.6 * t, 3.98); } _p.applyMatrix4(h.m); put('icicle', _p.x, _p.y, _p.z, 0, .8 + R() * .7, L, .8 + R() * .7); }
         if (h.kind !== 'church') { const c = new THREE.Vector3(park ? 1.7 : 2.1, park ? 11.2 : 8.1, -1.2).applyMatrix4(h.m); c.ph = R() * 5; chunk.chim.push(c); } }
       for (const k of W.kinds) { for (let i = cnt[k.name]; i < k.cap; i++) k.im.setMatrixAt(slot * k.cap + i, ZERO); k.im.instanceMatrix.needsUpdate = true; }
