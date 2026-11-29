@@ -58,6 +58,81 @@ body.post .vignette, body.post .grain{display:none}
 .pill i{position:absolute;left:0;bottom:0;height:3px}
 #hearts{background:rgba(120,22,16,.62);border:1px solid rgba(255,140,120,.5)}
 #hearts i{background:#ff8a6a}
+.modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:none}
+#raceBox{position:absolute;right:calc(14px + var(--sar));top:calc(66px + var(--sat,0px));display:none;text-align:right;font:700 12px Inter;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+body.race #raceBox{display:block}
+#racePos{font:900 34px Fraunces;color:var(--gold);line-height:1.1}
+#raceList div{opacity:.85;margin-top:2px}#raceList .me{color:var(--gold);opacity:1}
+#raceCount{position:fixed;left:0;right:0;top:26%;text-align:center;font:900 92px Fraunces;color:var(--gold);text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none;display:none}
+#raceCount small{display:block;margin-top:6px;font:700 14px Inter;color:#fff;letter-spacing:.04em}
+#raceRes{list-style:none;padding:0;margin:0 auto 22px;width:min(320px,86vw);font:700 15px Inter}
+#raceRes li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.07)}
+#raceRes li.me{background:rgba(255,190,90,.22);color:var(--gold)}
+#tuckBtn{display:none;position:absolute;left:calc(22px + var(--sal));bottom:calc(30px + var(--sab));pointer-events:auto;width:84px;height:84px;border-radius:50%;
+  font:900 15px Inter;letter-spacing:.06em;color:#fff;background:rgba(255,170,60,.3);border:2px solid rgba(255,200,110,.75);touch-action:none;user-select:none;-webkit-user-select:none}
+#tuckBtn.on{background:rgba(255,180,70,.75);transform:scale(.94)}
+body.free.touch #tuckBtn{display:block}
+#boostBtn{display:none;position:absolute;left:calc(30px + var(--sal));bottom:calc(126px + var(--sab));pointer-events:auto;width:68px;height:68px;border-radius:50%;cursor:pointer;
+  font:900 12px Inter;letter-spacing:.05em;color:#fff;border:2px solid rgba(255,255,255,.35);touch-action:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(circle,rgba(8,14,38,.85) 56%,transparent 58%),conic-gradient(#ffb84d calc(var(--f,0)*360deg),rgba(255,255,255,.12) 0)}
+#boostBtn.ready{border-color:#ffd27a;box-shadow:0 0 18px rgba(255,180,70,.85);color:#ffd27a}
+body.free #boostBtn{display:block}
+body.free:not(.touch) #boostBtn{left:50%;margin-left:-34px;bottom:calc(20px + var(--sab))}
+body.free:not(.touch) #boostBtn::after{content:'X';display:block;font:700 10px Inter;opacity:.7}
+#draftTag{position:absolute;left:0;right:0;top:calc(176px + var(--sat,0px));text-align:center;font:900 15px Inter;letter-spacing:.22em;color:#a9dcff;text-shadow:0 0 12px rgba(90,170,255,.9);opacity:0;transition:opacity .2s}
+#draftTag.on{opacity:1}
+#raceClock{position:absolute;left:0;right:0;top:calc(118px + var(--sat,0px));display:none;text-align:center;font:900 22px Fraunces;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+body.race #raceClock{display:block}
+#raceClock small{display:block;font:800 14px Inter}#raceClock small.good{color:#7ee08a}#raceClock small.bad{color:#ff8f7d}
+.modes .ghost,.calopen{padding-left:16px;padding-right:16px}
+#calendar{justify-content:flex-start;background:rgba(6,11,29,.9);overflow-y:auto;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:0}
+.calwrap{width:min(640px,94vw);margin:0 auto;padding:calc(22px + var(--sat,0px)) 0 calc(28px + var(--sab))}
+#calendar h2{margin:4px 0 6px}#calendar .lede{display:block;margin:0 auto 14px;font-size:13px}
+#calGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;pointer-events:auto}
+@media (min-width:640px){#calGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.door{position:relative;aspect-ratio:3/4;border-radius:12px;border:1px solid rgba(255,207,135,.55);background:linear-gradient(160deg,#a62c2c,#6d1620);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 3px;text-align:center}
+.door:nth-child(even){background:linear-gradient(160deg,#1f6b45,#0f3d2b)}
+.door b{font:900 28px Fraunces;line-height:1}.door span{font:700 10px/1.25 Inter;opacity:.92;max-width:100%;overflow-wrap:break-word;hyphens:auto}.door em{font:800 11px Inter;font-style:normal;color:#ffe3ab}
+.door.locked{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);cursor:default}.door.locked b{opacity:.4}.door.locked span{opacity:.5}
+.door.today{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(255,190,90,.7)}
+.door i{position:absolute;top:5px;right:5px;width:15px;height:15px;border-radius:50%;border:2px solid rgba(0,0,0,.25)}
+.door i.m1{background:#ffd24a}.door i.m2{background:#d7dee8}.door i.m3{background:#c98a52}
+.calfoot{display:flex;gap:10px;justify-content:center;margin-top:12px;pointer-events:auto}
+#tip{position:fixed;left:50%;top:34%;transform:translate(-50%,-6px);width:min(330px,82vw);padding:11px 16px;border-radius:14px;background:rgba(8,14,38,.82);border:1px solid rgba(255,207,135,.65);
+  font:700 14px/1.4 Inter;color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
+#tip.on{opacity:1;transform:translate(-50%,0)}#tip b{color:var(--gold)}
+/* free run and race on a touch screen: floating stick on the left, three buttons in an arc on the right */
+#stick{display:none;position:absolute;width:128px;height:128px;left:calc(26px + var(--sal));bottom:calc(30px + var(--sab));border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(8,14,38,.18) 40%,rgba(8,14,38,.42) 100%);border:2px solid rgba(255,255,255,.28);opacity:.75}
+#stick::before,#stick::after{content:'';position:absolute;top:50%;margin-top:-7px;border:7px solid transparent}
+#stick::before{left:5px;border-right:10px solid rgba(255,255,255,.55)}#stick::after{right:5px;border-left:10px solid rgba(255,255,255,.55)}
+#knob{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#stick span{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font:800 10px Inter;letter-spacing:.2em;color:rgba(255,255,255,.65)}
+#stick.on{opacity:1}#stick.on span{display:none}
+body.free.touch #stick{display:block}
+body.free.touch #jumpBtn{right:calc(18px + var(--sar));bottom:calc(30px + var(--sab));width:92px;height:92px;font:900 17px Inter;color:#fff;background:rgba(80,150,255,.34);border:2px solid rgba(165,205,255,.85)}
+body.free.touch #jumpBtn svg{width:34px;height:34px}
+body.free.touch #jumpBtn.air svg{display:none}body.free.touch #jumpBtn.air::after{content:'360'}
+body.free.touch #tuckBtn{left:auto;right:calc(122px + var(--sar));bottom:calc(24px + var(--sab));width:80px;height:80px}
+body.free.touch #boostBtn{left:auto;right:calc(34px + var(--sar));bottom:calc(138px + var(--sab));width:76px;height:76px}
+body.free.touch #jumpBtn,body.free.touch #tuckBtn,body.free.touch #boostBtn,body.free.touch #pauseBtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+body.free.touch #jumpBtn:active{transform:none}body.free.touch #jumpBtn.down{transform:scale(.93);background:rgba(80,150,255,.7)}
+.heroopen{display:inline-flex;align-items:center;gap:8px;padding-top:5px!important;padding-bottom:5px!important;padding-left:6px!important}
+.heroopen img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:1px solid rgba(255,255,255,.5)}
+#chooser{justify-content:space-between;pointer-events:none;background:linear-gradient(180deg,rgba(6,11,29,.62) 0%,rgba(6,11,29,0) 20%,rgba(6,11,29,0) 74%,rgba(6,11,29,.78) 100%);padding:calc(20px + var(--sat,0px)) 12px calc(18px + var(--sab))}
+#chooser h2{margin:0;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+.pickbar{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pickrow{display:flex;align-items:center;gap:14px}
+.pickarrow{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,207,135,.75);background:rgba(8,14,38,.6);color:#fff;font:600 34px/1 Inter;cursor:pointer;padding-bottom:5px;touch-action:manipulation}
+.pickarrow:active{transform:scale(.92)}
+.pickname{min-width:150px;text-align:center}
+.pickname b{display:block;font:900 34px Fraunces;color:var(--gold);text-shadow:0 3px 16px rgba(0,0,0,.7)}
+#pickDots{display:flex;gap:7px;justify-content:center;margin-top:4px}#pickDots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}#pickDots i.on{background:var(--gold)}
+@media (max-height:430px){
+  #chooser{padding-top:8px;padding-bottom:calc(8px + var(--sab))}#chooser h2{font-size:26px}
+  .pickbar{flex-direction:row;gap:22px;width:100%;justify-content:center}.pickarrow{width:48px;height:48px;font-size:28px}.pickname b{font-size:26px}.pickname{min-width:110px}
+}
+body.free #hearts,body.free #fireBtn,body.free #ammo,body.free #msHud,body.free #track{display:none!important}
 #pwr{background:rgba(16,40,90,.6);border:1px solid rgba(150,200,255,.45)}
 #pwr i{background:#9fd0ff}
 #pwr.rocket{background:rgba(110,50,10,.6);border-color:rgba(255,190,120,.55)}
@@ -191,6 +266,7 @@ body.lanes #jumpBtn{display:none}
   #title{align-items:flex-start;justify-content:center;text-align:left;padding-left:calc(5vw + var(--sal));
     background:linear-gradient(90deg,rgba(6,11,29,.9) 0%,rgba(6,11,29,.7) 30%,rgba(6,11,29,.15) 52%,rgba(6,11,29,0) 62%)}
   #title > *{max-width:400px;width:100%}
+  #title .modes{justify-content:flex-start}
   #title h1{font-size:clamp(48px,6.4vw,86px)}
   #title .levels{justify-content:flex-start}
   #title .cta,#title .ghost{width:auto}
@@ -223,10 +299,26 @@ body.lanes #jumpBtn{display:none}
 body.playing #muteBtn{display:none}
 #muteBtn,#muteBtn2{display:none!important}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#060b1d;font:700 12px Inter;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);transition:opacity .6s}
+/* a phone held sideways: little height, so the menu keeps only what you need and the race display moves out of the way */
+@media (max-height:430px){
+  #title .meta,#title .lede,#title .hint,#title .best,#title .eyebrow{display:none}
+  #title h1{font-size:38px;margin-bottom:10px}
+  #title .levels{margin-bottom:8px}#title .lvl{padding:6px 12px 7px}#title .lvl span{display:none}
+  #title .cta{padding-top:11px;padding-bottom:11px}#title .ghost{margin-top:7px;padding-top:8px;padding-bottom:8px}
+  #raceList{display:none}#racePos{font-size:24px}
+  #raceClock{top:calc(8px + var(--sat,0px))}#draftTag{top:calc(62px + var(--sat,0px))}#tip{top:27%}
+  #raceCount{top:18%;font-size:64px}
+  #raceEnd{justify-content:flex-start;overflow-y:auto;pointer-events:auto;touch-action:pan-y;padding-top:10px}
+  #raceEnd h2{margin:0}#raceRes li{padding:4px 12px;margin-top:3px}#raceRes{margin-bottom:8px}
+}
+/* a small phone held upright: one row more in the menu now, so tighten it */
+@media (max-height:640px) and (max-aspect-ratio:1/1){
+  #title h1{font-size:40px}#title .hint{display:none}#title .meta .ms{display:none}
+  #title .ghost{margin-top:8px;padding-top:9px;padding-bottom:9px}#title .levels{margin-bottom:12px}
+}
 </style>
-<script src="models/trees.js"></script>
-<script src="models/sled.js"></script>
-<script src="models/kid.js"></script>
+<script src="models/firs.js"></script>
+<script src="models/heroes.js"></script>
 <script src="models/snowman.js"></script>
 <script src="models/stag.js"></script>
 <script src="models/bridge.js"></script>
@@ -234,6 +326,7 @@ body.playing #muteBtn{display:none}
 <script src="models/groomers.js"></script>
 <script src="models/props.js"></script>
 <script src="models/people.js"></script>
+<script src="calendar/days.js"></script>
 <script src="snowfx/arch.js"></script>
 <script src="snowfx/config.js"></script>
 <script src="snowfx/pipeline.js"></script>
@@ -267,11 +360,18 @@ body.playing #muteBtn{display:none}
     <button class="iconbtn" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
   </div>
   <div id="msHud"></div>
+  <div id="raceClock"><span id="raceTime">0,0</span><small id="raceDelta"></small></div>
+  <div id="raceBox"><div id="racePos"></div><div id="raceList"></div></div>
   <div class="bl"><div id="ammo"><span class="ball"></span><b id="ammoN">20</b></div></div>
   <button id="jumpBtn" aria-label="Hopp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+  <div id="stick" aria-label="Styrespak"><div id="knob"></div><span>SVING</span></div>
+  <button id="tuckBtn" aria-label="Hold for fart">FART</button>
+  <button id="boostBtn" aria-label="Bruk boost">BOOST</button>
+  <div id="draftTag">DRAGSUG</div>
   <button id="fireBtn" aria-label="Kast snøball"><span class="ball"></span></button>
 </div>
 <div id="banner"><h3></h3><p></p></div>
+<div id="raceCount" aria-live="assertive"></div>
 <div id="spg" aria-hidden="true"><b id="spgT">FART</b><div class="bar"><i id="spgF"></i><u id="spgM"></u></div></div>
 <div id="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.6A6 6 0 0 1 18 10v4.2l1.7 2.6a.8.8 0 0 1-.7 1.2H5a.8.8 0 0 1-.7-1.2L6 14.2V10a6 6 0 0 1 4.5-5.9v-.6A1.5 1.5 0 0 1 12 2zm-2.2 17h4.4a2.2 2.2 0 0 1-4.4 0z"/></svg></div>
 <div id="toast"></div>
@@ -287,18 +387,49 @@ body.playing #muteBtn{display:none}
     <button class="lvl" data-lv="tirol"><b>Tirol</b><span>Bratt. Raskt. Alpelandsby.</span></button>
   </div>
   <button class="cta" id="startBtn">Start jakten</button>
+  <div class="modes"><button class="ghost heroopen" id="heroBtn"><img id="heroPic" alt=""><span id="heroLabel">Velg spiller</span></button><button class="ghost calopen" id="calBtn">Julekalender</button></div>
+  <div class="modes"><button class="ghost" id="raceBtn">Kappløp</button><button class="ghost" id="freeBtn">Fri kjøring</button></div>
   <button class="ghost" id="ctrlBtn"></button>
   <p class="hint" id="hint"></p>
   <p class="best" id="bestT"></p>
 </section>
 
+<section id="raceEnd" class="screen center hidden">
+  <p class="eyebrow" id="raceDay"></p>
+  <h2 id="raceTitle">Mål!</h2>
+  <p class="lede" id="raceSub" style="margin-bottom:12px"></p>
+  <ol id="raceRes"></ol>
+  <button class="cta" id="raceAgain">Kjør igjen</button>
+  <button class="ghost" id="raceQuit">Til start</button>
+</section>
+
+<section id="calendar" class="screen hidden" aria-label="Julekalender">
+  <div class="calwrap">
+    <p class="eyebrow">24 løyper frem til julaften</p>
+    <h2>Julekalender</h2>
+    <p class="lede" id="calInfo"></p>
+    <div id="calGrid"></div>
+    <div class="calfoot"><button class="ghost" id="calClose">Tilbake</button><button class="ghost" id="calTest" style="display:none"></button></div>
+  </div>
+</section>
+
+<section id="chooser" class="screen hidden" aria-label="Velg spiller">
+  <h2>Velg spiller</h2>
+  <div class="pickbar">
+    <div class="pickrow"><button class="pickarrow" id="pickPrev" aria-label="Forrige spiller">&#8249;</button><div class="pickname"><b id="pickName" aria-live="polite"></b><span id="pickDots"></span></div><button class="pickarrow" id="pickNext" aria-label="Neste spiller">&#8250;</button></div>
+    <button class="cta" id="heroDone">Ferdig</button>
+  </div>
+</section>
+
+<div id="tip" role="status"></div>
 <canvas id="snoForan" class="sno sno--foran" aria-hidden="true"></canvas>
 
 <section id="pause" class="screen center hidden">
   <h2>Pause</h2>
-  <p class="lede" style="margin-bottom:22px">Pust ut. Tyvene venter (ikke egentlig).</p>
+  <p class="lede" id="pauseLede" style="margin-bottom:22px">Pust ut. Tyvene venter (ikke egentlig).</p>
   <button class="cta" id="resumeBtn">Fortsett</button>
   <button class="ghost" id="muteBtn2">Lyd av / på</button>
+  <button class="ghost" id="tipsBtn">Vis tips igjen</button>
   <button class="ghost" id="quitBtn">Til start</button>
   <p style="margin-top:18px;font-size:12px"><a href="kreditering.html" style="color:inherit;opacity:.7">Kreditering</a></p>
 </section>
@@ -374,12 +505,26 @@ const store = {
    Path / terrain math   (forward = -Z, downhill)
 ================================================================ */
 const PATH_HALF = 7.6, LAT_MAX = 7.2;
+const FREE_HALF = 15;                                   // free run: about twice as wide
+const FW = () => FREE && !PICK ? FREE_HALF - PATH_HALF : 0;      // how far scenery beside the run moves out
+const freeLine = z => 7.5 * Math.sin(z * .041) + 3 * Math.sin(z * .097 + 1.4);   // the open way through the forest: gates and jumps sit on it
+let PICK = false;   // choosing a player: the riders sled down the hill while you look at them
+let RACE = false;   // «Kappløp»: the free run with a finish line and three others to beat
+let RACE_LEN = 1600;
+const COURSE0 = { len: 1600, parts: null, bumps: 1, mounds: 1, drop: [50, 17], ai: 0, mood: null, n: 0 };
+let CFG = COURSE0;   // the course being ridden: the standard one, or a day from the calendar
+const RACE_SEED = { park: 241201, tirol: 241202 };
+const STRETCH = [   // free run and race: one every 200 m, each ending in a drop
+  { id: 'start', name: '' }, { id: 'skog', name: 'SKOGEN' }, { id: 'hopp', name: 'HOPPLØYPA' }, { id: 'vidda', name: 'VIDDA' }, { id: 'slalam', name: 'SLALÅM' }];
+const stretchAt = d => { const k = Math.max(0, Math.floor(d / 200)); if (k === 0) return STRETCH[0];
+  return CFG.parts ? STRETCH.find(s => s.id === CFG.parts[(k - 1) % CFG.parts.length]) : STRETCH[1 + (k - 1) % 4]; };
+let FREE = false;   // «Fri kjøring»: free steering on an open run, with no chase, thieves or set pieces
 // Narrow, steep, winding gorge sections ("juv") every ~650 m
 const ZONE = { P: 650, S: 300, L: 240, drop: 36, wig: 5.5 };
 function zss(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-function zoneW(z) { const d = -z, t = d - Math.floor(d / ZONE.P) * ZONE.P; return zss(ZONE.S, ZONE.S + 45, t) * (1 - zss(ZONE.S + ZONE.L - 45, ZONE.S + ZONE.L, t)); }
+function zoneW(z) { if (FREE) return 0; const d = -z, t = d - Math.floor(d / ZONE.P) * ZONE.P; return zss(ZONE.S, ZONE.S + 45, t) * (1 - zss(ZONE.S + ZONE.L - 45, ZONE.S + ZONE.L, t)); }
 function zoneK(z) { return 1 - .5 * zoneW(z); }                              // path width factor (1 = normal, .5 = gorge)
-function zoneDrop(z) { const d = -z, n = Math.floor(d / ZONE.P), t = d - n * ZONE.P; return ZONE.drop * (n + zss(ZONE.S, ZONE.S + ZONE.L, t)); }
+function zoneDrop(z) { if (FREE) return 0; const d = -z, n = Math.floor(d / ZONE.P), t = d - n * ZONE.P; return ZONE.drop * (n + zss(ZONE.S, ZONE.S + ZONE.L, t)); }
 /* ---- Spectacle stretches ("spektakel"): halfpipe, loop, and a long jump over a frozen creek with a bridge ----
    One per 650 m period, always outside the gorges. Placed from the run seed alone, so the terrain, the course
    generator, the game and the headless simulator agree on where they are and what they look like. */
@@ -472,7 +617,8 @@ function spH(u, z, terr) {
 }
 function spBobIce(u, z) { const s = spSlotAt(-z); if (!s || s.type !== 'bob') return 0; const B = SPX.bob, d = -z; return .55 * zss(s.lo, s.lo + B.ramp, d) * (1 - zss(s.hi - B.ramp, s.hi, d)) * (1 - zss(B.lip, B.lip + 1.5, Math.abs(u))); }
 function spLaneW(z) { const s = spSlotAt(-z); if (!s) return 0; if (s.type === 'halfpipe') return spHpW(-z, s) * (SPX.hp.laneW - 2.55); if (s.type === 'bob') { const B = SPX.bob, d = -z; return zss(s.lo, s.lo + B.ramp, d) * (1 - zss(s.hi - B.ramp, s.hi, d)) * (B.laneW - 2.55); } return 0; }
-const halfW = z => PATH_HALF * zoneK(z), latMax = z => LAT_MAX * zoneK(z) - .05 * (1 - zoneK(z));
+const PICK_HALF = 5.6;   // choosing a player: a narrow run, so trees, fences and lamps rush past close by
+const halfW = z => FREE ? (PICK ? PICK_HALF : FREE_HALF) : PATH_HALF * zoneK(z), latMax = z => FREE ? FREE_HALF - .5 : LAT_MAX * zoneK(z) - .05 * (1 - zoneK(z));
 // Subway-style lanes: three fixed tracks, a little tighter in the gorges
 const laneW = z => 2.55 - .65 * zoneW(z) + spLaneW(z), laneU = (l, z) => l * laneW(z);
 const CTRL = { lanes: !FEATURES.freeSteer || (() => { try { const v = localStorage.getItem('sj_lanes'); return v == null ? true : v === '1'; } catch (e) { return true; } })() };
@@ -481,17 +627,52 @@ const LEVELS = {
   tirol: { id: 'tirol', eyebrow: 'Julenatt i Alpene', path: { a: [15, 7, 2.4], s: .46, b: 3.4, k: .056 }, speed: { title: 21, base: 23, ramp: .0060, cap: 13 }, bestKey: 'sj_best_tirol', glow: 0x34477e, bdScale: 2.75, bdY: -175, bdDist: 1320 },
 };
 let LV = LEVELS.park, PP = LV.path;
-const cx = z => PP.a[0] * Math.sin(z * 0.0105) + PP.a[1] * Math.sin(z * 0.026 + 1.3) + PP.a[2] * Math.sin(z * 0.061 + 0.5) + zoneW(z) * ZONE.wig * Math.sin(z * 0.064) + spShift(z);
-const cy = z => z * PP.s + PP.b * Math.sin(z * 0.017) - zoneDrop(z);
+let PICK_BEND = 1;   // choosing a player with reduced motion: the run is almost straight, so the view does not swing
+const cx = z => PICK_BEND * (PP.a[0] * Math.sin(z * 0.0105) + PP.a[1] * Math.sin(z * 0.026 + 1.3) + PP.a[2] * Math.sin(z * 0.061 + 0.5)) + zoneW(z) * ZONE.wig * Math.sin(z * 0.064) + spShift(z);
+const HENG = { every: 200, lip: 118, len: 50, drop: 17, speed: 7 };   // free run and race: the hill falls away under you
+function freeDrop(z) { const d = -z; if (d <= 0) return 0; const n = Math.floor(d / HENG.every), t = d - n * HENG.every; return HENG.drop * (n + sstep(HENG.lip, HENG.lip + HENG.len, t)); }
+const nearHeng = d => { const t = ((d % HENG.every) + HENG.every) % HENG.every; return t > HENG.lip - 14 && t < HENG.lip + HENG.len + 14; };
+const onFace = d => { const t = d % HENG.every; return d > 0 && t > HENG.lip + 6 && t < HENG.lip + HENG.len - 4; };   // lip, face and landing: nothing to crash into here
+const cy = z => z * PP.s + PP.b * Math.sin(z * 0.017) - (FREE ? freeDrop(z) : zoneDrop(z));
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const vfac = z => LV.id === 'tirol' ? sstep(.62, .86, .5 + .5 * Math.sin(z * .0042 + 1.7)) : 0;   // 1 = village shelf
-const bank = (u, z) => {
-  const zw = zoneW(z), ph = PATH_HALF * (1 - .5 * zw);
+/* free run and race: rolling ground and snow heaps. Part of the ground itself, so everything stands and rides on it. */
+let bumpJump = 0;   // set by freeBumps: the part of the ground that can throw you into the air
+function freeBumps(u, z) {
+  bumpJump = 0;
+  const au = Math.abs(u); if (PICK || au > FREE_HALF + 3) return 0;      // smooth under the riders while you choose
+  const edge = 1 - sstep(FREE_HALF, FREE_HALF + 3, au), d = -z;
+  const fade = edge * sstep(18, 40, d) * (RACE ? sstep(5, 16, Math.abs(d - RACE_LEN)) : 1);   // flat at the start and over the finish line
+  if (fade <= 0) return 0;
+  let h = .32 * CFG.bumps * Math.sin(z * .23 + u * .12) * Math.sin(z * .061 - u * .17 + 1);                // long rolls
+  const k0 = Math.floor(d / 20);
+  let j = 0;
+  for (let k = k0 - 1; k <= k0 + 1; k++) for (let n = 0; n < 2; n++) {                          // two heaps every 11 m, one of them often on the open line
+    const a = k * 3.7 + n * 19.3 + (runSalt % 997) * .13, hz = (k + .5 + (hash(a, 1.3) - .5) * .7) * 20, hz_ = hz % 40;
+    const line = freeLine(-hz), hu = n ? (hash(a, 4.1) - .5) * 2 * (FREE_HALF - 2.5) : clamp(line + (hash(a, 6.7) - .5) * 7, -FREE_HALF + 2.5, FREE_HALF - 2.5);
+    if (hz_ > 13 && hz_ < 34 && Math.abs(hu - line) < 5.5) continue;                           // keep clear of where the ramps stand
+    const r = 3.3 + hash(a, 2.2) * 1.4, q = Math.hypot((u - hu) / (r * 1.25), (d - hz) / r);
+    if (q < 1) { const c = Math.cos(q * Math.PI / 2), kick = hash(a, 12.1) < .15, v = (kick ? .95 : .35 + hash(a, 8.8) * .35) * c * c * CFG.bumps; h += v; if (kick) j += v; }
+  }
+  const b0 = Math.floor(d / 80);
+  for (let k = b0 - 1; k <= b0 + 1; k++) {                                                       // a really big mound every 80 m
+    const a = k * 11.9 + (runSalt % 991) * .17, hz = k * 80 + 52 + (hash(a, 5.5) - .5) * 16;
+    if (hz < 60 || nearHeng(hz) || nearHeng(hz - 10) || nearHeng(hz + 10)) continue;
+    const hu = clamp(freeLine(-hz) + (hash(a, 3.3) - .5) * 14, -FREE_HALF + 5, FREE_HALF - 5);
+    const q = Math.hypot((u - hu) / (7 + hash(a, 7.7) * 2), (d - hz) / (10 + hash(a, 9.9) * 2.5));
+    if (q < 1) { const c = Math.cos(q * Math.PI / 2), v = (1.2 + hash(a, 4.4) * .6) * c * c * CFG.mounds; h += v; j += v; }
+  }
+  bumpJump = j * fade;
+  return h * fade;
+}
+const bank = (u, z) => bankBase(u, z) + (FREE ? freeBumps(u, z) : 0);
+const bankBase = (u, z) => {
+  const zw = zoneW(z), ph = FREE ? (PICK ? PICK_HALF : FREE_HALF) : PATH_HALF * (1 - .5 * zw);
   if (LV.id !== 'tirol') { const a = Math.abs(u) - ph; return a > 0 ? (a * a * PP.k + a * 0.12) * (1 + 2.6 * zw) : 0; }
   const au = Math.abs(u), a = au - ph - .6; if (a <= 0) return 0;
   const drop = -62 * (1 - Math.exp(-a / (26 - 14 * zw))) - a * .1;
   const v = vfac(z); if (v <= 0) return drop;
-  const e = Math.max(0, au - 26), shelf = Math.min(a, 26 - PATH_HALF - .6) * .05 - (62 * (1 - Math.exp(-e / 22)) + e * .1);
+  const e = Math.max(0, au - 26 - FW()), shelf = Math.min(a, 26 - PATH_HALF - .6) * .05 - (62 * (1 - Math.exp(-e / 22)) + e * .1);
   return drop + (shelf - drop) * v;
 };
 const gY = (u, z) => cy(z) + bank(u, z) + spH(u, z, false);   // what you ride on (a bridge counts)
@@ -2988,7 +3169,7 @@ class Chunk {
     this.terrain = new THREE.Mesh(geo, snowMat);
     this.terrain.receiveShadow = true;
     scene.add(this.terrain);
-    this.colliders = []; this.ramps = []; this.lamps = []; this.dyn = []; this.trees = [];
+    this.colliders = []; this.ramps = []; this.lamps = []; this.dyn = []; this.trees = []; this.gates = [];
   }
   clear() {
     if (chunkMap.get(this.index) === this) chunkMap.delete(this.index);
@@ -2997,7 +3178,7 @@ class Chunk {
       this.group.remove(ch);
       if (ch.userData.own) ch.geometry.dispose();
     }
-    this.colliders.length = 0; this.ramps.length = 0; this.lamps.length = 0; this.ices = []; this.flames = [];
+    this.colliders.length = 0; this.gates.length = 0; this.ramps.length = 0; this.lamps.length = 0; this.ices = []; this.flames = [];
   }
   /* the snow surface. Visual only: everything in the game stands on gY(). */
   buildTerrain() {
@@ -3021,7 +3202,8 @@ class Chunk {
         pos[i * 3] = c0 + u; pos[i * 3 + 1] = fxT ? terrH(u, z) + window.SNOWFX.drift(u, z, hw, sh) : gYT(u, z) + lump; pos[i * 3 + 2] = z;
         const onPath = Math.abs(u) < hw + 1;
         const k = onPath ? .95 + n * .05 : .86 + n * .08, ice = Math.max(clamp((-sh - .8) / 1.4, 0, 1), spBobIce(u, z));   // frozen creek, bob channel: blue ice
-        col[i * 3] = k * (onPath ? .93 : .88) * (1 - ice * .45); col[i * 3 + 1] = k * (onPath ? .95 : .92) * (1 - ice * .2); col[i * 3 + 2] = k;
+        const bf = FREE ? freeBumps(u, z) : 0, bs = FREE ? freeBumps(u, z - 1.6) - bf : 0, bt = 1 + clamp(bf * .1, -.14, .15) - clamp(bs * .3, -.1, .3);   // bright tops, shaded faces towards you, dark hollows
+        col[i * 3] = k * (onPath ? .93 : .88) * (1 - ice * .45) * bt; col[i * 3 + 1] = k * (onPath ? .95 : .92) * (1 - ice * .2) * (1 - (1 - bt) * .85); col[i * 3 + 2] = k * (1 - (1 - bt) * .5);
         uv[i * 2] = (clamp(u, -TW, TW) + TW) / (2 * TW); uv[i * 2 + 1] = z / 16;
         sn[i * 3] = u; sn[i * 3 + 1] = hw; sn[i * 3 + 2] = ice;
       }
@@ -3059,7 +3241,9 @@ class Chunk {
     const parts = [];
     const add = (proto, u, z, ry = 0, sc = 1, h = 0) => { const g = proto.clone(); xf(g, cx(z) + u, gY(u, z) + h, z, 0, ry, 0, sc); parts.push(g); };
     const addTree = (k, u, z, ry, sc, sy = sc, h = -.25) => {   // GLB tree instance
-      _M.compose(_V.set(cx(z) + u, gY(u, z) + h, z), _Q.setFromEuler(_E.set(0, ry, 0)), _S.set(sc, sy, sc)); this.trees.push({ k, m: _M.clone() }); treesDirty = true;
+      _M.compose(_V.set(cx(z) + u, gY(u, z) + h, z), _Q.setFromEuler(_E.set(0, ry, 0)), _S.set(sc, sy, sc));
+      if (Math.abs(u) > halfW(z) + TREE_FAR && TREES.kinds[k + 'Far']) k += 'Far';
+      this.trees.push({ k, m: _M.clone() }); treesDirty = true;
     };
     const fairy = [], fcol = [];
 
@@ -3102,15 +3286,15 @@ class Chunk {
     // ---- brownstone rows with lit windows, wreaths and eave lights
     const rows = [], wins = [];
     for (const side of [-1, 1]) {
-      if (LV.id !== 'park' || R() > .5 || zoneW(z0 - CH / 2) > .05) continue;
+      if (LV.id !== 'park' || R() > .5 || zoneW(z0 - CH / 2) > .05 || (FREE && (nearHeng(-z0 + 8) || nearHeng(-z0 + 30)))) continue;
       const n = 2 + (R() < .5 ? 1 : 0), zs = z0 - 4 - R() * 8;
       rows.push({ side, z0: zs + 4, z1: zs - n * 7 - 4, all: true });
       for (let k = 0; k < n; k++) {
-        const z = zs - k * 7.05, uc = side * 18.6, base = gY(side * 15.6, z) - .25;
+        const z = zs - k * 7.05, uc = side * (18.6 + FW()), base = gY(side * (15.6 + FW()), z) - .25;
         _M.compose(_V.set(cx(z) + uc, base, z), _Q.setFromEuler(_E.set(0, pathYaw(z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2), 0)), _S.set(1, 1, 1));
         const HM = _M.clone();
         const pick = (R() * 3) | 0, av = ARCH && ARCH.park[(pick * 2 + (Math.abs(index + k) % 2)) % ARCH.park.length];   // no extra R() calls: the course stays the same
-        if (av) { if (window.SNOWFX) HM.elements[13] += window.SNOWFX.drift(side * 15.4, z, halfW(z), 0) * .85; archHouse(av, HM); } else { hparts.push(PROTO.house[pick].clone().applyMatrix4(HM)); houses.push({ m: HM, kind: 'house' }); }
+        if (av) { if (window.SNOWFX) HM.elements[13] += window.SNOWFX.drift(side * (15.4 + FW()), z, halfW(z), 0) * .85; archHouse(av, HM); } else { hparts.push(PROTO.house[pick].clone().applyMatrix4(HM)); houses.push({ m: HM, kind: 'house' }); }
         for (const [x, y] of WIN_POS) {
           const lit = R() < .72, c = WIN_LIT[(R() * WIN_LIT.length) | 0], dim = .7 + R() * .5;
           const g = paintRGB(new THREE.PlaneGeometry(.95, 1.5).translate(x, y, 3.03), lit ? c[0] * dim : .05, lit ? c[1] * dim : .07, lit ? c[2] * dim : .14);
@@ -3125,12 +3309,12 @@ class Chunk {
     if (LV.id === 'tirol') {
       const village = vfac(z0 - CH / 2) > .45;
       for (const side of [-1, 1]) {
-        if ((!village && R() > .22) || zoneW(z0 - CH / 2) > .05) continue;
+        if ((!village && R() > .22) || zoneW(z0 - CH / 2) > .05 || (FREE && (nearHeng(-z0 + 8) || nearHeng(-z0 + 30)))) continue;
         const n = village ? 3 + ((R() * 2) | 0) : 1;
         rows.push({ side, z0: z0 + 2, z1: z0 - CH - 2, all: village });
         for (let k = 0; k < n; k++) {
           const z = village ? z0 - 5 - k * (CH - 10) / Math.max(1, n - 1) + (R() - .5) * 3 : z0 - 8 - R() * (CH - 16);
-          const u = side * (village ? 13.6 + R() * 8 : 17 + R() * 10), church = village && k === 1 && R() < .35;
+          const u = side * ((village ? 13.6 + R() * 8 : 17 + R() * 10) + FW()), church = village && k === 1 && R() < .35;
           const base = gY(u, z) - .3, yaw = pathYaw(z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2) + (R() - .5) * (village ? .2 : .5);
           _M.compose(_V.set(cx(z) + u, base, z), _Q.setFromEuler(_E.set(0, yaw, 0)), _S.set(1, 1, 1));
           const HM = _M.clone();
@@ -3152,7 +3336,7 @@ class Chunk {
     if (wins.length) { const wm = new THREE.Mesh(merge(wins), winMat); wm.userData.own = true; this.group.add(wm); wins.forEach(w => w.dispose()); }
     // ---- old stone bridge across the path: over the gorges, and now and then in the park
     let bridgeZ = null;
-    if (BRIDGE.geo && LV.id === 'park' && index >= 2 && !rows.length) {
+    if (BRIDGE.geo && !FREE && LV.id === 'park' && index >= 2 && !rows.length) {
       const bz = z0 - CH / 2, inZone = zoneW(bz) > .6;
       if ((inZone && (index % 3 === 0 || R() < .35)) || (!inZone && zoneW(bz) < .02 && R() < .1)) {
         const m = new THREE.Mesh(BRIDGE.geo, BRIDGE.mat); m.castShadow = m.receiveShadow = true;
@@ -3184,7 +3368,7 @@ class Chunk {
     for (let k = 0; k < ntrees; k++) {
       const side = R() < .5 ? -1 : 1, z = z0 - R() * CH, u = side * (halfW(z) + 3 + Math.pow(R(), .8) * (LV.id === 'tirol' ? 48 : 26));
       if (nearBridge(z)) continue;
-      if (rows.some(rw => rw.side === side && Math.abs(u) > 12.5 && Math.abs(u) < (rw.all ? 27 : 25) && z < rw.z0 && z > rw.z1 && (rw.all || Math.abs(Math.abs(u) - 22) < 6))) continue;
+      if (rows.some(rw => rw.side === side && Math.abs(u) > 12.5 + FW() && Math.abs(u) < (rw.all ? 27 : 25) + FW() && z < rw.z0 && z > rw.z1 && (rw.all || Math.abs(Math.abs(u) - 22 - FW()) < 6))) continue;
       if (R() < (LV.id === 'tirol' ? .9 : .62)) {
         const v = (R() * 3) | 0, sc = .85 + R() * .75;
         if (TREES.ok) { const big = v !== 0, k = big ? .92 : 1.04; addTree(big ? 'big' : 'mid', u, z, R() * 6, sc * k, sc * k * (LV.id === 'tirol' ? 1.22 : 1)); }
@@ -3213,11 +3397,12 @@ class Chunk {
 
     // ---- gameplay: ramps, obstacles, pins, pickups
     const d = Math.max(0, index);
-    const diff = clamp(d / 35, 0, 1);
+    const diff = FREE ? .3 : clamp(d / 35, 0, 1);
     const busy = []; // z ranges occupied
     const free = (z, u, rz = 7, ru = 3) => busy.every(b => Math.abs(b.z - z) > rz || Math.abs(b.u - u) > ru);
-    if (!CTRL.lanes && d >= 2 && R() < .36 && zoneW(z0 - CH / 2) < .02) {
-      const rz = z0 - 12 - R() * 16, ru = (R() - .5) * 7, W = 4.6, L = 6, H = 0.95;
+    const part = FREE ? stretchAt(-z0 + 20).id : '';
+    if (!PICK && !CTRL.lanes && d >= 1 && R() < (FREE ? { start: .5, skog: .25, hopp: 1, vidda: .35, slalam: .15 }[part] : .36) && zoneW(z0 - CH / 2) < .02 && !(FREE && (nearHeng(-z0 + 22) || nearHeng(-z0 + 30)))) {
+      const rz = FREE ? z0 - 22 - R() * 3 : z0 - 12 - R() * 16, ru = FREE ? freeLine(rz) : (R() - .5) * 7, W = 4.6, L = 6, H = FREE ? 1.25 : 0.95;
       this.ramps.push({ z: rz, u: ru, w: W, L, H });
       parts.push(rampGeo(ru, rz, W, L, H));
       add(flagProto, ru - W / 2 - .2, rz + L / 2); add(flagProto, ru + W / 2 + .2, rz + L / 2);
@@ -3266,25 +3451,67 @@ class Chunk {
         for (const pd of obs.pads) spawnPad(pd.lane, pd.z);
       }
     }
-    if (!CTRL.lanes && d >= 3) {
-      const n = 1 + (R() < .45 + diff * .45 ? 1 : 0) + (R() < diff * .7 ? 1 : 0);
-      for (let k = 0; k < n; k++) {
-        for (let tries = 0; tries < 6; tries++) {
-          const z = z0 - 4 - R() * (CH - 6), u = (R() - .5) * 12.5 * zoneK(z);
-          if (!busy.every(b => Math.abs(b.z - z) > (b.big ? 9 : 6) || Math.abs(b.u - u) > 4.2)) continue;
-          const t = R();
-          if (t < .24 && d >= 4) { const ul = clamp(u, -4 * zoneK(z), 4 * zoneK(z)); add(logProto, ul, z, pathYaw(z) + (R() - .5) * .12, 1); this.colliders.push({ z, u: ul, r: .55, w: 2.7, hgt: .9, log: true, kind: 'tømmerstokk' }); }
-          else if (t < .5) { if (TREES.ok) addTree('small', u, z, R() * 6, 1, 1, -.1); else add(PROTO.conifer[(R() * 3) | 0], u, z, R() * 6, .5); this.colliders.push({ z, u, r: 1.0, hgt: 3.5, kind: 'gran' }); }
-          else if (t < .72) { if (TREES.kinds.snowman) addTree('snowman', u, z, pathYaw(z) + (R() - .5) * .8, 2.4, 2.4, -.1); else add(PROTO.snowman, u, z, pathYaw(z) + (R() - .5) * .8, .9); this.colliders.push({ z, u, r: .8, hgt: 2.4, kind: 'snømann' }); }
+    if (RACE && index === RACE_LEN / CH) {   // the finish: two tall poles, lights across and a chequered strip on the snow
+      const fz = -RACE_LEN, tiles = [];
+      for (const sd of [-1, 1]) add(flagProto, sd * (FREE_HALF - .8), fz, 0, 3.4);
+      for (let u = -FREE_HALF + .8; u <= FREE_HALF - .8; u += .45) { const v = wpos(u, fz, 6.2 - Math.sin((u / FREE_HALF + 1) * Math.PI / 2) * .8); fairy.push(v.x, v.y, v.z); const c = FAIRY[Math.abs(Math.round(u * 2)) % FAIRY.length]; fcol.push(c.r * 1.5, c.g * 1.5, c.b * 1.5); }
+      for (let i = 0; i < 28; i++) for (let j = 0; j < 2; j++) {
+        const u = -FREE_HALF + 1 + i + .5, z = fz + .5 - j;
+        tiles.push(P_(new THREE.BoxGeometry(1, .05, 1), (i + j) % 2 ? 0x15161c : 0xf4f6ff, cx(z) + u, gY(u, z) + .05, z, Math.atan2(cy(z - .5) - cy(z + .5), 1), pathYaw(z)));
+      }
+      const m = new THREE.Mesh(merge(tiles), vcMat); m.userData.own = true; m.receiveShadow = true; this.group.add(m); tiles.forEach(g => g.dispose());
+    }
+    if (FREE && difficultyOn) {
+      // gates on the open line
+      if (d >= 1) for (const gz of [z0 - 8]) {   // one gate every 40 m
+        if (RACE && Math.abs(gz + RACE_LEN) < 14) continue;
+        if (nearHeng(-gz)) continue;   // a gate you cannot see over the lip would not be fair
+        const gu = freeLine(gz), gw = part === 'slalam' ? 4.6 : 5.4;
+        for (const sd of [-1, 1]) {
+          const pu = gu + sd * gw / 2; add(flagProto, pu, gz, 0, 1.7);
+          for (let j = 0; j < 9; j++) { const v = wpos(pu, gz, .35 + j * .3); fairy.push(v.x, v.y, v.z); const c = FAIRY[(sd < 0 ? 0 : 2) % FAIRY.length]; fcol.push(c.r * 1.4, c.g * 1.4, c.b * 1.4); }
+        }
+        this.gates.push({ z: gz, u: gu, w: gw, done: false });
+        busy.push({ z: gz, u: gu });
+        if (part === 'slalam' && !nearHeng(-gz) && TREES.kinds.snowman) for (const sd of [-1, 1]) {   // snowmen line the slalom, well outside the poles
+          const mu = clamp(gu + sd * 7, -FREE_HALF + 1.2, FREE_HALF - 1.2); if (Math.abs(mu - gu) < 5) continue;
+          addTree('snowman', mu, gz, pathYaw(gz) - sd * .4, 2.4, 2.4, -.1); this.colliders.push({ z: gz, u: mu, r: .8, hgt: 2.4, kind: 'snømann' }); busy.push({ z: gz, u: mu });
+        }
+      }
+      // groves of firs, with a snowman, a rock or a log between them; nothing stands near the open line
+      const clearOf = (u, z, m) => !nearHeng(-z) && Math.abs(u - freeLine(z)) > m && !this.ramps.some(r => Math.abs(r.z - z) < 14 && Math.abs(r.u - u) < 5);
+      const spot = (m, tries = 8) => { for (let t = 0; t < tries; t++) { const z = z0 - 2 - R() * (CH - 4), u = (R() - .5) * 2 * (FREE_HALF - 1.2); if (clearOf(u, z, m) && busy.every(b => Math.hypot(b.z - z, b.u - u) > 5)) return { z, u }; } return null; };
+      if (d >= 1) {
+        for (let g = 0, ng = { start: 2, skog: 7, hopp: 1, vidda: 0, slalam: 1 }[part]; g < ng; g++) {
+          const c = spot(5); if (!c) continue;
+          busy.push(c);
+          for (let k = 0, n = (part === 'skog' ? 3 : 2) + ((R() * 3) | 0); k < n; k++) {
+            const u = clamp(c.u + (R() - .5) * 4.5, -FREE_HALF + 1, FREE_HALF - 1), z = c.z + (R() - .5) * 5;
+            if (!clearOf(u, z, 3.8)) continue;
+            if (TREES.ok) addTree('small', u, z, R() * 6, .85 + R() * .5, .9 + R() * .6, -.1); else add(PROTO.conifer[(R() * 3) | 0], u, z, R() * 6, .5);
+            this.colliders.push({ z, u, r: .8, hgt: 9, kind: 'gran' });
+          }
+        }
+        for (let k = 0, no = part === 'skog' ? 1 : part === 'slalam' ? 0 : 2; k < no; k++) {
+          const c = spot(4.5); if (!c) continue;
+          busy.push(c); const t = R(), u = c.u, z = c.z;
+          if (t < .3) { add(logProto, u, z, pathYaw(z) + (R() - .5) * .12, 1); this.colliders.push({ z, u, r: .55, w: 2.7, hgt: .9, log: true, kind: 'tømmerstokk' }); }
+          else if (t < .7) { if (TREES.kinds.snowman) addTree('snowman', u, z, pathYaw(z) + (R() - .5) * .8, 2.4, 2.4, -.1); else add(PROTO.snowman, u, z, pathYaw(z) + (R() - .5) * .8, .9); this.colliders.push({ z, u, r: .8, hgt: 2.4, kind: 'snømann' }); }
           else { add(PROTO.rock, u, z, R() * 6, .9 + R() * .3); this.colliders.push({ z, u, r: 1.0, hgt: 1.0, kind: 'stein' }); }
-          busy.push({ z, u });
-          break;
+        }
+      }
+      // a trail of gifts hidden off the open line, now and then
+      if (d >= 2 && R() < (part === 'vidda' ? 1 : .4)) {
+        const side = R() < .5 ? -1 : 1, zs = z0 - 4 - R() * 10;
+        for (let k = 0; k < 7; k++) {
+          const z = zs - k * 2.6, u = clamp(freeLine(z) + side * (6 + Math.sin(k * .8)), -FREE_HALF + 1, FREE_HALF - 1);
+          if (!this.colliders.some(o => Math.abs(o.z - z) < o.r + 1.5 && Math.abs(o.u - u) < (o.w || o.r) + 1)) spawnCoin(u, z, 0);
         }
       }
     }
     if (difficultyOn && d >= 2) {
       // standing thieves (bowling pins)
-      if (R() < .42 + diff * .3) {
+      if (!FREE && R() < .42 + diff * .3) {
         const cnt = R() < .3 + diff * .3 ? 2 : 1;
         for (let k = 0; k < cnt; k++) {
           const z = z0 - 5 - R() * (CH - 8), u = CTRL.lanes ? laneU(((R() * 3) | 0) - 1, z) : (R() - .5) * 11 * zoneK(z);
@@ -3294,7 +3521,7 @@ class Chunk {
       // pickups
       const pk = R();
       const z = z0 - 5 - R() * (CH - 8), u = CTRL.lanes ? laneU(((R() * 3) | 0) - 1, z) : (R() - .5) * 11 * zoneK(z);
-      if (free(z, u, 4, 2) && (!CTRL.lanes || busy.every(b => !b.row || Math.abs(b.z - z) > 6))) {
+      if (!FREE && free(z, u, 4, 2) && (!CTRL.lanes || busy.every(b => !b.row || Math.abs(b.z - z) > 6))) {
         if (pk < .45) spawnPickup('ammo', u, z);
         else if (pk < .53) spawnPickup('heart', u, z);
         else if (pk < .8) spawnPickup('gift', u, z);
@@ -3305,7 +3532,7 @@ class Chunk {
         if (free(z, u, 5, 2.5) && busy.every(b => !b.row || Math.abs(b.z - z) > 8) && !pickups.some(p => p.type === 'rocket' || p.type === 'magnet')) { spawnPickup(kind, u, z); busy.push({ z, u }); }
       }
       // gift trail to follow (arcs over low obstacles and ramps)
-      if (!CTRL.lanes && R() < .9) {
+      if (!CTRL.lanes && !FREE && R() < .9) {
         let u = (R() - .5) * 10; const zs = z0 - 3 - R() * 8, n = 6 + ((R() * 6) | 0), drift = (R() - .5) * .9;
         for (let k = 0; k < n; k++) {
           const z = zs - k * 2.7; if (z < z0 - CH + 1) break;
@@ -3376,13 +3603,18 @@ function rampGeo(u, z, W, L, H) {
 const TREES = { ok: false, kinds: {} };
 let treesDirty = false;
 const TREE_CAP = 700;
-const TREE_DEFS = { big: ['SnowTree2', 6.8], mid: ['SnowTree1', 5.6], small: ['SnowTree1.001', 2.9], bush: ['BushBare1', 1.9] };
+// our own firs (tools/blender/firs.py). Phones get the lighter set.
+const TREE_DEFS = (lo => ({ big: ['FirBig' + lo, 6.8], mid: ['FirMid' + lo, 5.6], small: ['FirSmall' + lo, 2.9], bush: ['Shrub' + lo, 1.9],
+  bigFar: ['FirBigLo', 6.8], midFar: ['FirMidLo', 5.6], bushFar: ['ShrubLo', 1.9] }))(matchMedia('(pointer: coarse)').matches ? 'Lo' : '');
+const TREE_FAR = 9;   // metres outside the run: from there the light version looks the same and casts no shadow
 const treeMats = new Map();
 function treeMat(m) {
   if (treeMats.has(m.uuid)) return treeMats.get(m.uuid);
   const n = new THREE.MeshStandardMaterial({ map: m.map || null, color: m.color.clone(), vertexColors: !!m.vertexColors, roughness: .92, metalness: 0 });
+  const own = /^Own/.test(m.name);                       // our firs carry their own modelled snow, so no painted-on whitening
+  if (own) { n.defines = { OWN_SNOW: 1 }; n.side = THREE.DoubleSide; }
   if (n.map) { n.map.colorSpace = THREE.SRGBColorSpace; n.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); n.alphaTest = .42; n.side = THREE.DoubleSide; n.alphaToCoverage = !isTouch && !IS_IOS; }
-  n.color.multiply(n.map && /Branch/i.test(m.name) ? new THREE.Color().setRGB(1.5, 1.62, 1.8) : new THREE.Color().setRGB(1.15, 1.2, 1.3));   // lift the dark needles into the cold moonlight
+  n.color.multiply(n.map && (own || /Branch/i.test(m.name)) ? new THREE.Color().setRGB(1.5, 1.62, 1.8) : new THREE.Color().setRGB(1.15, 1.2, 1.3));   // lift the dark needles into the cold moonlight
   n.onBeforeCompile = sh => {                                                  // same cool rim as the hand-built world + snow dusting on top faces
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
       `{ float rim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.); outgoingLight+=vec3(.3,.42,.85)*rim*.28; }
@@ -3406,7 +3638,7 @@ async function loadTrees() {
       const tr = parts.find(p => p.trunk), cbox = tr ? tr.g.boundingBox : box, c = cbox.getCenter(new THREE.Vector3()), sc = H / (box.max.y - box.min.y);
       for (const p of parts) {
         p.g.translate(-c.x, -box.min.y, -c.z); p.g.scale(sc, sc, sc); p.g.computeBoundingSphere();
-        const im = new THREE.InstancedMesh(p.g, treeMat(p.m), TREE_CAP); im.count = 0; im.frustumCulled = false; im.castShadow = im.receiveShadow = true;
+        const im = new THREE.InstancedMesh(p.g, treeMat(p.m), TREE_CAP); im.count = 0; im.frustumCulled = false; im.castShadow = im.receiveShadow = true; if (/Far$/.test(k) || p.m.name === 'OwnSnow') im.castShadow = false;   // the needles under the snow already throw the shadow
         scene.add(im); p.im = im;
       }
       TREES.kinds[k] = parts;
@@ -3423,7 +3655,7 @@ function rebuildTrees() {
 const chunks = Array.from({ length: NCH }, () => new Chunk());
 let chunkBase = -99999;
 function ensureChunks(force) {
-  const first = Math.floor(-P.z / CH) - 1;
+  const first = Math.floor(-P.z / CH) - (PICK ? 5 : 1);
   if (!force && first === chunkBase) return;
   chunkBase = first;
   const need = []; for (let i = first; i < first + NCH; i++) need.push(i);
@@ -3695,6 +3927,57 @@ const kid = makePerson({ pose: 'sit', w: 1, coat: 0x2d5a45, coat2: 0x264b3a, pan
 kid.root.position.set(0, .36, .1); pInner.add(kid.root);
 /* ---- scanned wooden sled (models/sled.js): replaces the hand-built one under the kid ---- */
 const SLED = { mesh: null, len: 1.55, flip: false, seat: .38 };
+/* ---- the main character: child and wooden sled (models/hero.js, from tools/blender/hero.py). Two meshes, so the child can lean,
+   duck and twist on a sled that stays flat. If it fails, the hand-built child and sled above remain. ---- */
+const HERO = { on: false, id: null, py: .35, hip: .24, want: null };
+const heroList = () => window.HEROES || [];
+const heroName = id => (heroList().find(h => h.id === id) || {}).name || '';
+const heroSaved = () => { const id = store.get('sj_hero', 'ola'); return heroList().some(h => h.id === id) ? id : 'ola'; };
+const heroScripts = {}, heroCache = {};
+const loadScript = src => heroScripts[src] || (heroScripts[src] = new Promise((ok, fail) => {
+  const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => { delete heroScripts[src]; el.remove(); fail(new Error('could not load ' + src)); }; document.head.appendChild(el); }));
+function heroParts(id, light) {            // -> { sled, body, seat }, built once and reused
+  const key = id + (light ? '_lo' : '');
+  return heroCache[key] || (heroCache[key] = (async () => {
+    await loadScript(`models/hero_${key}.js`);
+    const d = window.HERO_DATA[key], raw = atob(d.glb), buf = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) buf[i] = raw.charCodeAt(i);
+    const gltf = await new GLTFLoader().parseAsync(buf.buffer, '');
+    gltf.scene.updateMatrixWorld(true);
+    const part = {};
+    gltf.scene.traverse(o => { if (o.isMesh) part[/sled/i.test(o.name + ' ' + (o.parent && o.parent.name)) ? 'sled' : 'kid'] = o; });
+    if (!part.kid || !part.sled) throw new Error('model parts missing');
+    const make = (src, patch) => {
+      const g = src.geometry.clone().applyMatrix4(src.matrixWorld);
+      g.translate(0, d.floor, 0); g.rotateY(Math.PI); g.scale(d.scale, d.scale, d.scale);   // runners on the snow, facing downhill (-z)
+      const m0 = src.material, aniso = renderer.capabilities.getMaxAnisotropy();
+      for (const t of [m0.map, m0.normalMap, m0.roughnessMap]) if (t) t.anisotropy = aniso;
+      const mat = new THREE.MeshStandardMaterial({ map: m0.map, normalMap: m0.normalMap || null, roughnessMap: m0.roughnessMap || null, roughness: 1, metalness: 0, side: THREE.DoubleSide, color: new THREE.Color().setRGB(1.12, 1.1, 1.1) });
+      mat.onBeforeCompile = vcLegacy;                                   // the same cool moonlit rim as everything else
+      if (GFX) GFX.patchProp(mat, patch);
+      const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+    };
+    return { seat: d.seat,
+      sled: make(part.sled, { s1: '3.0', s2: '11.0', fuzz: '.12', weave: '.4', snow: 'uSnowK*.5', rime: true, ds: true }),
+      body: make(part.kid, { s1: '2.4', s2: '9.0', fuzz: '.35', weave: '.3', snow: 'uSnowK*.25', ds: true }) };
+  })().catch(e => { delete heroCache[key]; throw e; }));
+}
+/* puts a character on the player's sled. Two meshes, so the rider can lean, duck and twist on a sled that stays flat.
+   If it cannot be loaded, whatever rides there now stays (at start: the hand-built child and sled). */
+async function switchHero(id) {
+  HERO.want = id;
+  try {
+    const p = await heroParts(id, false);
+    if (HERO.want !== id) return;                    // a newer choice came while this one was loading
+    if (SLED.mesh) pInner.remove(SLED.mesh);
+    if (KIDM.pivot) pInner.remove(KIDM.pivot);
+    SLED.len = 1; SLED.mesh = p.sled; pInner.add(p.sled); pSledProc.visible = false;
+    HERO.py = p.seat + .015;
+    const pivot = new THREE.Group(); pivot.position.set(0, HERO.py, HERO.hip); p.body.position.set(0, -HERO.py, -HERO.hip); p.body.rotation.set(0, 0, 0); pivot.add(p.body); pInner.add(pivot);
+    KIDM.pivot = pivot; kid.root.visible = false; HERO.on = true; HERO.id = id;
+    heroSplash(); dressRivals();
+  } catch (e) { console.warn('[hero] could not show', id, e); }
+}
 /* ---- Meshy props: snowman + stag as instanced kinds, the seated kid as the player ---- */
 async function parseB64Mesh(b64) {
   const raw = atob(b64), buf = new Uint8Array(raw.length);
@@ -3741,7 +4024,7 @@ async function loadProps() {
       if (k === 'stag') { buildCrossers(r.geo, r.mat.map); buildTeams(r.geo, r.mat.map); }
     } catch (e) { console.warn('[props]', k, e); }
   }
-  if (window.KID_GLB) try {
+  if (window.KID_GLB && !HERO.on) try {
     const r = await parseB64Mesh(window.KID_GLB);
     if (r) {
       r.mat.roughness = .9; if (GFX) GFX.patchProp(r.mat, { s1: '2.4', s2: '9.0', fuzz: '.5', weave: '.55', snow: 'uSnowK*.5' });
@@ -3887,6 +4170,12 @@ void main(){ vec2 p=gl_PointCoord*2.0-1.0; p=vec2(vRot.x*p.x-vRot.y*p.y, vRot.y*
   };
 })();
 const SPL = { ok: false, c: new THREE.Vector3(0, 2600, 9000), lights: [], t: 0 };
+function heroSplash() {   // the title screen shows whoever you have chosen
+  if (!SPL.sm || !SPL.km || !KIDM.pivot) return;
+  const body = KIDM.pivot.children[0];
+  SPL.sm.geometry = SLED.mesh.geometry; SPL.sm.material = SLED.mesh.material;
+  SPL.km.geometry = body.geometry; SPL.km.material = body.material; SPL.km.position.set(0, HERO.py, HERO.hip).add(body.position);
+}
 function buildSplash() {
   const kidMesh = KIDM.pivot && KIDM.pivot.children[0];
   if (!SLED.mesh || !kidMesh || !TREES.kinds.snowman || !TREES.kinds.stag || !TREES.kinds.big) return;
@@ -3902,7 +4191,8 @@ function buildSplash() {
   // hero: the kid on the sled, angled towards the camera
   const sled = new THREE.Group();
   const sm = new THREE.Mesh(SLED.mesh.geometry, SLED.mesh.material); sm.scale.setScalar(SLED.len); sled.add(sm);
-  const km = new THREE.Mesh(kidMesh.geometry, kidMesh.material); km.scale.setScalar(1.12); km.rotation.y = Math.PI; km.position.set(0, .35, .14); sled.add(km);
+  const km = new THREE.Mesh(kidMesh.geometry, kidMesh.material); km.scale.copy(kidMesh.scale); km.rotation.copy(kidMesh.rotation); km.position.copy(KIDM.pivot.position).add(kidMesh.position); sled.add(km);
+  SPL.sm = sm; SPL.km = km;
   at(sled, .4, hill(.4, 2.2), 2.2, Math.PI * .78);
   // snowman, stag on its little mound, big decorated tree with gifts
   at(new THREE.Mesh(TREES.kinds.snowman[0].g, TREES.kinds.snowman[0].im.material), -3.1, hill(-3.1, .4) - .05, .4, .35, 1).scale.setScalar(2.5);
@@ -3961,6 +4251,7 @@ function splashCam(rdt) {
   if (SPL.star) SPL.star.material.opacity = .75 + .25 * Math.sin(SPL.t * 3);
 }
 async function loadSled() {
+  if (window.HEROES) { await switchHero(heroSaved()); dressThieves(); if (HERO.on) return; }
   if (!window.SLED_GLB) return;
   try {
     const raw = atob(window.SLED_GLB), buf = new Uint8Array(raw.length);
@@ -4361,7 +4652,7 @@ setMute(AU.muted);
    Game state
 ================================================================ */
 let state = 'title';
-const P = { lane: 0, duck: 0, dk: 0, z: 0, lat: 0, tLat: 0, latV: 0, speed: 0, h: 0, vh: 0, air: false, airT: 0, ramp: null, rampH: 0, inv: 0, throwCd: 0, throwAnim: 0, overT: 0, prevH: 0 };
+const P = { fr: { spin: -1, flip: -1, dir: 1 }, lane: 0, duck: 0, dk: 0, z: 0, lat: 0, tLat: 0, latV: 0, speed: 0, h: 0, vh: 0, air: false, airT: 0, ramp: null, rampH: 0, inv: 0, throwCd: 0, throwAnim: 0, overT: 0, prevH: 0 };
 const G = { score: 0, dist: 0, hearts: 3, ammo: 20, ammoMax: 40, ko: 0, wave: 0, chain: 0, chainT: 0, waveT: 0, shake: 0, slowT: 0, slowV: 1, T: 0, gifts: 0, turbo: 0, turboT: 0, turboDur: 4, ms: 0, d50: 0, zm: 1, zWarn: false, zIn: false, fwVolley: 0 };
 const best = { v: 0 };
 // ---- persistent progression
@@ -4390,7 +4681,7 @@ function missions() {
 let toastTO = 0;
 function toast(h, t) { const el = $('toast'); el.innerHTML = `<b>${h}</b>${t}`; el.classList.add('on'); clearTimeout(toastTO); toastTO = setTimeout(() => el.classList.remove('on'), 2600); }
 function track(k, v = 1, abs = false) {
-  if (state !== 'play') return;
+  if (state !== 'play' || FREE) return;
   const ms = missions(); let changed = false;
   for (const m of ms) {
     if (m.ty.k !== k || SAVE.mprog[m.j] >= m.n) continue;
@@ -4423,9 +4714,9 @@ function renderShop() {
     return `<div class="row"><div><b>${u.name}<small>${'●'.repeat(l)}${'○'.repeat(u.max - l)}</small></b><span>${mx ? 'Maks nivå' : 'Neste: ' + u.d(l + 1)}</span></div><button data-i="${i}" ${mx || SAVE.gifts < c ? 'disabled' : ''}>${mx ? 'Maks' : c + ' gaver'}</button></div>`; }).join('');
   $('shopList').querySelectorAll('button').forEach(b => b.onclick = () => { const u = UPG[b.dataset.i], l = SAVE.upg[u.k], c = u.cost(l); if (l >= u.max || SAVE.gifts < c) return; SAVE.gifts -= c; SAVE.upg[u.k]++; saveNow(); renderShop(); renderMeta(); });
 }
-function bankGifts() { if (G.gifts > 0) { SAVE.gifts += G.gifts; G.gifts = 0; } saveNow(); }
+function bankGifts() { if (FREE) { G.gifts = 0; return; } if (G.gifts > 0) { SAVE.gifts += G.gifts; G.gifts = 0; } saveNow(); }
 const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
-function addTurbo(v) { if (G.turboT > 0 || state !== 'play') return; G.turbo = Math.min(1, G.turbo + v); if (G.turbo >= 1) startTurbo(); }
+function addTurbo(v) { if (G.turboT > 0 || state !== 'play') return; G.turbo = Math.min(1, G.turbo + v); if (G.turbo >= 1 && !FREE) startTurbo(); }
 function startTurbo() {
   G.turboDur = G.turboT = 4 + SAVE.upg.turbo; G.shake = Math.max(G.shake, .45); buzz([20, 30, 40]);
   banner('TURBO!', 'Mei ned alt som står i veien'); track('turbo');
@@ -4434,8 +4725,9 @@ function startTurbo() {
 function resetWorld(play) {
   difficultyOn = play;
   G.seed = play && URLP.seed != null && !G.seedUsed ? (G.seedUsed = true, URLP.seed) : (1 + Math.random() * 2147483000) | 0;
+  if (play && RACE) G.seed = CFG.seed || RACE_SEED[LV.id] || 24011;   // the same course every time, so times can be compared
   runSalt = G.seed % 1000000;
-  GEN = newGen(G.seed, LV.id); spReset(play ? G.seed : null, LV.id); if (!play) GEN.noSP = true;
+  GEN = newGen(G.seed, LV.id); spReset(play && !FREE ? G.seed : null, LV.id); if (!play || FREE) GEN.noSP = true;
   Object.assign(P, { spBoost: 0, big: null, loop: null, trick: 0, gH: undefined, onRoof: false, climbT: -1, climbH0: 0, soft: false, spinT: 0, lf0: 0, ltT: 9, rocketT: 0, magT: 0, shieldT: 0, qLane: 0, jumpBuf: 0, landT: -9, duckEndT: -9, lane: 0, duck: 0, dk: 0, sv: 0, z: 0, lat: 0, tLat: 0, latV: 0, speed: play ? PHYS.startSpeed : 17, h: 0, vh: 0, air: false, airT: 0, ramp: null, rampH: 0, inv: 0, throwCd: 0, throwAnim: 0, overT: 0 });
   Object.assign(G, { score: 0, dist: 0, hearts: 3 + SAVE.upg.heart, ammo: 20 + SAVE.upg.ammo * 5, ammoMax: 40 + SAVE.upg.ammo * 5, ko: 0, wave: 0, chain: 0, chainT: 0, waveT: 0, shake: 0, slowT: 0, slowV: 1, gifts: 0, turbo: 0, turboT: 0, ms: 0, d50: 0, zm: 1, zWarn: false, zIn: false, fwVolley: 0, nappet: 0, lastNear: null, rowPtr: 0, passed: [], ruleBreaks: 0, chunkNow: null, danger: 0, pads: 0, loopK: 0, loopS: null, chaseIntro: 0, caught: false, stumbles: 0 });
   coins.length = 0; megas.splice(0).forEach(m => { m.it.used = false; m.it.m.visible = false; }); P.hold = 0; P.manual = false;
@@ -4465,6 +4757,7 @@ function freeRunner(r) {
   r.person.root.position.set(0, .36, .08); r.person.root.rotation.set(0, 0, 0); r.inner.rotation.set(0, 0, 0);
 }
 function spawnWave(first) {
+  if (FREE) return;
   G.wave++;
   const boss = FEATURES.boss && !first && G.wave % 3 === 0;
   const n = boss ? 1 : (G.wave >= 4 ? 3 : 2), hp = boss ? 6 + G.wave : Math.min(2 + Math.floor((G.wave - 1) / 2), 5);
@@ -4520,7 +4813,8 @@ function hud() {
   const sc = Math.floor(G.score);
   if (hudCache.s !== sc) { $('score').textContent = sc.toLocaleString('nb-NO'); hudCache.s = sc; }
   const dm = Math.floor(G.dist);
-  if (hudCache.d !== dm) { $('dist').textContent = dm + ' m · bølge ' + G.wave; hudCache.d = dm; }
+  if (FREE) { const bb = $('boostBtn'), f = Math.round(G.turbo * 50) / 50; if (hudCache.bf !== f) { hudCache.bf = f; bb.style.setProperty('--f', f); bb.classList.toggle('ready', f >= SPEEDY.boostMin); } }
+  if (hudCache.d !== dm) { $('dist').textContent = (RACE ? Math.min(dm, RACE_LEN) + ' / ' + RACE_LEN : dm) + ' m' + (FREE ? ' · ' + G.gates + ' porter' : ' · bølge ' + G.wave); hudCache.d = dm; }
   const dOn = G.danger > 0;
   if (hudCache.h !== dOn) { $('hearts').classList.toggle('on', dOn); hudCache.h = dOn; }
   if (dOn) hudEl.dBar.style.width = (G.danger / stumbleWin() * 100) + '%';
@@ -4552,7 +4846,7 @@ const show = (id, on) => $(id).classList.toggle('hidden', !on);
 /* ================================================================
    Input
 ================================================================ */
-const keys = { l: 0, r: 0, fire: 0, mouse: 0, btn: 0, brake: 0 };
+const keys = { l: 0, r: 0, fire: 0, mouse: 0, btn: 0, brake: 0, tuck: 0 };
 function toggleDbg() { DBG.on = !DBG.on; $('dbgO').classList.toggle('hidden', !DBG.on); }
 // triple tap in the top-left corner toggles the debug overlay (phones have no keyboard)
 const tripleTap = [];
@@ -4592,33 +4886,66 @@ function setQuality(q, silent) {
 }
 addEventListener('keydown', e => {
   if ((e.code === 'KeyD' && e.shiftKey) || e.code === 'Backquote' || e.code === 'IntlBackslash') { toggleDbg(); e.preventDefault(); return; }
+  if (PICK) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') pickFocus(chooser3d.focus - 1);
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') pickFocus(chooser3d.focus + 1);
+    else if (e.code === 'Enter' || e.code === 'Space') closeChooser(true);
+    else if (e.code === 'Escape') closeChooser(false);
+    else return;
+    e.preventDefault(); return;
+  }
+  if (!$('calendar').classList.contains('hidden')) { if (e.code === 'Escape') showCalendar(false); return; }
   if (!$('shop').classList.contains('hidden')) { if (e.code === 'Escape' || e.code === 'Enter') show('shop', false); return; }
   switch (e.code) {
     case 'ArrowLeft': case 'KeyA': if (CTRL.lanes) { if (!e.repeat) laneTo(-1); } else keys.l = 1; break;
     case 'ArrowRight': case 'KeyD': if (CTRL.lanes) { if (!e.repeat) laneTo(1); } else keys.r = 1; break;
-    case 'ArrowDown': case 'KeyS': if (state === 'play' && !e.repeat) duck(); break;
+    case 'ArrowDown': case 'KeyS': if (FREE) keys.tuck = 1; if (state === 'play' && !e.repeat) duck(); break;
     case 'Space': case 'KeyJ':
       if (state === 'play') { if (!keys.fire) tryThrow(); keys.fire = 1; } else if (state === 'title' || state === 'over') startGame(); break;
     case 'ArrowUp': case 'KeyW': if (state === 'play') { if (!e.repeat) jump(); } else if (state === 'title' || state === 'over') startGame(); break;
     case 'Enter': if (state === 'title' || state === 'over') startGame(state === 'title'); else if (state === 'paused') resume(); break;
-    case 'ShiftLeft': case 'ShiftRight': case 'KeyB': keys.brake = 1; break;
+    case 'ShiftLeft': case 'ShiftRight': case 'KeyB': case 'KeyX': if (FREE) { if (!e.repeat) fireBoost(); } else keys.brake = 1; break;
     case 'KeyP': case 'Escape': if (state === 'play') pause(); else if (state === 'paused') resume(); break;
     default: return;
   }
   e.preventDefault();
 });
 addEventListener('keyup', e => {
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.tuck = 0;
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.l = 0;
   if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.r = 0;
   if (['Space', 'KeyJ'].includes(e.code)) keys.fire = 0;
   if (['ShiftLeft', 'ShiftRight', 'KeyB'].includes(e.code)) keys.brake = 0;
 });
+// phone controls in free run and race. The stick appears where the left thumb lands.
+const stick = { id: null, x: 0, cx: 0, cy: 0 }, STICK_R = 54, STICK_DEAD = 7;
+function stickDown(e) {
+  if (stick.id !== null || e.clientX > innerWidth * .56 || e.clientY < innerHeight * .3) return;
+  e.preventDefault();
+  stick.id = e.pointerId; stick.cx = clamp(e.clientX, 70, innerWidth); stick.cy = clamp(e.clientY, 70, innerHeight - 70); stick.x = 0;
+  const s = $('stick'); s.classList.add('on'); s.style.left = (stick.cx - 64) + 'px'; s.style.bottom = (innerHeight - stick.cy - 64) + 'px';
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  stickMove(e);
+}
+function stickMove(e) {
+  if (e.pointerId !== stick.id) return;
+  let dx = e.clientX - stick.cx;
+  if (Math.abs(dx) > STICK_R * 1.25) { stick.cx = e.clientX - Math.sign(dx) * STICK_R * 1.25; dx = e.clientX - stick.cx; $('stick').style.left = (stick.cx - 64) + 'px'; }   // the base follows a thumb that wanders, so turning back is instant
+  const m = clamp((Math.abs(dx) - STICK_DEAD) / (STICK_R - STICK_DEAD), 0, 1);
+  stick.x = Math.sign(dx) * Math.pow(m, 1.5);                      // gentle near the middle for fine aiming
+  $('knob').style.transform = `translateX(${clamp(dx, -STICK_R, STICK_R)}px)`;
+}
+function stickEnd() {
+  stick.id = null; stick.x = 0;
+  const s = $('stick'); s.classList.remove('on'); s.style.left = s.style.bottom = ''; $('knob').style.transform = '';
+}
 // touch: drag anywhere to steer, quick tap to throw. Mouse: click to throw.
 const TAP_MAX_MS = 220, TAP_MAX_MOVE = 12;                       // a tap: short and almost still
 const swipeMin = () => Math.max(32, Math.min(innerWidth, 700) * .075); // a swipe: at least this far
 const touch = { id: null, x0: 0, y0: 0, lat0: 0, t0: 0, moved: 0, jumped: false };
 canvas.addEventListener('pointerdown', e => {
   if (state !== 'play') return;
+  if (FREE && e.pointerType !== 'mouse') { stickDown(e); return; }
   if (e.pointerType === 'mouse') { if (e.button === 0) { tryThrow(); keys.mouse = 1; } return; }
   if (touch.id !== null) { tryThrow(); return; } // second finger = throw
   touch.id = e.pointerId; touch.x0 = e.clientX; touch.y0 = e.clientY; touch.lat0 = P.tLat; touch.t0 = performance.now(); touch.moved = 0; touch.jumped = false; touch.rt = touch.t0; touch.ry = e.clientY; touch.rx = e.clientX; touch.sx = e.clientX; touch.sy = e.clientY; touch.done = false;
@@ -4626,6 +4953,7 @@ canvas.addEventListener('pointerdown', e => {
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
 canvas.addEventListener('pointermove', e => {
+  if (FREE && e.pointerType !== 'mouse') { stickMove(e); return; }
   if (e.pointerId !== touch.id) return;
   if (CTRL.lanes) {     // swipe: exactly one action per swipe (left/right = one lane, up = jump, down = duck)
     const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy, ax = Math.abs(dx), ay = Math.abs(dy), th = swipeMin();
@@ -4640,11 +4968,14 @@ canvas.addEventListener('pointermove', e => {
   if (now - touch.rt > 170) { touch.rt = now; touch.ry = e.clientY; touch.rx = e.clientX; }
   const up = touch.ry - e.clientY;
   if (up > 42 && up > Math.abs(e.clientX - touch.rx) * 1.1 && now - (touch.jt || 0) > 350) { touch.jt = now; touch.jumped = true; jump(); }
-  const sens = 15 / Math.min(innerWidth, 700);
+  if (FREE && -up > 42 && -up > Math.abs(e.clientX - touch.rx) * 1.1 && now - (touch.jt || 0) > 250) { touch.jt = now; touch.jumped = true; duck(); }
+  const sens = (FREE ? 32 : 15) / Math.min(innerWidth, 700);
+  if (FREE) P.sv = 0;   // a finger places the sled itself
   const lm = latMax(P.z); P.tLat = clamp(touch.lat0 + dx * sens, -lm, lm);
   if (Math.abs(P.tLat) >= lm) { touch.x0 = e.clientX; touch.lat0 = P.tLat; }
 });
 const endTouch = e => {
+  if (e.pointerId === stick.id) { stickEnd(); return; }
   if (e.pointerType === 'mouse') { keys.mouse = 0; return; }
   if (e.pointerId !== touch.id) return;
   if (performance.now() - touch.t0 < TAP_MAX_MS && touch.moved < TAP_MAX_MOVE && !touch.jumped && !touch.braked) tryThrow();
@@ -4656,10 +4987,23 @@ const fb = $('fireBtn');
 fb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); keys.btn = 1; fb.classList.add('press'); tryThrow(); });
 const fbUp = () => { keys.btn = 0; fb.classList.remove('press'); };
 fb.addEventListener('pointerup', fbUp); fb.addEventListener('pointercancel', fbUp); fb.addEventListener('pointerleave', fbUp);
-$('jumpBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jump(); });
+$('boostBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fireBoost(); });
+const tb = $('tuckBtn');
+tb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (FREE && P.air && P.airT > .08) { freeTrick('flip'); return; } keys.tuck = 1; tb.classList.add('on'); try { tb.setPointerCapture(e.pointerId); } catch (_) {} });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) tb.addEventListener(ev, () => { keys.tuck = 0; tb.classList.remove('on'); });
+$('jumpBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); $('jumpBtn').classList.add('down'); if (FREE && P.air && P.airT > .08) freeTrick('spin'); else jump(); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('jumpBtn').addEventListener(ev, () => $('jumpBtn').classList.remove('down'));
 $('shopClose').onclick = () => show('shop', false);
 addEventListener('contextmenu', e => e.preventDefault());
-$('startBtn').onclick = () => startGame(true); $('againBtn').onclick = () => startGame(false);
+$('startBtn').onclick = () => startGame(true); $('freeBtn').onclick = () => { leaveCourse(); startGame(true, true); }; $('raceBtn').onclick = () => { leaveCourse(); startGame(true, 'race'); };
+$('raceAgain').onclick = () => startGame(false, 'race'); $('raceQuit').onclick = () => { const day = CFG.n; show('raceEnd', false); toTitle(); if (day) showCalendar(true); };
+$('heroBtn').onclick = () => { auInit(); openChooser(); }; $('heroDone').onclick = () => closeChooser(true);
+$('pickPrev').onclick = () => pickFocus(chooser3d.focus - 1); $('pickNext').onclick = () => pickFocus(chooser3d.focus + 1);
+renderHeroPick();
+$('calBtn').onclick = () => showCalendar(true); $('calClose').onclick = () => showCalendar(false);
+$('calTest').onclick = () => { if (!ADVENT.test) return; calAll = !calAll; renderCalendar(); };
+$('calGrid').addEventListener('click', e => { const d = e.target.closest('.door'); if (d && !d.disabled) { auInit(); startDay(+d.dataset.n); } });
+$('tipsBtn').onclick = () => { tipSeen = {}; store.set('sj_tips', tipSeen); $('tipsBtn').textContent = 'Tipsene vises på nytt'; setTimeout(() => $('tipsBtn').textContent = 'Vis tips igjen', 1800); }; $('againBtn').onclick = () => startGame(false);
 $('pauseBtn').onclick = pause; $('resumeBtn').onclick = resume;
 $('quitBtn').onclick = () => { show('pause', false); toTitle(); };
 $('muteBtn').onclick = () => { auInit(); setMute(!AU.muted); };
@@ -4676,15 +5020,28 @@ function updateCtrlUI() {
 $('ctrlBtn').onclick = () => { if (!FEATURES.freeSteer) return; CTRL.lanes = !CTRL.lanes; try { localStorage.setItem('sj_lanes', CTRL.lanes ? '1' : '0'); } catch (e) {} updateCtrlUI(); if (state === 'title') resetWorld(false); };
 updateCtrlUI();
 
-function startGame(fromTitle = true) {
+function setFree(on, race = false) {
+  stickEnd();   // call before resetWorld: the track is built from these
+  RACE = race; document.body.classList.toggle('race', race);
+  FREE = on; CTRL.lanes = !on; updateCtrlUI();
+  document.body.classList.toggle('free', on);
+  $('pauseLede').textContent = on ? 'Pust ut. Bakken venter.' : 'Pust ut. Tyvene venter (ikke egentlig).';
+  keys.l = keys.r = 0; P.sv = 0;
+  P.fr = { spin: -1, flip: -1, dir: 1 }; P.frRamp = false; P.fb = undefined; P.fj = undefined; G.camYaw = 0; P.carve = 0; P.tuck = false; keys.tuck = 0; P.boostT = 0; RC.draft = 0; RC.drafting = false; P.fbPeak = 0; P.hengAt = -1; P.lipAt = -1; G.hops = 0; G.camU = 0; G.camY = undefined; G.gateRun = 0; G.gates = 0; G.misses = 0; G.stretch = 'start'; G.tricks = 0; pInner.position.set(0, 0, 0);
+}
+function startGame(fromTitle = true, free = false) {
+  setFree(!!free, free === 'race');
   ShopSnow.stop();
   auInit();
   show('title', false); show('over', false); show('pause', false); show('hud', true); document.body.classList.add('playing');
   $('newbest').classList.add('hidden');
   resetWorld(true);
+  raceReset();
   state = 'play'; hudCache = {};
-  banner('Ta dem!', 'Treff tyvene · snubler du to ganger, tar parkvakta deg');
-  G.intro = fromTitle ? 2.6 : 0; G.chaseIntro = G.intro + 1.6;   // the keeper is right behind you at the start, then drops back
+  if (RACE) { $('banner').classList.remove('on'); }   // the countdown says what to do
+  else if (FREE) banner('Fri kjøring', isTouch ? 'Venstre tommel svinger · knappene til høyre' : '← → sving · ↓ fart · X boost · ↑ hopp · i lufta: mellomrom = 360, ↓ = salto');
+  else banner('Ta dem!', 'Treff tyvene · snubler du to ganger, tar parkvakta deg');
+  G.intro = fromTitle && !FREE ? 2.6 : 0; G.chaseIntro = G.intro + 1.6;   // the keeper is right behind you at the start, then drops back
   chaser.gap = 3.9; chaser.hist.length = 0; renderMsHud();
   G.runT = 0; G.lastHit = null; G.hits = []; DBG.probeT = 0; DBG.probeN = 0;
   if (URLP.at != null && !G.atUsed) {   // ?seed=X&at=Y: jump straight to that spot of the course
@@ -4694,8 +5051,8 @@ function startGame(fromTitle = true) {
     ensureChunks(true); resetMountains(); camInit = true; G.intro = 0;
   }
 }
-function toTitle() { ShopSnow.start(); bankGifts(); renderMeta(); document.body.classList.remove('playing'); state = 'title'; show('hud', false); show('title', true); resetWorld(false); updateBestLabels(); }
-function pause() { if (state !== 'play') return; state = 'paused'; show('pause', true); }
+function toTitle() { ShopSnow.start(); bankGifts(); setFree(false); hideTip(); leaveCourse(); raceReset(); renderMeta(); document.body.classList.remove('playing'); state = 'title'; show('hud', false); show('title', true); resetWorld(false); updateBestLabels(); }
+function pause() { if (state !== 'play') return; hideTip(); stickEnd(); keys.tuck = 0; state = 'paused'; show('pause', true); }
 function resume() { if (state !== 'paused') return; show('pause', false); state = 'play'; last = performance.now(); }
 function switchLevel(id) {
   LV = LEVELS[id] || LEVELS.park; PP = LV.path; store.set('sj_level', LV.id);
@@ -4730,6 +5087,7 @@ function gameOver() {
    Gameplay
 ================================================================ */
 function tryThrow() {
+  if (FREE) { freeTrick('spin'); return; }   // free run: a tap in the air spins the sled
   if (state !== 'play' || P.throwCd > 0) return;
   if (G.ammo <= 0) { sfx('empty'); P.throwCd = .3; pop('Tom!', wpos(P.lat, P.z - 2, 2), 'small blue'); return; }
   G.ammo--; P.throwCd = .2; P.throwAnim = .28;
@@ -4760,6 +5118,437 @@ function tryThrow() {
   sfx('throw');
 }
 
+/* ---- free run: tricks in the air and gates on the snow ---- */
+const SPEEDY = { tuck: 5, freeTurn: 3, turnCost: .45,
+  boost: 10, boostMin: .3, boostSec: 3.5,                         // you choose when: a full meter lasts 3.5 s
+  draft: 6, draftFill: .13, draftNear: 1.6, draftFar: 20, draftSide: 1.9 };   // slipstream: close behind another sled
+function fireBoost() {
+  if (!FREE || state !== 'play' || (RACE && (RC.count > 0 || RC.done)) || P.boostT > 0) return;
+  if (G.turbo < SPEEDY.boostMin) { pop('BOOSTEN ER IKKE KLAR', wpos(P.lat, P.z - 4, 2.4), 'small'); return; }
+  P.boostT = P.boostDur = G.turbo * SPEEDY.boostSec; P.boostFrom = G.turbo; P.speed += 3.5; G.shake = Math.max(G.shake, .3); sfx('wave'); buzz([20, 30, 30]);
+  fx.burst(wpos(P.lat, P.z + .6, .4), 30, 5, .7, .45, 2, [3.2, 2, .6]); pop('BOOST!', wpos(P.lat, P.z - 5, 2.4), 'gold');
+}
+function updateDraft(dt) {   // close behind a rival you are out of the wind
+  let in_ = false;
+  if (RC.count <= 0 && !RC.done && !P.air) for (const r of RC.rivals) { const gap = P.z - r.z; if (gap > SPEEDY.draftNear && gap < SPEEDY.draftFar && Math.abs(r.u - P.lat) < SPEEDY.draftSide && r.h < 1) in_ = true; }
+  RC.draft = in_ ? Math.min(2, (RC.draft || 0) + dt) : Math.max(0, (RC.draft || 0) - dt * 2.5);
+  const on = in_ && RC.draft > .35;
+  if (on) {
+    addTurbo(SPEEDY.draftFill * dt);
+    for (let k = 0; k < 2; k++) if (Math.random() < dt * 24) { wpos(P.lat + rand(-1.3, 1.3), P.z - rand(1, 5), rand(.3, 1.8), _a); fx.emit(_a.x, _a.y, _a.z, 0, 0, P.speed * .25, .22, .07, .7, 2, 2.6, 3.2); }
+    if (!RC.drafting) pop('DRAGSUG!', wpos(P.lat, P.z - 5, 2.2), 'blue');
+  }
+  RC.drafting = on;
+  $('draftTag').classList.toggle('on', on);
+}
+const TRICK_T = .5;   // one turn takes this long; land before it is round and you tumble
+function freeTrick(kind) {
+  if (state !== 'play' || (RACE && RC.count > 0) || !P.air || P.fr[kind] >= 0) return;
+  if (P.airT < .04) return;
+  P.fr[kind] = P.airT; if (kind === 'spin') P.fr.dir = P.latV < 0 ? -1 : 1; buzz(8);
+}
+function landTricks() {
+  const f = P.fr, started = [f.spin, f.flip].filter(t => t >= 0), ramp = P.frRamp;
+  P.frRamp = false; if (!started.length) return;
+  const ok = started.every(t => (P.airT - t) / TRICK_T >= .8);
+  const word = started.length > 1 ? '360-SALTO!' : f.spin >= 0 ? '360!' : 'SALTO!';
+  f.spin = f.flip = -1; pInner.rotation.set(0, 0, 0); pInner.position.set(0, 0, 0);
+  if (!ok) { P.wipe = .7; P.speed *= .65; G.chain = 0; G.shake = .3; buzz(60); pop('FOR SENT!', wpos(P.lat, P.z - 3, 2.2), 'small'); sfx('crash'); RC.boost = 0; return; }
+  addScore((started.length > 1 ? 700 : 250) * (ramp ? 2 : 1), wpos(P.lat, P.z - 3, 2.5), word, 'gold'); addTurbo(started.length > 1 ? .5 : .3); G.tricks = (G.tricks || 0) + 1;
+  raceBoost(started.length > 1 ? 7 : 4);
+}
+function updateGates() {
+  if (!FREE || state !== 'play' || (RACE && RC.done)) return;
+  { const st = stretchAt(-P.z + 4); if (st.id !== G.stretch) { G.stretch = st.id; if (st.name && !(RACE && -P.z > RACE_LEN - 60)) banner(st.name, ''); } }
+  for (const c of nearbyChunks(P.z)) for (const g of c.gates) {
+    if (g.done || P.z > g.z) continue;
+    g.done = true;
+    if (g.z - P.z > 4) continue;                                  // it was already behind you when it appeared
+    if (Math.abs(P.lat - g.u) < g.w / 2 + .15) {
+      G.gateRun++; G.gates++; raceBoost(4); addTurbo(.1);
+      addScore(60 * Math.min(10, G.gateRun), wpos(P.lat, P.z - 4, 2.6), G.gateRun > 1 ? 'PORT ×' + G.gateRun : 'PORT!', 'blue');
+      fx.burst(wpos(g.u, g.z, 1), 18, 3.5, .5, .4, 1.2, [1.4, 2.4, 3]); sfx('pickup');
+    } else if (RACE) {                                            // missing a gate drops you back: the boost is gone and the sled brakes hard
+      G.gateRun = 0; G.chain = 0; G.misses = (G.misses || 0) + 1; RC.boost = 0; P.speed *= .72; G.shake = Math.max(G.shake, .3); sfx('slip'); buzz([40, 30, 40]);
+      fx.burst(wpos(P.lat, P.z, .3), 26, 4, .7, .55, 2);
+      pop('BOM! DU SAKKER AKTERUT', wpos(P.lat, P.z - 4, 2.4), 'small');
+    } else if (G.gateRun) { G.gateRun = 0; pop('BOM PÅ PORTEN', wpos(P.lat, P.z - 4, 2.4), 'small'); }
+  }
+}
+/* ---- race: three computer sleds on the open line. Gates and tricks give you speed; a tumble takes it away. ---- */
+const RC = { count: 0, t: 0, boost: 0, done: false, shown: 0, hud: 0, rivals: null };
+const RIVALS = [   // bonus = how fast they are on a flat stretch, compared with a rider who gets no boost
+  { name: 'Blå Birger', model: 'thief1', bonus: 1.2, off: -2.6, x: -2.3, z: -3.5 },
+  { name: 'Røde Rolf', model: 'thief2', bonus: 2.8, off: 2.6, x: 2.3, z: -5 },
+  { name: 'Nissen', model: 'nisse', bonus: 4.2, off: 0, x: .7, z: -8.5 },
+];
+function raceBoost(v) { if (RACE && !RC.done) RC.boost = Math.min(10, RC.boost + v); }
+function raceTarget(target) {
+  if (RC.count > 0) { P.speed = 0; return 0; }
+  return RC.done ? target * .35 : target + RC.boost;
+}
+function wearHero(group, p, mat) {   // swap a figure for a character model (light version), keeping the group
+  if (group.userData.worn) group.remove(group.userData.worn);
+  const wrap = new THREE.Group();
+  for (const src of [p.sled, p.body]) { const m = new THREE.Mesh(src.geometry, mat || src.material); m.castShadow = !mat; m.receiveShadow = !mat; wrap.add(m); }
+  for (const c of group.children) c.visible = false;
+  wrap.scale.setScalar(1.06); group.add(wrap); group.userData.worn = wrap;
+}
+function dressRivals() {
+  if (!HERO.on) return;
+  const others = heroList().map(h => h.id).filter(id => id !== HERO.id);
+  if (RC.rivals) others.slice(0, 2).forEach((id, i) => {
+    const r = RC.rivals[i]; r.name = heroName(id);
+    if (r.wears === id) return; r.wears = id;
+    heroParts(id, true).then(p => { if (r.wears === id) wearHero(r.inner, p); }).catch(e => { r.wears = null; console.warn('[hero] rival', id, e); });
+  });
+  const g = RC.ghostObj;                                              // the ghost of your best run looks like you
+  if (g && g.userData.wears !== HERO.id) { const id = HERO.id; g.userData.wears = id; heroParts(id, true).then(p => { if (g.userData.wears === id) wearHero(g, p, g.userData.mat); }).catch(() => { g.userData.wears = null; }); }
+}
+const THIEF_MODELS = ['tyv1', 'tyv2', 'tyv1'];
+function dressThieves() {
+  runners.forEach((r, i) => heroParts(THIEF_MODELS[i], true).then(p => {
+    if (r.worn) return; r.worn = true;
+    const sled = new THREE.Mesh(p.sled.geometry, p.sled.material); sled.scale.setScalar(1.18);
+    for (const c of r.inner.children) if (c !== r.person.root) c.visible = false;   // the hand-built sled
+    r.inner.add(sled);
+    // the rider goes inside person.root, so a knocked-out thief still flies off the sled. Lined up with the new sled's seat.
+    const pr = r.person.root, body = new THREE.Mesh(p.body.geometry, p.body.material), k = 1.18 / pr.scale.x;
+    for (const c of pr.children) c.visible = false;
+    body.scale.setScalar(k); body.position.copy(pr.position).multiplyScalar(-1 / pr.scale.x);
+    sled.castShadow = body.castShadow = true; sled.receiveShadow = body.receiveShadow = true; pr.add(body);
+    r.hat.scale.setScalar(0);                                                     // the new thieves keep their caps on
+  }).catch(e => console.warn('[thieves] keeping the old figure', e)));
+}
+function makeRivals() {
+  return RIVALS.map(def => {
+    const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); scene.add(root);
+    inner.add(makeSled({ len: 1.7, wid: .72, runner: 0x2a2d33, wood: 0x7d5532, slats: 6 }));
+    const person = makePerson({ model: def.model, pose: 'sit', w: 1.15, face: true, coat: 0x4a3a30, hat: 0x7a2a26, pants: 0x34302c, scale: 1 });
+    person.root.position.set(0, .36, .08); inner.add(person.root);
+    const blob = new THREE.Mesh(blobGeo, blobMat); blob.scale.set(1.5, 1, 2.4); scene.add(blob);
+    setShadow(root);
+    return { def, root, inner, person, blob, trail: new Trail([-.36, .36], .06, 90) };
+  });
+}
+/* the ghost: your best run on this hill, replayed as a see-through sled. One sample every tenth of a second. */
+const courseId = () => CFG.n ? '_dag' + CFG.n : RACE_LEN + '_' + LV.id;
+const GHOST_DT = .1, ghostKey = () => 'sj_ghost' + courseId(), timeKey = () => 'sj_race' + courseId();
+function makeGhost() {
+  const root = new THREE.Group(); scene.add(root);
+  root.add(makeSled({ len: 1.55, wid: .66 }));
+  const person = makePerson({ model: 'thief0', pose: 'sit', w: 1, face: false, coat: 0x4a3a30, hat: 0x7a2a26, pants: 0x34302c, scale: .9 });
+  person.root.position.set(0, .36, .1); root.add(person.root);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: .34, depthWrite: false });
+  root.traverse(m => { if (m.isMesh) { m.material = mat; m.castShadow = false; } });
+  root.visible = false; root.userData.mat = mat; return root;
+}
+function ghostAt(g, t) {                       // position at time t; null when the ghost is done
+  const i = Math.floor(t / GHOST_DT), n = g.length / 3;
+  if (i >= n - 1) return null;
+  const k = t / GHOST_DT - i, v = j => (g[i * 3 + j] + (g[i * 3 + 3 + j] - g[i * 3 + j]) * k) / 100;
+  return { u: v(0), z: v(1), h: v(2) };
+}
+function ghostTimeAt(g, z) {                   // when the ghost passed z
+  const n = g.length / 3; let lo = RC.gi || 0;
+  while (lo > 0 && g[lo * 3 + 1] / 100 < z) lo--;
+  while (lo < n - 1 && g[lo * 3 + 4] / 100 > z) lo++;
+  RC.gi = lo; if (lo >= n - 1) return null;
+  const a = g[lo * 3 + 1] / 100, b = g[lo * 3 + 4] / 100;
+  return (lo + clamp((a - z) / Math.max(.01, a - b), 0, 1)) * GHOST_DT;
+}
+function raceReset() {
+  if (RACE && !RC.rivals) RC.rivals = makeRivals();
+  if (RACE && !RC.ghostObj) RC.ghostObj = makeGhost();
+  if (RACE) dressRivals();
+  RC.ghost = RACE ? store.get(ghostKey(), null) : null; RC.rec = []; RC.gi = 0;
+  if (RC.ghostObj) RC.ghostObj.visible = false;
+  $('raceTime').textContent = '0,0'; $('raceDelta').textContent = RC.ghost ? 'Beste: ' + fmtTime(store.get(timeKey(), 0)) : 'Sett en tid!'; $('raceDelta').className = '';
+  Object.assign(RC, { count: RACE ? 3.2 : 0, t: 0, fin: 0, boost: 0, done: false, shown: 0, hud: 0 });
+  show('raceEnd', false); $('raceCount').style.display = 'none';
+  if (!RACE && RC.ghostObj) RC.ghostObj.visible = false;
+  if (!RC.rivals) return;
+  RC.rivals.forEach((r, i) => {
+    Object.assign(r, { z: r.def.z, u: r.def.x, v: 0, h: 0, vh: 0, push: 0, ph: Math.random() * 6, trip: 9 + Math.random() * 14, fin: 0 });
+    r.root.visible = r.blob.visible = RACE; r.trail.reset();
+    if (RACE) { placeOnPath(r.root, r.u, r.z, 0); wpos(r.u, r.z, .04, r.blob.position); }
+  });
+}
+const fmtTime = t => t.toFixed(1).replace('.', ',') + ' s';
+function raceStandings() {
+  const me = { name: 'Du', me: true, z: P.z, fin: RC.fin || 0 };
+  return [me, ...RC.rivals.map(r => ({ name: r.name || r.def.name, z: r.z, fin: r.fin, v: r.v }))]
+    .sort((a, b) => a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : a.z - b.z);
+}
+function updateRace(dt) {
+  if (!RACE || state !== 'play') return;
+  const el = $('raceCount');
+  if (RC.count > 0) {
+    RC.count -= dt;
+    const n = Math.ceil(RC.count - .2);
+    if (n !== RC.shown) { RC.shown = n; el.innerHTML = (n > 0 ? n : 'KJØR!') + `<small>${isTouch ? 'FART og BOOST' : '↓ fart · X boost'}<br>ligg bak en kjelke for dragsug</small>`; el.style.display = 'block'; sfx(n > 0 ? 'pickup' : 'wave'); buzz(10); }
+    if (RC.count > 0) return;
+    setTimeout(() => { el.style.display = 'none'; }, 700);
+  }
+  RC.t += dt; RC.boost = Math.max(0, RC.boost - RC.boost * .35 * dt);
+  if (!RC.done) while (RC.rec.length / 3 <= RC.t / GHOST_DT) RC.rec.push(Math.round(P.lat * 100), Math.round(P.z * 100), Math.round(P.h * 100));
+  if (RC.ghost) {
+    const a = ghostAt(RC.ghost, RC.t); RC.ghostObj.visible = !!a && Math.abs(a.z - P.z) < 90;
+    if (a) placeOnPath(RC.ghostObj, a.u, a.z, a.h + .02);
+  }
+  if (!RC.done) {
+    $('raceTime').textContent = RC.t.toFixed(1).replace('.', ',');
+    const tg = RC.ghost && -P.z > 25 ? ghostTimeAt(RC.ghost, P.z) : null;
+    if (tg !== null) { const d = RC.t - tg, el2 = $('raceDelta'); el2.textContent = (d <= 0 ? '−' : '+') + Math.abs(d).toFixed(1).replace('.', ',') + ' s mot din beste'; el2.className = d <= 0 ? 'good' : 'bad'; }
+  }
+  for (const r of RC.rivals) {
+    const lead = P.z - r.z;                                        // metres ahead of you
+    let want = PHYS.speedAt(Math.max(0, -r.z), 0, LV) + r.def.bonus + CFG.ai + Math.sin(RC.t * .5 + r.ph) * 1.4 + clamp(-lead * .03, -1.5, 1.5) + (onFace(-r.z) ? HENG.speed : 0);   // a little elastic, so it stays a race
+    if (r.fin) want *= .35;
+    r.v = damp(r.v, want, PHYS.accel, dt);
+    if ((r.trip -= dt) <= 0) { r.trip = 12 + Math.random() * 16; if (!r.fin) { r.v *= .68; r.wob = 1; if (Math.abs(lead) < 45) say(o => wpos(r.u, r.z, 2.6, o), 'Oi sann!', 1.4, r); } }
+    const zPrev = r.z; r.z -= r.v * dt;
+    if (!r.fin && r.z <= -RACE_LEN) r.fin = RC.t - (-RACE_LEN - r.z) / Math.max(1, r.v);
+    const k = clamp(-r.z / 60, 0, 1), goal = lerp(r.def.x, freeLine(r.z - 4) + r.def.off + Math.sin(RC.t * .9 + r.ph) * .7, k);
+    const prev = r.u; r.u = damp(r.u, clamp(goal + r.push, -FREE_HALF + 1, FREE_HALF - 1), 3.5, dt);
+    r.push = damp(r.push, 0, 1.5, dt);
+    for (const c of nearbyChunks(r.z)) for (const ramp of c.ramps) {      // they take the jumps too
+      const lip = ramp.z - ramp.L / 2;
+      if (zPrev > lip && r.z <= lip && Math.abs(r.u - ramp.u) < ramp.w / 2 && r.h <= 0) { r.h = ramp.H; r.vh = r.v * .16 + 7.5; }
+    }
+    { const lt = (-r.z) % HENG.every; if (r.h <= 0 && lt > HENG.lip + .5 && lt < HENG.lip + 6) { r.h = .05; r.vh = 2.8; } }
+    if (r.h > 0 || r.vh > 0) { r.vh -= PHYS.gravity * dt; r.h = Math.max(0, r.h + r.vh * dt + freeDrop(r.z) - freeDrop(zPrev)); if (!r.h) r.vh = 0; }
+    // bumping into each other pushes both aside; nobody falls
+    if (Math.abs(r.z - P.z) < 1.6 && Math.abs(r.u - P.lat) < 1.15 && !P.air && r.h < .5) {
+      const side = Math.sign(P.lat - r.u) || 1; P.tLat = clamp(P.tLat + side * 10 * dt, -latMax(P.z), latMax(P.z)); r.push -= side * 12 * dt;
+    }
+    const latV = (r.u - prev) / Math.max(dt, 1e-4); r.wob = Math.max(0, (r.wob || 0) - dt * 1.6);
+    placeOnPath(r.root, r.u, r.z, r.h, clamp(-Math.atan2(latV, Math.max(10, r.v)), -.5, .5), r.h > 0 ? clamp(r.vh * .018, -.18, .14) : Math.atan((freeBumps(r.u, r.z - .7) - freeBumps(r.u, r.z + .7)) / 1.4) * .8);
+    r.inner.rotation.z = clamp(-latV * .05, -.35, .35) + Math.sin(r.wob * 20) * r.wob * .35;
+    r.person.arms[0].rotation.x = 1.05 + Math.sin(RC.t * 8 + r.ph) * .2; r.person.arms[1].rotation.x = 1.05 + Math.cos(RC.t * 8 + r.ph) * .2;
+    r.trail.push(r.u, r.z, r.h < .05, 0);
+    wpos(r.u, r.z, .04, r.blob.position); r.blob.rotation.y = pathYaw(r.z);
+  }
+  if (!RC.done && -P.z >= RACE_LEN) raceFinish();
+  if (!RC.done && (RC.hud -= dt) <= 0) {
+    RC.hud = .2;
+    const st = raceStandings();
+    $('racePos').textContent = (st.findIndex(a => a.me) + 1) + '. plass';
+    $('raceList').innerHTML = st.map(a => a.me ? '<div class="me">Du</div>' : `<div>${a.name} ${a.z < P.z ? '+' : '−'}${Math.round(Math.abs(a.z - P.z))} m</div>`).join('');
+  }
+}
+function raceFinish() {
+  RC.done = true; RC.fin = RC.t - (-P.z - RACE_LEN) / Math.max(1, P.speed); RC.boost = 0; P.inv = 0;
+  const st = raceStandings(), place = st.findIndex(a => a.me) + 1;
+  const key = timeKey(), old = store.get(key, 0), record = !old || RC.fin < old;
+  if (record) { store.set(key, RC.fin); store.set(ghostKey(), RC.rec); }
+  $('raceTime').textContent = RC.fin.toFixed(1).replace('.', ',');
+  $('racePos').textContent = place + '. plass'; sfx(place === 1 ? 'wave' : 'pickup'); buzz([30, 40, 60]);
+  fx.burst(wpos(P.lat, P.z - 6, 3), 60, 8, 1.2, .8, 3, [3, 2.2, .8]);
+  banner(place === 1 ? 'Du vant!' : 'Mål!', place + '. plass');
+  if (CFG.n) calSave(CFG.n, RC.fin, place);
+  setTimeout(() => {
+    if (!RACE || !RC.done || state !== 'play') return;
+    $('raceTitle').textContent = place === 1 ? 'Du vant!' : place + '. plass';
+    $('raceDay').textContent = CFG.n ? `Luke ${CFG.n} · ${CFG.name}` + (place <= 3 ? ` · ${MEDAL[place - 1]}medalje` : '') : '';
+    $('raceQuit').textContent = CFG.n ? 'Til kalenderen' : 'Til start';
+    $('raceSub').textContent = `${RACE_LEN} m på ${fmtTime(RC.fin)} · ${G.gates} porter · ${G.tricks} triks` + (record ? (old ? ` · ny rekord, ${fmtTime(old - RC.fin)} raskere!` : ' · ny rekord') : ` · ${fmtTime(RC.fin - old)} bak din beste`);
+    $('raceRes').innerHTML = raceStandings().map((a, i) => {   // riders still on the course get the time they are heading for
+      const t = a.fin || RC.t + (RACE_LEN + a.z) / Math.max(10, a.v || 20);
+      return `<li class="${a.me ? 'me' : ''}"><span>${i + 1}. ${a.name}</span><span>${fmtTime(t)}</span></li>`; }).join('');
+    show('raceEnd', true);
+  }, 1500);
+}
+/* ---- the advent calendar: a new course opens each day from 1 to 24 December ---- */
+const ADVENT = { year: 2026, test: false };  // the doors open by date
+const MEDAL = ['Gull', 'Sølv', 'Bronse'];
+let calAll = false, calReturnLv = null;
+const calOpen = n => calAll || Date.now() >= new Date(ADVENT.year, 11, n).getTime();
+const calResults = () => store.get('sj_advent_' + ADVENT.year, {});
+function calSave(n, time, place) {
+  const all = calResults(), old = all[n] || {};
+  all[n] = { t: old.t ? Math.min(old.t, time) : time, place: old.place ? Math.min(old.place, place) : place };
+  store.set('sj_advent_' + ADVENT.year, all);
+}
+function setCourse(day) {   // call before resetWorld
+  CFG = day || COURSE0; RACE_LEN = CFG.len; HENG.len = CFG.drop[0]; HENG.drop = CFG.drop[1];
+  if (GFX && !URLP.mood) GFX.sky.forced = CFG.mood || null;
+}
+function renderCalendar() {
+  const res = calResults(), now = new Date(), days = window.SJ_DAYS || [];
+  const first = new Date(ADVENT.year, 11, 1), open = days.filter(d => calOpen(d.n)).length;
+  const wait = Math.ceil((first - now) / 864e5);
+  $('calInfo').textContent = calAll ? 'Testvisning: alle lukene er åpne.' : open ? `${open} av 24 luker er åpne · ${Object.keys(res).length} fullført` : `Første luke åpner 1. desember – ${wait === 1 ? 'i morgen' : 'om ' + wait + ' dager'}.`;
+  $('calGrid').innerHTML = days.map(d => {
+    const o = calOpen(d.n), r = res[d.n], today = now.getFullYear() === ADVENT.year && now.getMonth() === 11 && now.getDate() === d.n;
+    return `<button class="door${o ? '' : ' locked'}${today ? ' today' : ''}" data-n="${d.n}" ${o ? '' : 'disabled'} aria-label="Luke ${d.n}${o ? ', ' + d.name : ', låst'}">
+      ${r && r.place <= 3 ? `<i class="m${r.place}"></i>` : ''}<b>${d.n}</b><span>${o ? d.name : d.n + '. des.'}</span>${r ? `<em>${fmtTime(r.t)}</em>` : o ? `<span>${d.len} m</span>` : ''}</button>`;
+  }).join('');
+  $('calTest').style.display = ADVENT.test ? '' : 'none';
+  $('calTest').textContent = calAll ? 'Vis ekte låsing' : 'Åpne alle';
+}
+function showCalendar(on) { if (on) renderCalendar(); show('calendar', on); show('title', !on && state === 'title'); }
+function startDay(n) {
+  const day = (window.SJ_DAYS || [])[n - 1]; if (!day || !calOpen(n)) return;
+  show('calendar', false);
+  if (calReturnLv === null) calReturnLv = LV.id;
+  setCourse(day); if (LV.id !== day.lv) switchLevel(day.lv);
+  startGame(false, 'race');
+}
+function leaveCourse() {   // back to the standard course, and to the hill that was chosen on the title screen
+  setCourse(null);
+  if (calReturnLv !== null) { if (LV.id !== calReturnLv) switchLevel(calReturnLv); calReturnLv = null; }
+}
+
+/* ---- short tips: one at a time, each shown once, when it is useful ---- */
+const TIPS = [
+  { id: 'styr', when: () => RC.count <= 0, text: () => isTouch ? 'Sving med <b>venstre tommel</b>. Jo lenger ut du drar, jo skarpere sving.' : '<b>← →</b> vrir kjelken, og den holder retningen. <b>↑</b> hopper.' },
+  { id: 'port', when: () => nearbyChunks(P.z - 25).some(c => c.gates.some(g => !g.done && P.z - g.z > 8 && P.z - g.z < 45)), text: () => RACE ? 'Kjør <b>mellom stengene</b>. Det gir fart – bom sakker deg.' : 'Kjør <b>mellom stengene</b>. Flere på rad gir mer poeng.' },
+  { id: 'fart', when: () => (G.runT || 0) > 9, text: () => (isTouch ? 'Hold <b>FART</b>' : 'Hold <b>↓</b>') + ' på rette strekk. Raskere, men tregere sving.' },
+  { id: 'luft', when: () => P.air && P.airT > .1, text: () => isTouch ? 'I lufta blir hoppknappen <b>360</b> og FART blir <b>SALTO</b>.' : 'I lufta: <b>mellomrom</b> = 360, <b>↓</b> = salto.' },
+  { id: 'land', when: () => !P.air && (G.hops || 0) > 0 && (G.runT || 0) > 14, text: () => '<b>Rett opp</b> før du lander. En ren landing gir fart.' },
+  { id: 'boost', when: () => G.turbo >= SPEEDY.boostMin, text: () => 'Boosten er klar! ' + (isTouch ? 'Trykk <b>BOOST</b>' : 'Trykk <b>X</b>') + ' når du vil bruke den.' },
+  { id: 'sug', when: () => RACE && RC.rivals.some(r => P.z - r.z > 5 && P.z - r.z < 28), text: () => 'Legg deg <b>rett bak</b> en kjelke. Dragsuget gir fart og fyller boosten.' },
+  { id: 'heng', when: () => { const t = (-P.z) % HENG.every; return t > HENG.lip - 40 && t < HENG.lip - 8; }, text: () => '<b>Heng!</b> Brattbakken er rask. Land rett for å beholde farten.' },
+];
+let tipSeen = store.get('sj_tips', {}), tipT = 0, tipGap = 1.2;
+function hideTip() { tipT = 0; $('tip').classList.remove('on'); }
+function updatePadLabels() {   // the buttons say what they will do right now
+  const air = FREE && state === 'play' && P.air && P.airT > .08;
+  if (air !== hudCache.air) { hudCache.air = air; $('jumpBtn').classList.toggle('air', air); $('tuckBtn').textContent = air ? 'SALTO' : 'FART'; }
+}
+function updateTips(dt) {
+  if (isTouch) updatePadLabels();
+  if (!FREE || state !== 'play' || (RACE && RC.done)) { if (tipT > 0) hideTip(); return; }
+  if (RACE && RC.count > 0) return;
+  if (tipT > 0) { tipT -= dt; if (tipT <= 0) { hideTip(); tipGap = 2.5; } return; }
+  if ((tipGap -= dt) > 0 || $('banner').classList.contains('on')) return;   // never on top of a banner
+  for (const t of TIPS) if (!tipSeen[t.id] && t.when()) { tipSeen[t.id] = 1; store.set('sj_tips', tipSeen); $('tip').innerHTML = t.text(); $('tip').classList.add('on'); tipT = 4.2; break; }
+}
+function renderHeroPick() {   // the button on the title screen
+  const chosen = HERO.want || heroSaved(), list = heroList(), me = list.find(h => h.id === chosen) || list[0];
+  $('heroBtn').style.display = list.length ? '' : 'none';
+  if (!me) return;
+  $('heroPic').src = me.thumb; $('heroLabel').textContent = 'Spiller: ' + me.name;
+}
+function pickHero(id) { store.set('sj_hero', id); const done = switchHero(id); renderHeroPick(); return done; }
+
+/* ---- choosing a player, out on the hill: everyone is under way, the one you look at pulls up in front ---- */
+const PICK_COURSE = { len: 1600, parts: ['vidda'], bumps: .35, mounds: 0, drop: [50, 0], ai: 0, mood: 'blåtime', n: 0 };   // gentle ground: no drops under the camera
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const calmMotion = () => calmQuery.matches || !!(GFX && GFX.C && GFX.C.s.shake === 0);
+const chooser3d = { riders: [], focus: 0, t: 0, from: null, down: null };
+function makePickers() {
+  chooser3d.riders = heroList().map((h, i) => {
+    const root = new THREE.Group(), lean = new THREE.Group(); root.add(lean); scene.add(root); root.visible = false;
+    const blob = new THREE.Mesh(blobGeo, blobMat); blob.scale.set(1.3, 1, 2.2); blob.visible = false; scene.add(blob);
+    return { id: h.id, name: h.name, root, lean, blob, trail: new Trail([-.31, .31], .055, 90), u: 0, z: 0, h: 0, v: 14, dz: 0, du: 0, hop: 0, hv: 0, ph: i * 2.1, body: null, pivot: null, seat: .3, fine: false };
+  });
+}
+function dressPicker(r) {   // the light model at once, the detailed one as soon as it has arrived
+  const wear = (p, fine) => {
+    if (r.fine && !fine) return;
+    r.fine = fine; r.lean.clear();
+    const sled = new THREE.Mesh(p.sled.geometry, p.sled.material), body = new THREE.Mesh(p.body.geometry, p.body.material), pivot = new THREE.Group();
+    r.seat = p.seat + .015; pivot.position.set(0, r.seat, HERO.hip); body.position.set(0, -r.seat, -HERO.hip); pivot.add(body);
+    for (const m of [sled, body]) m.castShadow = m.receiveShadow = true;
+    r.lean.add(sled, pivot); r.pivot = pivot; r.body = body;
+  };
+  if (r.asked) return; r.asked = true;
+  const retry = e => { r.asked = false; console.warn('[hero] chooser', r.id, e); };
+  heroParts(r.id, true).then(p => wear(p, false)).catch(retry);
+  heroParts(r.id, false).then(p => wear(p, true)).catch(retry);
+}
+function pickSlot(i) {   // 0 = in front of you; the other two ride just behind, one on each side
+  const portrait = camera.aspect < .8, k = (i - chooser3d.focus + chooser3d.riders.length) % chooser3d.riders.length;
+  if (k === 0) return { du: 0, dz: 0 };
+  const side = k === 1 ? -1 : 1;   // the camera looks back up the hill, so -u is to the right on screen
+  return portrait ? { du: side * 1.08, dz: 2.5 } : { du: side * 2.05, dz: 1.5 };
+}
+function pickUi() {
+  const r = chooser3d.riders[chooser3d.focus]; if (!r) return;
+  $('pickName').textContent = r.name;
+  $('pickDots').innerHTML = chooser3d.riders.map((q, i) => `<i class="${i === chooser3d.focus ? 'on' : ''}"></i>`).join('');
+}
+function pickFocus(i) {
+  const n = chooser3d.riders.length; i = ((i % n) + n) % n;
+  if (i === chooser3d.focus) return;
+  chooser3d.focus = i; pickUi(); sfx('pickup'); buzz(8);
+  const r = chooser3d.riders[i];
+  if (!calmMotion()) { r.hv = 3.6; fx.burst(wpos(r.u, r.z, .5), 26, 3.4, .7, .45, 1.8, [3, 2.2, .8]); }   // a happy little jump and a puff of gold
+}
+function openChooser() {
+  if (PICK || state !== 'title' || !heroList().length) return;
+  if (!chooser3d.riders.length) makePickers();
+  show('title', false); ShopSnow.stop();
+  chooser3d.from = LV.id;
+  PICK = true; PICK_BEND = calmMotion() ? .12 : 1; setCourse(PICK_COURSE); setFree(true);
+  resetWorld(false); P.z = -260; P.speed = calmMotion() ? 6.5 : 14; ensureChunks(true); resetMountains(); camInit = true;
+  chooser3d.focus = Math.max(0, chooser3d.riders.findIndex(r => r.id === (HERO.want || heroSaved())));
+  chooser3d.t = 0;
+  chooser3d.riders.forEach((r, i) => { const sl = pickSlot(i); r.du = sl.du; r.dz = sl.dz; r.u = sl.du; r.z = P.z + sl.dz; r.hop = r.hv = 0; r.trail.reset(); r.root.visible = r.blob.visible = true; dressPicker(r); });
+  show('chooser', true); pickUi();
+}
+function closeChooser(keep) {
+  if (!PICK) return;
+  const chosen = chooser3d.riders[chooser3d.focus];
+  PICK = false; PICK_BEND = 1; show('chooser', false);
+  chooser3d.riders.forEach(r => { r.root.visible = r.blob.visible = false; r.trail.reset(); });
+  if (keep && chosen) pickHero(chosen.id);
+  setFree(false); leaveCourse(); resetWorld(false); camInit = true; ShopSnow.start(); show('title', true);
+}
+function updatePick(dt) {
+  if (!PICK) return;
+  const C = chooser3d, calm = calmMotion(); C.t += dt;
+  player.visible = false; pBlob.visible = false; playerTrail.reset(); P.lat = P.tLat = P.sv = 0;
+  C.riders.forEach((r, i) => {
+    const sl = pickSlot(i), front = i === C.focus, k = calm ? 8 : 3.2;
+    r.du = damp(r.du, sl.du, k, dt); r.dz = damp(r.dz, sl.dz, k, dt);
+    const weave = calm || front ? 0 : Math.sin(C.t * 1.15 + r.ph) * .2 + Math.sin(C.t * .47 + r.ph * 2) * .16;   // the one in front holds its place
+    const prev = r.u; r.u = r.du + weave; r.z = P.z + r.dz + (calm || front ? 0 : Math.sin(C.t * .8 + r.ph * 3) * .22);
+    if (r.hv || r.hop > 0) { r.hv -= 20 * dt; r.hop = Math.max(0, r.hop + r.hv * dt); if (!r.hop) { r.hv = 0; fx.burst(wpos(r.u, r.z, .1), 16, 2.6, .5, .4, 1.2); } }
+    r.h = r.hop; r.v = P.speed;
+    const latV = (r.u - prev) / Math.max(dt, 1e-4);
+    placeOnPath(r.root, r.u, r.z, r.h, clamp(-Math.atan2(latV, 9), -.22, .22));
+    r.lean.rotation.z = clamp(-latV * .1, -.16, .16);
+    if (r.pivot) {   // the one in front looks round at you and bounces; the others lean into it
+      const joy = front && !calm ? Math.sin(C.t * 5.2) * .035 : 0;
+      r.pivot.rotation.set((front ? .06 : -.1) + joy + r.hop * .25, front && !calm ? Math.sin(C.t * 1.6) * .2 : 0, r.lean.rotation.z * .4);
+      r.pivot.position.y = r.seat + Math.abs(Math.sin(C.t * 11 + r.ph)) * (calm ? 0 : .012);
+    }
+    wpos(r.u, r.z, .04, r.blob.position); r.blob.rotation.y = pathYaw(r.z);
+    r.trail.push(r.u, r.z, r.h < .05, 0);
+    if (r.h < .05) for (const side of [-1, 1]) if (Math.random() < dt * (calm ? 8 : 26)) { wpos(r.u + side * .34, r.z + .65, .06, _a); fx.emit(_a.x, _a.y, _a.z, side * rand(.4, 1.6), rand(.8, 2.4), rand(1.5, 4.5), rand(.35, .65), rand(.1, .22), .8); }
+  });
+}
+const _pickMid = new THREE.Vector3();
+function pickCamera(dt, portrait) {   // ahead of them, looking back up the hill at their faces; locked to the front spot
+  const calm = calmMotion(), wide = camera.aspect > 2;
+  const dist = portrait ? 6.6 : wide ? 5.8 : 5.6, side = calm ? (portrait ? .5 : 1.5) : (portrait ? .75 : 2.0), height = portrait ? 1.5 : 1.2;
+  wpos(0, P.z, 0, _pickMid);   // fixed offsets from this point: the picture stays put while the hill rushes past
+  const gy = gY(0, P.z);
+  camPos.set(_pickMid.x + side, gy + height, _pickMid.z - dist); camInit = false;
+  camLook.set(_pickMid.x, gy + (portrait ? .85 : wide ? .8 : 1.0), _pickMid.z + .7);   // aimed a little low, so the riders sit clear of the buttons
+}
+const pickScreen = new THREE.Vector3();
+function pickAt(x, y) {   // the rider nearest to where you tapped
+  let best = -1, bd = 1e9;
+  chooser3d.riders.forEach((r, i) => {
+    pickScreen.copy(r.root.position); pickScreen.y += .75; pickScreen.project(camera);
+    if (pickScreen.z > 1) return;
+    const sx = (pickScreen.x + 1) / 2 * innerWidth, sy = (1 - pickScreen.y) / 2 * innerHeight, d = Math.hypot(x - sx, (y - sy) * .75);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return bd < Math.max(70, innerHeight * .13) ? best : -1;
+}
+canvas.addEventListener('pointerdown', e => { if (PICK) chooser3d.down = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerup', e => {
+  const d = chooser3d.down; chooser3d.down = null;
+  if (!PICK || !d || d.id !== e.pointerId) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) pickFocus(chooser3d.focus + (dx < 0 ? 1 : -1));
+  else if (Math.hypot(dx, dy) < 14) { const i = pickAt(e.clientX, e.clientY); if (i >= 0) pickFocus(i); }
+});
 function laneTo(dir) {
   if (state !== 'play') return;
   // swipe queue: one swipe made during a lane change is remembered and done right after
@@ -4778,11 +5567,12 @@ function laneTo(dir) {
 }
 function duck() {
   if (state !== 'play' || P.rocketT > 0) return;
+  if (FREE && P.air) { freeTrick('flip'); return; }
   if (P.air) { P.vh = Math.min(P.vh, -16); if (P.big) P.big.vh = Math.min(P.big.vh, -16); }       // slam down from a jump
   P.duck = PHYS.duckT; P.jumpBuf = 0; track('duck');
 }
 function jump() {
-  if (state !== 'play' || P.rocketT > 0) return;
+  if (state !== 'play' || P.rocketT > 0 || (RACE && RC.count > 0)) return;
   if (P.air || P.ramp || P.climbT >= 0) { P.jumpBuf = PHYS.grace; return; }   // pressed a bit early: jump on landing
   P.duck = 0;
   P.air = true; P.airT = 0; P.vh = PHYS.jumpV; P.manual = true; track('jump'); buzz(6);
@@ -4944,7 +5734,7 @@ function chaserAt(z) {   // the keeper drives exactly where you drove
 }
 function updateChaser(dt) {
   const C = chaser;
-  if (state === 'title') { C.root.visible = false; C.gap = 60; C.hist.length = 0; return; }
+  if (state === 'title' || FREE) { C.root.visible = false; C.gap = 60; C.hist.length = 0; return; }
   if (state === 'play') { G.danger = Math.max(0, G.danger - dt); G.chaseIntro = Math.max(0, G.chaseIntro - dt); }
   C.hist.push({ z: P.z, lat: P.lat, h: P.rocketT > 0 ? 0 : P.h }); if (C.hist.length > 240) C.hist.shift();
   const near = state === 'play' && (G.danger > 0 || G.chaseIntro > 0), tg = state === 'over' && G.caught ? 2.1 : near ? 3.9 : 60;
@@ -4962,7 +5752,7 @@ function updateChaser(dt) {
 function crashPlayer(o, cause) {
   if (state !== 'play') return;
   if (P.rocketT > 0 || P.shieldT > 0) return;          // flying, or just landed from the rocket: nothing can hurt you
-  if ((G.runT || 0) < 10) return;                       // warm-up
+  if ((G.runT || 0) < (RACE ? 4 : 10)) return;           // warm-up
   const what = cause || (o && o.kind) || 'ukjent';
   if (G.turboT <= 0 && P.inv <= 0) {
     const vis = o && o.seenT !== undefined ? +((G.runT || 0) - o.seenT).toFixed(2) : null;
@@ -4972,13 +5762,15 @@ function crashPlayer(o, cause) {
   if (G.turboT > 0) { const p = wpos(P.lat, P.z - 1, 1); addScore(50, p, 'KNAS!', 'gold'); fx.burst(p, 26, 5, .7, .6, 3); G.shake = Math.max(G.shake, .3); buzz(15); return; }
   if (P.inv > 0) return;
   P.inv = PHYS.invT; P.speed *= PHYS.crashSlow; G.chain = 0; G.shake = .35;
-  const caught = G.danger > 0;
+  const caught = !FREE && G.danger > 0;
   if (!CTRL.lanes) P.tLat = clamp(P.lat + (P.lat >= (o ? o.u : 0) ? 2.6 : -2.6) * zoneK(P.z), -latMax(P.z), latMax(P.z));
   P.wipe = .6;
   sfx('crash'); buzz(90);
   const p = wpos(P.lat, P.z, 1.2);
   fx.burst(p, 16, 3.5, .6, .5, 2); if (GFX) GFX.impact(p, .9);
   if (caught) { G.caught = true; pop('TATT!', wpos(P.lat, P.z - 3, 2.2), ''); gameOver(); return; }
+  RC.boost = 0; if (FREE) { P.sv = 0; P.boostT = 0; G.turbo *= .6; }
+  if (FREE) { pop('OI!', wpos(P.lat, P.z - 3, 2.2), 'small'); return; }   // a tumble only costs speed
   G.danger = stumbleWin(); G.stumbles = (G.stumbles || 0) + 1;
   pop('SNUBLET!', wpos(P.lat, P.z - 3, 2.2), 'small');
   setTimeout(() => { if (state === 'play' && G.danger > 0) say(o => wpos(chaser.lat, P.z + chaser.gap, 2.4, o), line('guard'), 1.8, chaser); }, 500);
@@ -5007,7 +5799,15 @@ function updatePlayer(dt) {
     const o = obstacleAhead(P.z, t, 0, 22, 1.8); if (o) t = o.u > 0 ? o.u - o.r - 3 : o.u + o.r + 3;
     t *= zoneK(P.z); P.tLat = damp(P.tLat, clamp(t, -latMax(P.z), latMax(P.z)), 2, dt);
   }
-  P.sv = damp(P.sv || 0, steer * 11, steer ? 4 : 7, dt);
+  P.tuck = FREE && state === 'play' && !!keys.tuck && !P.air;   // lie flat: faster, but the sled turns more slowly
+  if (P.tuck) P.duck = Math.max(P.duck, .08);
+  if (FREE && state === 'play') {   // the arrows turn the sled and it holds that line until you turn it back (quicker back than out)
+    if (isTouch && !steer) {   // phone: how far you push the stick is how sharply you go
+      const want = stick.x * 11, rate = (stick.id === null || want * (P.sv || 0) < 0 ? 45 : 32) * (P.tuck ? .6 : 1);
+      P.sv = (P.sv || 0) + clamp(want - (P.sv || 0), -rate * dt, rate * dt);
+    } else if (steer) P.sv = clamp((P.sv || 0) + steer * (steer * (P.sv || 0) < 0 ? 33 : 18) * (P.tuck ? .5 : 1) * dt, -13, 13);
+    else if (Math.abs(P.sv || 0) < 1.6) P.sv = damp(P.sv || 0, 0, 8, dt);   // let go close to straight and it settles straight
+  } else P.sv = damp(P.sv || 0, steer * 11, steer ? 4 : 7, dt);
   const lm = latMax(P.z);
   // centrifugal pull: curves drag the sled outward, you have to steer against them
   P.kap = cx(P.z - 1) - 2 * cx(P.z) + cx(P.z + 1);
@@ -5018,9 +5818,10 @@ function updatePlayer(dt) {
     else { P.ltT = (P.ltT ?? 9) + dt; const k = Math.min(1, P.ltT / PHYS.laneChangeT), e = 1 - (1 - k) ** 3;   // constant 0.16 s, ease-out
       P.lat = lerp(P.lf0 ?? P.lane, P.lane, e) * laneW(P.z); }
   } else {
-    const pull = state === 'play' ? -P.kap * P.speed * P.speed * .17 : 0;
+    const pull = state === 'play' && !FREE ? -P.kap * P.speed * P.speed * .17 : 0;
     P.tLat = clamp(P.tLat + (P.sv + pull) * dt, -lm, lm);
-    P.lat = damp(P.lat, P.tLat, P.ice > 0 ? 1.1 : 4.5, dt);
+    if (FREE && Math.abs(P.tLat) >= lm && P.sv * P.tLat > 0) P.sv = 0;   // at the edge the sled straightens along the fence
+    P.lat = damp(P.lat, P.tLat, P.ice > 0 ? 1.1 : FREE ? 7.5 : 4.5, dt);
   }
   P.latV = (P.lat - prev) / Math.max(dt, 1e-4);
   if (P.duck > 0 && P.duck - dt <= 0) P.duckEndT = G.T;
@@ -5028,14 +5829,25 @@ function updatePlayer(dt) {
   P.duck = Math.max(0, P.duck - dt); P.dk = damp(P.dk, P.duck > 0 ? 1 : 0, 16, dt);
   let target = state === 'title' ? LV.speed.title + zoneW(P.z) * 5 : PHYS.speedAt(G.dist, zoneW(P.z), LV);
   if (state === 'over') target = 0;
+  if (PICK) target = calmMotion() ? 6.5 : 14;
   if (G.turboT > 0) target *= 1.3;
   if (P.rocketT > 0) target *= 1.35;
   if (state === 'play') target += P.spBoost || 0;
+  if (FREE && state === 'play') {
+    if (onFace(-P.z)) target += HENG.speed;              // the steep face is fast
+    if (P.tuck) target += SPEEDY.tuck;                   // lying flat
+    if (P.boostT > 0) target += SPEEDY.boost;
+    if (RACE && RC.drafting) target += SPEEDY.draft;
+    P.carve = damp(P.carve || 0, P.air ? 0 : Math.abs(P.latV || 0), 5, dt);
+    target -= clamp(P.carve - SPEEDY.freeTurn, 0, 12) * SPEEDY.turnCost;   // going sideways scrubs off speed: straight lines are fast
+  }
+  if (RACE) target = raceTarget(target);
   P.magT = Math.max(0, (P.magT || 0) - dt); P.shieldT = Math.max(0, (P.shieldT || 0) - dt);
   // brake: drag your boots in the snow (hold a finger on the screen, or Shift/B)
   P.braking = FEATURES.brake && state === 'play' && G.turboT <= 0 && (keys.brake || touch.brake);
   if (P.braking) target = Math.max(11, target * .5);
-  P.speed = damp(P.speed, target, state === 'over' ? 1.5 : G.turboT > 0 ? 2 : P.braking ? 2.2 : PHYS.accel, dt);
+  if (P.boostT > 0) { P.boostT -= dt; G.turbo = Math.max(0, P.boostFrom * P.boostT / P.boostDur); }
+  P.speed = damp(P.speed, target, state === 'over' ? 1.5 : G.turboT > 0 || P.boostT > 0 ? 2 : P.braking ? 2.2 : FREE && RC.drafting ? 1.1 : PHYS.accel, dt);
   if (P.braking && !P.air && P.speed > 12) for (let k = 0; k < 3; k++) { wpos(P.lat + (k - 1) * .25, P.z - .8, .05, _a); fx.emit(_a.x, _a.y, _a.z, rand(-2, 2), rand(1.5, 3.5), rand(-4, -1), rand(.4, .7), rand(.2, .35), .85); }
   if (P.big && P.big.lip) P.speed = P.big.v;            // no speed lost in the air over the creek
   const zPrev = P.z;
@@ -5071,6 +5883,17 @@ function updatePlayer(dt) {
     }
   }
   if (state === 'play') { G.dist += P.speed * dt; G.score += P.speed * dt * .5 * SAVE.lvl * G.zm; }
+  // free run: how much the ground under the sled rose or fell this frame
+  let fbStep = 0, crest = false;
+  if (FREE) {
+    const fb = freeBumps(P.lat, P.z) - freeDrop(P.z); fbStep = P.fb === undefined ? 0 : fb - P.fb; P.fb = fb;
+    freeBumps(P.lat, P.z); const rise = (P.fj === undefined ? 0 : bumpJump - P.fj) / Math.max(dt, 1e-4); P.fj = bumpJump;   // only the big mounds and a few kickers
+    P.fbPeak = P.air ? 0 : Math.max((P.fbPeak || 0) - 14 * dt, rise);
+    crest = state === 'play' && !P.air && P.fbPeak > 3.4 && rise < .8;
+    const t = (-P.z) % HENG.every;
+    if (state === 'play' && !P.air && t > HENG.lip + .5 && t < HENG.lip + 5 && P.lipAt !== Math.floor(-P.z / HENG.every)) { P.lipAt = Math.floor(-P.z / HENG.every); crest = true; P.fbPeak = 4; }
+    if (state === 'play' && t > HENG.lip - 34 && t < HENG.lip - 28 && P.hengAt !== Math.floor(-P.z / HENG.every)) { P.hengAt = Math.floor(-P.z / HENG.every); if (!(RACE && Math.abs(-P.z - RACE_LEN) < 60)) pop('HENG!', wpos(P.lat, P.z - 12, 3.2), 'gold'); }
+  }
   // ramps
   let onRamp = null, rh = 0;
   for (const c of nearbyChunks(P.z)) for (const r of c.ramps) {
@@ -5087,23 +5910,32 @@ function updatePlayer(dt) {
   } else if (P.loop) {
     // riding the loop (position set below)
   } else if (P.air && !P.big) {
-    P.airT += dt; P.vh -= PHYS.gravity * dt; P.h += P.vh * dt;
+    P.airT += dt; P.vh -= PHYS.gravity * dt; P.h += P.vh * dt - fbStep;
     const gh = Math.max(onRamp ? rh : 0, roofGround(P, machines));
     if (P.h <= gh) {
       P.h = gh; P.air = false; P.landT = G.T; P.onRoof = gh >= PHYS.ROOF_HEIGHT - .01; if (P.soft) { P.soft = false; P.squash = .5; } sfx('land'); buzz(10);
+      if (FREE && P.airT > .28) {                       // how you come down matters
+        const side = Math.abs(P.latV);
+        if (side < 3) { raceBoost(2.5); addTurbo(.14); if (!RACE) P.speed += 1.5; pop('REN LANDING!', wpos(P.lat, P.z - 5, 1.6), 'blue'); }
+        else if (side > 9) { P.speed *= .9; pop('SKJEV LANDING', wpos(P.lat, P.z - 5, 1.6), 'small'); }
+      }
+      if (FREE) landTricks();
       if (P.jumpBuf > 0) { P.jumpBuf = 0; jump(); }
       fx.burst(wpos(P.lat, P.z, .1), 24, 3.5, .6, .55, 1.2);
-      if (state === 'play' && P.airT > .3 && !P.manual) addScore(Math.round(P.airT * 220), wpos(P.lat, P.z - 3, 2.5), P.airT > .5 ? 'LUFTIG!' : 'HOPP!', 'blue');
+      if (state === 'play' && !FREE && P.airT > .3 && !P.manual) addScore(Math.round(P.airT * 220), wpos(P.lat, P.z - 3, 2.5), P.airT > .5 ? 'LUFTIG!' : 'HOPP!', 'blue');
       P.squash = 1; P.manual = false;
       if (P.trick) { addScore(300, wpos(P.lat, P.z - 3, 2.5), 'TRIKS!', 'gold'); addTurbo(.1); P.trick = 0; }
     }
   } else if (P.climbT >= 0 || P.onRoof) {
     // on a groomer: roofStep keeps the height
   } else if (!P.big) {
-    if (P.ramp && !onRamp) {
+    if (crest && !onRamp && !P.ramp) {                  // over the top of a heap and into the air
+      P.air = true; P.airT = 0; P.manual = true; P.vh = clamp(P.fbPeak * .3 + 2, 3, 6); P.h = .03; P.fbPeak = 0;
+      fx.burst(wpos(P.lat, P.z, .1), 14, 2.8, .45, .4, 1.1); G.hops = (G.hops || 0) + 1;
+    } else if (P.ramp && !onRamp) {
       const t = ((P.ramp.z + P.ramp.L / 2) - P.z) / P.ramp.L;
       P.air = true; P.airT = 0; P.h = P.rampH;
-      P.vh = t > 1 ? P.speed * .12 + 3 : 0;
+      P.vh = t > 1 ? (FREE ? P.speed * .16 + 7.5 : P.speed * .12 + 3) : 0; if (FREE && t > 1) P.frRamp = true;
       if (t > 1) { sfx('jump'); P.manual = false; track('jump'); }
     } else P.h = rh;
   }
@@ -5129,26 +5961,34 @@ function updatePlayer(dt) {
     P.gH = gH;
   } else P.gH = undefined;
   P.ramp = onRamp; P.rampH = rh;
-  playerTrail.push(P.lat, P.z, !P.air && !P.loop && P.h < .05 && state !== 'over', clamp(-P.latV * .035, -.35, .35));
+  playerTrail.push(P.lat, P.z, !PICK && !P.air && !P.loop && P.h < .05 && state !== 'over', clamp(-P.latV * .035, -.35, .35));
   // position & pose
-  placeOnPath(player, P.lat, P.z, P.h, clamp(-P.latV * .03, -.25, .25), P.air ? clamp((P.big ? P.big.vh : P.vh) * .018, -.18, .14) : (onRamp ? -.15 : 0));
+  placeOnPath(player, P.lat, P.z, P.h, FREE ? clamp(-Math.atan2(P.latV, Math.max(10, P.speed)), -.5, .5) : clamp(-P.latV * .03, -.25, .25), P.air ? clamp((P.big ? P.big.vh : P.vh) * .018, -.18, .14) : (onRamp ? -.15 : FREE ? Math.atan((freeBumps(P.lat, P.z - .7) - freeBumps(P.lat, P.z + .7)) / 1.4) * .8 : 0));
   if (P.loop) { if (P.loop.fall) player.position.copy(P.loop.fall.pos); else spLoopPose(P.loop.tab, P.loop.dist, P.lat, player); }
   P.squash = Math.max(0, (P.squash || 0) - dt * 4);
   P.wipe = Math.max(0, (P.wipe || 0) - dt * 1.6);
-  let roll = clamp(-P.latV * .035, -.22, .22) + Math.sin(P.wipe * 14) * P.wipe * .4;
+  let roll = (FREE ? clamp(-P.latV * .017, -.14, .14) : clamp(-P.latV * .035, -.22, .22)) + Math.sin(P.wipe * 14) * P.wipe * .4;
   if (!P.air && !P.loop) roll += Math.atan((spH(P.lat + .15, P.z, false) - spH(P.lat - .15, P.z, false)) / .3);   // lean with the halfpipe wall
+  if (FREE && !P.air) roll += Math.atan((freeBumps(P.lat + .4, P.z) - freeBumps(P.lat - .4, P.z)) / .8) * .7;
   if (state === 'over') { P.overT += dt; roll = Math.min(1, P.overT * 1.8) * 1.45; }
   pInner.rotation.z = damp(pInner.rotation.z, roll, 6, dt);
   if (P.spinT > 0) { P.spinT = Math.max(0, P.spinT - dt); pInner.rotation.y = (1 - P.spinT / .6) * Math.PI * 2; }
   else if (P.trick && P.air) pInner.rotation.y = -P.trick * Math.min(1, P.airT / .75) * Math.PI * 2;   // a 360 over the lip
   else if (P.loop && P.loop.fall) pInner.rotation.x += dt * 7;
+  else if (FREE && P.air && (P.fr.spin >= 0 || P.fr.flip >= 0)) {   // free run tricks
+    const e = k => { const t = clamp((P.airT - k) / TRICK_T, 0, 1); return t * t * (3 - 2 * t); };
+    pInner.rotation.y = P.fr.spin >= 0 ? -P.fr.dir * e(P.fr.spin) * Math.PI * 2 : 0;
+    pInner.rotation.x = P.fr.flip >= 0 ? e(P.fr.flip) * Math.PI * 2 : 0;
+    P.frLift = P.fr.flip >= 0 ? Math.sin(e(P.fr.flip) * Math.PI) * .9 : 0;
+  }
   else { pInner.rotation.y = 0; pInner.rotation.x = 0; }   // tangled in the reins
-  pInner.position.y = Math.sin(G.T * 22) * .015 * (P.air ? 0 : P.speed / 20) - P.squash * .08;
+  pInner.position.y = Math.sin(G.T * 22) * .015 * (P.air ? 0 : P.speed / 20) - P.squash * .08 + (FREE && P.air && P.fr.flip >= 0 ? P.frLift : 0);
   kid.body.rotation.x = -.08 - P.squash * .25 + (P.air ? -.15 : 0) - P.dk * 1.15;
   if (KIDM.pivot) {
     const tw = P.throwAnim > 0 ? Math.sin((1 - P.throwAnim / .28) * Math.PI) : 0;
-    KIDM.pivot.rotation.set(kid.body.rotation.x * .95 + .04 - tw * .12 - (P.braking ? .22 : 0), tw * .45, 0);
-    KIDM.pivot.position.y = .35 - P.squash * .05 + P.dk * .05;
+    KIDM.pivot.rotation.set(kid.body.rotation.x * (HERO.on ? .24 : .95) + .04 - tw * .12 - (P.braking ? .22 : 0), tw * (HERO.on ? .2 : .45), 0);
+    if (HERO.on) KIDM.pivot.scale.set(1, 1 - P.dk * .2, 1);   // ducking: he crouches rather than tipping over, so the rope stays in his hands and clear of the sled
+    KIDM.pivot.position.y = (HERO.on ? HERO.py : .35) - P.squash * .05 + P.dk * .05;
   }
   // throw arm
   P.throwCd -= dt;
@@ -5156,7 +5996,7 @@ function updatePlayer(dt) {
   else { kid.arms[1].rotation.x = damp(kid.arms[1].rotation.x, 1.05, 8, dt); kid.ball.visible = G.ammo > 0 && P.throwCd < 0; }
   { const ch = FEATURES.mega ? clamp(((P.hold || 0) - .3) / .4, 0, 1) : 0; kid.ball.scale.setScalar(1 + ch * 2.8);
     if (ch > 0 && G.ammo >= 3) { kid.arms[1].rotation.x = lerp(1.05, -2.4, ch); kid.ball.visible = true; kid.body.rotation.x -= ch * .12; } }
-  aura.visible = G.turboT > 0 || P.rocketT > 0;
+  aura.visible = G.turboT > 0 || P.rocketT > 0 || P.boostT > 0;
   if (aura.visible) {
     const k = 1 + Math.sin(G.T * 31) * .15; aura.scale.set(2.4 * k, 1.5 * k, 1);
     wpos(P.lat + rand(-.4, .4), P.z + .9, P.h + .3, _a); fx.emit(_a.x, _a.y, _a.z, rand(-1.5, 1.5), rand(.5, 3), rand(4, 10), rand(.3, .6), rand(.12, .25), 1, 3.2, 1.6, .5);
@@ -5171,8 +6011,8 @@ function updatePlayer(dt) {
   wpos(P.lat, P.z, .04, pBlob.position); pBlob.rotation.y = pathYaw(P.z); pBlob.material.opacity = .35; pBlob.visible = !P.loop;
   pBlob.scale.set(1.3 / (1 + P.h * .3), 1, 2.2 / (1 + P.h * .3));
   // spray
-  if (!P.air && !P.loop && P.speed > 4) {
-    const n = Math.min(4, 1 + Math.abs(P.latV) * .25 + P.speed * .04);
+  if (!PICK && !P.air && !P.loop && P.speed > 4) {
+    const n = Math.min(FREE ? 10 : 4, 1 + Math.abs(P.latV) * (FREE ? .8 : .25) + P.speed * .04);
     for (let k = 0; k < n; k++) {
       if (Math.random() > .75) continue;
       const side = Math.random() < .5 ? -1 : 1;
@@ -5184,6 +6024,7 @@ function updatePlayer(dt) {
 }
 
 function updateRunners(dt) {
+  if (FREE) return;
   for (const r of runners) {
     if (!r.active) continue;
     if (r.state === 'ride') {
@@ -5454,7 +6295,7 @@ function checkCollisions() {
 }
 
 function updateLights() {
-  if (state === 'title' && SPL.ok) {
+  if (state === 'title' && SPL.ok && !PICK) {
     for (let i = 0; i < NLAMP; i++) { const l = lampLights[i], s = SPL.lights[i];
       if (s) { l.position.copy(s.p); l.intensity = s.i; l.color.setHex(s.c); snowU.uLamps.value[i].copy(s.p).setY(s.p.y - 1.6); } else { l.intensity = 0; snowU.uLamps.value[i].set(0, -1e4, 0); } }
     kidFill.position.set(SPL.c.x + 1.5, SPL.c.y + 2.5, SPL.c.z + 5); return;
@@ -5484,11 +6325,23 @@ function updateCamera(dt, rdt) {
   if (G.intro > 0) { G.intro -= rdt; const k = Math.pow(clamp(G.intro / 2.6, 0, 1), 2.2); back += k * 46; up += k * 34; }
   const cz = P.z + back;
   G.camH = damp(G.camH || 0, P.rocketT > 0 ? P.h : P.big ? Math.max(0, P.big.hp) * .9 : P.h * .55, 3, dt);   // follow the rocket all the way up, so the kid stays in the lower third
-  const tx = cx(cz) + P.lat * .72, ty = gY(P.lat * .72, cz) - Math.min(0, spH(P.lat * .72, cz, false)) + up + G.camH;   // the camera does not dive into the creek
+  const fk = FREE ? .96 : .72, tx = cx(cz) + P.lat * fk, ty = gY(P.lat * fk, cz) - Math.min(0, spH(P.lat * fk, cz, false)) + up + G.camH;   // the camera does not dive into the creek
   if (camInit) { camPos.set(tx, ty, cz); camInit = false; }
   camPos.x = damp(camPos.x, tx, 7, dt); camPos.y = damp(camPos.y, ty, 6, dt); camPos.z = cz;
-  wpos(P.lat * .9, P.z - 10, .6 + G.camH * .9, _b); _b.y -= Math.min(0, spH(P.lat * .9, P.z - 10, false));
-  camLook.lerp(_b, camLook.lengthSq() ? 1 - Math.exp(-12 * dt) : 1);
+  // free run: the camera sticks to the winding track and only eases the sideways steering, or fast turns leave the sled outside a phone screen
+  if (FREE) {
+    G.camU = damp(G.camU || 0, P.lat, 14, dt);
+    G.camY = damp(G.camY ?? ty - cy(cz), ty - cy(cz), 6, dt); camPos.y = cy(cz) + G.camY;   // same for the height: Tirol is so steep that a lagging camera ends up metres too high
+  }
+  const lk = FREE ? .98 : .9; wpos(P.lat * lk, P.z - 10, .6 + G.camH * .9, _b); _b.y -= Math.min(0, spH(P.lat * lk, P.z - 10, false));
+  camLook.lerp(_b, camLook.lengthSq() ? 1 - Math.exp(-(FREE ? 30 : 12) * dt) : 1);
+  if (FREE) {   // camera, sled and the point you look at on one straight line, however sharply the track bends
+    const px = cx(P.z), ax = cx(P.z - 10);
+    G.camYaw = damp(G.camYaw || 0, state === 'play' ? clamp(Math.atan2(P.latV, Math.max(10, P.speed)) * .55, -.26, .26) : 0, 3.5, dt);
+    const k = Math.tan(G.camYaw);                       // the view turns into the corner, round the sled
+    camPos.x = px + G.camU - (ax - px) * back / 10 - k * back; camLook.x = ax + G.camU + k * 10;
+  }
+  if (PICK) pickCamera(dt, portrait);
   G.shake = Math.max(0, G.shake - rdt * 1.6);
   const sk = G.shake * G.shake;
   const camK = GFX && GFX.on ? GFX.C.s.shake : 1;
@@ -5501,8 +6354,8 @@ function updateCamera(dt, rdt) {
     G.lookU = damp(G.lookU || 0, clamp(P.latV * .05, -.7, .7), 5, dt); camLook.x += G.lookU * .12;                                                      // look where you are going
   }
   camera.lookAt(camLook);
-  camera.rotation.z += (clamp(-P.latV * .004, -.04, .04) + clamp((P.kap || 0) * P.speed * P.speed * .0022, -.07, .07)) * (camK < 1 ? .25 + .75 * camK : 1);
-  if (GFX && GFX.on) { G.tilt = damp(G.tilt || 0, clamp(-P.latV * .0035, -.035, .035), 6, rdt); camera.rotation.z += G.tilt * camK; }
+  if (!PICK) camera.rotation.z += (clamp(-P.latV * .004, -.04, .04) * (FREE ? .35 : 1) + clamp((P.kap || 0) * P.speed * P.speed * .0022, -.07, .07)) * (camK < 1 ? .25 + .75 * camK : 1);
+  if (GFX && GFX.on) { G.tilt = damp(G.tilt || 0, clamp(-P.latV * .0035, -.035, .035) * (FREE ? .35 : 1), 6, rdt); camera.rotation.z += G.tilt * camK; }
   G.loopK = damp(G.loopK || 0, P.loop ? 1 : 0, P.loop ? 6 : 3, rdt);
   if (G.loopK > .005 && G.loopS && G.loopS.tab) {      // the loop: the camera rides round it just behind you, like a roller coaster
     const T = G.loopS.tab, k = G.loopK * G.loopK * (3 - 2 * G.loopK), dist = P.loop && !P.loop.fall ? P.loop.dist : P.loop ? T.total * .2 : T.total;
@@ -5510,10 +6363,10 @@ function updateCamera(dt, rdt) {
     spLoopAt(T, Math.min(T.total, dist + 3)); _b.copy(_lq).addScaledVector(_ls, P.lat).addScaledVector(_lu, .7);
     camera.position.lerp(_a, k); camera.up.copy(UP).lerp(cu, k).normalize(); camera.lookAt(_b.lerp(camLook, 1 - k)); camera.up.copy(UP);
   }
-  G.fovK = damp(G.fovK || 0, GFX && GFX.on && (G.turboT > 0 || P.rocketT > 0 || (P.spBoost || 0) > 1) ? 1 : 0, 4, rdt);
-  const fov = (portrait ? 70 : 58) + clamp((P.speed - 18) * .5, 0, 16) * (camK < 1 ? .4 + .6 * camK : 1) + G.fovK * 5 * camK;
+  G.fovK = damp(G.fovK || 0, GFX && GFX.on && (G.turboT > 0 || P.rocketT > 0 || P.boostT > 0 || (P.spBoost || 0) > 1) ? 1 : 0, 4, rdt);
+  const fov = PICK ? (portrait ? 54 : camera.aspect > 2 ? 34 : 40) : (portrait ? 70 : 58) + clamp((P.speed - 18) * .5, 0, 16) * (camK < 1 ? .4 + .6 * camK : 1) + G.fovK * 5 * camK;
   if (Math.abs(camera.fov - fov) > .01) { camera.fov = damp(camera.fov, fov, 3, dt); camera.updateProjectionMatrix(); updateScale(); }
-  const onSplash = state === 'title' && SPL.ok;
+  const onSplash = state === 'title' && SPL.ok && !PICK;
   if (onSplash) splashCam(rdt);
   onSplashNow = onSplash; snowfall.visible = !onSplash;   // the shop's lens snow overlay takes over on the title screen
   // sky follows
@@ -5630,9 +6483,9 @@ function frame(now) {
     if (zNow < .02 && zAhead < .02 && G.zWarn) { G.zWarn = false; if (G.zIn) { G.zIn = false; G.score += 400 * SAVE.lvl; pop('JUVET KLART! +' + 400 * SAVE.lvl, wpos(P.lat, P.z - 6, 3), 'gold'); } }
     if (zNow > .5) G.zIn = true;
     const ms = Math.floor(G.dist / 500);
-    if (ms > G.ms) { G.ms = ms; G.score += 200 * ms * SAVE.lvl; G.ammo = Math.min(G.ammoMax, G.ammo + 5); banner(`${ms * 500} m!`, `+${200 * ms * SAVE.lvl} poeng · +5 snøballer`); G.fwVolley = 5; fwT = 0; }
+    if (!FREE && ms > G.ms) { G.ms = ms; G.score += 200 * ms * SAVE.lvl; G.ammo = Math.min(G.ammoMax, G.ammo + 5); banner(`${ms * 500} m!`, `+${200 * ms * SAVE.lvl} poeng · +5 snøballer`); G.fwVolley = 5; fwT = 0; }
     const d50 = Math.floor(G.dist / 50); if (d50 > G.d50) { G.d50 = d50; track('dist', G.dist | 0, true); }
-    if (GEN) {
+    if (GEN && !FREE) {
       // rows passed at the speed you really had: log any rule break
       while (G.rowPtr < GEN.rows.length && GEN.rows[G.rowPtr].d <= G.dist) {
         const r = GEN.rows[G.rowPtr++];
@@ -5654,6 +6507,11 @@ function frame(now) {
   updateRunners(dt); updateChaser(dt); updateTraps(dt); updateFlames(dt); updateGroomers(dt); updateMWarn(); updateMachines(); updateTeams(dt); updatePads(dt); updateSP(dt); updateCrossers(dt); updateFireworks(dt); updatePins(dt); updatePickups(dt); updateCoins(dt); updateCrates(dt); updateSnowballs(dt); updateMegas(dt); updateDebris(dt);
   gameBotTick();
   if (state === 'play') checkCollisions();
+  updateGates();
+  updateRace(dt);
+  if (RACE && state === 'play') updateDraft(dt);
+  updateTips(dt);
+  updatePick(dt);
   fx.update(dt);
   updateCamera(dt, rdt);
   updateLights();
@@ -5689,7 +6547,7 @@ function frame(now) {
 /* ---- SnowFX: start the graphics engine (read-only towards the game: it never touches physics, spawns or the random stream) ---- */
 const sfxLegacy = { cone: coneMat.uniforms.uCol.value.clone(), pool: poolMat.opacity, glow: lampGlowMat.opacity, core: lampCoreMat.color.clone(), glowC: lampGlowMat.color.clone(), win: 1, spl: 1 };
 function sfxBackdrop() { const on = GFX && GFX.on; skyline.visible = !(on && LV.id === 'tirol'); }
-const sfxG = { P, G, get state() { return state; }, runners, teams, groomers, chunks, chaser, wpos, laneU, cx, gY, splash: false, splashKid: null, speedK: 0, hit: 0, slope: 0, groundY: (sp, z) => sp ? SPL.c.y : gY(0, z),
+const sfxG = { P, G, get state() { return state; }, get rivals() { return PICK ? chooser3d.riders : RC.rivals; }, get picking() { return PICK; }, runners, teams, groomers, chunks, chaser, wpos, laneU, cx, gY, splash: false, splashKid: null, speedK: 0, hit: 0, slope: 0, groundY: (sp, z) => sp ? SPL.c.y : gY(0, z),
   nearTree() { const i = Math.floor(-P.z / CH) + 1, c = chunkMap.get(i); if (!c || !c.trees.length) return null; const t = c.trees[(Math.random() * c.trees.length) | 0]; if (t.k !== 'big' && t.k !== 'mid') return null; const e = t.m.elements; if (Math.abs(e[12] - cx(e[14])) > 17) return null; return { x: e[12], y: e[13], z: e[14] }; } };
 function sfxUpdate(dt, rdt) {
   sfxG.splash = onSplashNow; sfxG.speedK = grade.uniforms.uSpeed.value; sfxG.hit = grade.uniforms.uHit.value; sfxG.slope = PP.s;
@@ -5699,7 +6557,7 @@ function sfxUpdate(dt, rdt) {
     if (KIDM.pivot) { KIDM.pivot.rotation.z = GFX.lean; KIDM.pivot.position.y += GFX.land * .12; }
     pInner.position.x = (P.air || state === 'title') ? 0 : Math.sin(G.T * 67) * .006 * clamp((P.speed - 18) / 20, 0, 1);
     pBlob.material.opacity = .16; player.updateMatrixWorld(true);
-    GFX.world.updateScarf(rdt, pInner, player.visible && state !== 'title' && !!KIDM.pivot, P.speed, GFX.sky.wind, G.T, P.loop ? -1e6 : player.position.y - P.h);
+    GFX.world.updateScarf(rdt, pInner, player.visible && state !== 'title' && !!KIDM.pivot && !HERO.on, P.speed, GFX.sky.wind, G.T, P.loop ? -1e6 : player.position.y - P.h);
   }
 }
 const _v3kid = new THREE.Vector3();
@@ -5732,7 +6590,7 @@ renderMeta();
 if (DBG.quality === 'low' && !GFX) setQuality('low', true);
 resetWorld(false);
 renderer.compile(scene, camera);
-window.__lab = { get GFX() { return GFX; }, renderer, scene, laneTo, spSlotG, SPX, get SP() { return SP; }, get pads() { return pads; }, simRun, botThink, newGen, genGet, PHYS, obstacleHits, groomerHits, lanesCovered, laneU, laneW, newBot, LEVELS, setLv: id => { LV = LEVELS[id]; PP = LV.path; },
+window.__lab = { RC, HERO, pickHero, openChooser, closeChooser, chooser3d, get PICK() { return PICK; }, keys, fireBoost, startDay, chunkList: () => chunks, get CFG() { return CFG; }, get RACE_LEN() { return RACE_LEN; }, freeBumps, get GFX() { return GFX; }, renderer, scene, laneTo, spSlotG, SPX, get SP() { return SP; }, get pads() { return pads; }, simRun, botThink, newGen, genGet, PHYS, obstacleHits, groomerHits, lanesCovered, laneU, laneW, newBot, LEVELS, setLv: id => { LV = LEVELS[id]; PP = LV.path; },
   get runners() { return runners; }, get pins() { return pins; }, get P() { return P; }, get G() { return G; }, get debris() { return debris; }, get camera() { return camera; }, get pickups() { return pickups; }, get coins() { return coins; }, koRunner, bowlPin,
   // debug: step the game by hand when the tab is hidden (no rAF)
   step(n = 60) { let t = last; for (let i = 0; i < n; i++) { if (state === 'paused') state = 'play'; t += 1000 / 60; frame(t); } return { state, dist: G.dist | 0, danger: +G.danger.toFixed(1), stumbles: G.stumbles, rocket: +P.rocketT.toFixed(1), mag: +P.magT.toFixed(1), h: +P.h.toFixed(1), lane: P.lane }; }, startPower, crashPlayer, get chaser() { return chaser; }, get player() { return player; }, get machines() { return machines; }, get teams() { return teams; } };

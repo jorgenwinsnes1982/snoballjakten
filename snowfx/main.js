@@ -34,7 +34,12 @@
     F.patchGround = m => { const lg = m.onBeforeCompile; m.defines = Object.assign(m.defines || {}, { SNOW_FREE: 1 }); return F.patch(m, lg, sh => snow.compile(sh)); };
 
     let W = innerWidth, H = innerHeight, govScale = 1;
-    const pr = () => { const s = C.s; return Math.max(.35, Math.min(devicePixelRatio || 1, isTouch ? Math.min(s.dpr, 1.75) : s.dpr) * s.res * govScale); };
+    const pr = () => {
+      const s = C.s;
+      // a phone screen has about 3 pixels per point and is held close: at 1 it looks blurred. Floors per profile, paid for by leaving the heavy effects off (config.js).
+      const floor = isTouch && !C.legacy() ? NS.MOBILE_DPR[C.preset] || 0 : 0;
+      if (floor) return Math.max(Math.min(devicePixelRatio || 1, 1.25), Math.min(devicePixelRatio || 1, floor) * govScale);
+      return Math.max(.35, Math.min(devicePixelRatio || 1, isTouch ? Math.min(s.dpr, 1.75) : s.dpr) * s.res * govScale); };
     F.resize = (w, h) => { W = w; H = h; const p = pr(); renderer.setPixelRatio(p); renderer.setSize(W, H, false); if (F.on) { try { pipe.configure(W, H, p, C.s); } catch (e) { F.fail('oppsett', e); } } ctx.onResize(p, W, H); };
     const gov = F.gov = NS.createGovernor(C, { applyScale: v => { govScale = v; F.resize(W, H); }, canSwitch: () => ctx.state() !== 'play', onNote: t => ctx.toast('SnowFX', t) });
 
@@ -68,7 +73,7 @@
     const FOOT = new Map();
     F.fx = (dt, g) => {
       if (!F.on || dt <= 0) return; const { P, G } = g, T = G.T, D = snow.def, play = g.state === 'play' || g.state === 'over', title = g.state === 'title' && g.splash; if (title) { E.z = null; breath(dt, g, true); return; }
-      const ground = !P.air && !P.loop && P.h < .05;
+      const ground = !P.air && !P.loop && P.h < .05 && !g.picking;   // while choosing a player the (hidden) player leaves nothing behind
       if (E.z !== null && Math.abs(E.z - P.z) < 6 && E.z > P.z) {
         if (ground && !E.air) for (const o of [-.31, .31]) D.line(E.lat + o, E.z, P.lat + o, P.z, .085, .95, .55);
         if (ground && Math.abs(P.latV) > 3) D.line(E.lat, E.z, P.lat, P.z, .3, .35, .5);                                    // the sled skids sideways and scrapes the top
@@ -84,6 +89,7 @@
       // the others leave tracks too
       const tr = (key, u, z, offs, w, str) => { const l = E.tr.get(key); if (l && Math.abs(l.z - z) < 5) for (const o of offs) D.line(l.u + o, l.z, u + o, z, w, str, .5); if (l) { l.u = u; l.z = z; } else E.tr.set(key, { u, z }); };
       for (const r of g.runners) { if (r.active && r.state === 'ride') { tr(r, r.lat, r.z, [-.39, .39], .10, .9); const d = P.z - r.z; if (d > -3 && d < 55 && Math.random() < dt * 22) { g.wpos(r.lat + rnd(-.4, .4), r.z + .8, .05, v); parts.powder(v.x, v.y, v.z, rnd(-.6, .6), 1.1, -(r.v || P.speed) * .3, 1, .5, .24, .6, .28); } } else E.tr.delete(r); }
+      for (const r of g.rivals || []) { if (r.root.visible && r.h < .05) { tr(r, r.u, r.z, [-.31, .31], .09, .95); const d = P.z - r.z; if (d > -3 && d < 55 && Math.random() < dt * 26) { g.wpos(r.u + rnd(-.35, .35), r.z + .7, .05, v); parts.powder(v.x, v.y, v.z, rnd(-.6, .6), 1.1, -(r.v || P.speed) * .3, 1, .5, .24, .6, .28); } } else E.tr.delete(r); }   // the others in a race (no groove while they are in the air)
       for (const t of g.teams) if (t.active !== false) { tr(t, t.u !== undefined ? t.u : g.laneU(t.lane, t.z), t.z + 5, [-.5, .5], .13, 1); if (Math.random() < dt * 30) { g.wpos(g.laneU(t.lane, t.z) + rnd(-.9, .9), t.z - rnd(0, 5), .05, v); parts.powder(v.x, v.y, v.z, rnd(-1, 1), 1.4, 3, 1, .8, .32, .7, .34); } }
       for (const m of g.groomers) tr(m, m.u, m.z, [-.8, .8], .34, .8);
       { const c = g.chaser; if (c && c.root.visible && c.lat !== undefined) tr(c, c.lat, g.P.z + c.gap, [-.3, .3], .16, .9); }                                   // the keeper's scooter

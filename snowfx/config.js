@@ -53,6 +53,9 @@
     extreme: { label: 'Extreme', s: mk({ dpr: 2, aa: 4, snow: 3, vol: 3, refl: 2, shadow: 4, shadowDist: 36, ao: 3, clouds: 3, part: 2, veg: 1.5, terr: 2, draw: 1.3, lod: 1.6 }) },
     cinematic: { label: 'Cinematic', s: mk({ res: 1.25, dpr: 2, adaptive: 0, fps: 30, aa: 4, snow: 3, vol: 3, refl: 2, shadow: 4, shadowDist: 48, ao: 3, clouds: 3, part: 2, veg: 1.5, terr: 2, draw: 1.3, lod: 1.6 }) },
   };
+  NS.MOBILE_DPR = { low: 1.5, medium: 1.85, high: 2, ultra: 2, extreme: 2, cinematic: 2 };   // pixels per point on touch screens
+  /* what a phone leaves out when the profile was chosen automatically: costly, and hard to see on a small screen */
+  const MOBILE_LIGHT = { ao: 0, vol: 0, contact: 0, mblur: 0, dof: 0, lens: 0 };
   NS.PRESET_ORDER = ['original', 'potato', 'low', 'medium', 'high', 'ultra', 'extreme', 'cinematic'];
   const AUTO_LADDER = ['low', 'medium', 'high', 'ultra'];
 
@@ -74,11 +77,15 @@
     const C = { preset: 'high', auto: true, s: {}, custom: false, listeners: [], gpu };
     const saved = load(), reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const guess = NS.guess(gpu || '', isTouch, isIOS, innerWidth, innerHeight);
-    const pre = override && NS.PRESETS[override] ? override : saved && NS.PRESETS[saved.preset] ? saved.preset : guess;
+    // on a phone an automatic choice starts afresh each visit: a profile it once stepped down to must not stick for ever
+    const keepSaved = saved && NS.PRESETS[saved.preset] && !(isTouch && saved.auto !== false);
+    const pre = override && NS.PRESETS[override] ? override : keepSaved ? saved.preset : guess;
     C.guess = guess; C.preset = pre; C.auto = override ? false : saved ? saved.auto !== false : true;
     C.s = Object.assign({}, NS.PRESETS[pre].s, saved && !override ? saved.over || {} : {});
     if (!saved && reduce) { C.s.shake = 0; C.s.mblur = 0; }
     C.over = saved && !override ? Object.assign({}, saved.over) : (!saved && reduce ? { shake: 0, mblur: 0 } : {});
+    const phone = () => { if (isTouch && C.auto && !NS.PRESETS[C.preset].legacy) Object.assign(C.s, MOBILE_LIGHT, C.over); };
+    phone();
     C.legacy = () => !!NS.PRESETS[C.preset].legacy;
     C.save = () => { if (!override) write({ v: 1, preset: C.preset, auto: C.auto, over: C.over }); };
     const fire = changed => { for (const f of C.listeners) f(changed); };
@@ -86,6 +93,7 @@
       if (!NS.PRESETS[name]) return;
       const old = Object.assign({}, C.s); C.preset = name; if (!keepOver) C.over = C.over.shake !== undefined ? { shake: C.over.shake } : {};
       C.s = Object.assign({}, NS.PRESETS[name].s, C.over); if (user) C.auto = false;
+      phone();
       C.save(); const ch = new Set(Object.keys(C.s).filter(k => C.s[k] !== old[k])); ch.add('preset'); fire(ch);
     };
     C.set = (k, v) => { if (C.s[k] === v) return; C.s[k] = v; C.over[k] = v; C.save(); fire(new Set([k])); };
@@ -98,7 +106,7 @@
   /* ---- adaptive quality: resolution first, then whole profiles. Hysteresis: it must be bad for a while before
      anything drops, good for much longer before it climbs, and a climb that failed locks climbing out for a minute. */
   NS.createGovernor = (C, { applyScale, canSwitch, onNote }) => {
-    const G = { scale: 1, min: .6, ema: 16, win: [], badT: 0, goodT: 0, veryBadT: 0, lockT: 0, lastUp: -99, t: 0, hold: 2, gpuMs: null, pending: 0 };
+    const G = { scale: 1, min: matchMedia('(pointer: coarse)').matches ? .75 : .6, ema: 16, win: [], badT: 0, goodT: 0, veryBadT: 0, lockT: 0, lastUp: -99, t: 0, hold: 2, gpuMs: null, pending: 0 };
     const p75 = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length * .75)] || 0; };
     const setScale = v => { v = Math.max(G.min, Math.min(1, Math.round(v * 20) / 20)); if (v === G.scale) return false; G.scale = v; applyScale(v); return true; };
     G.reset = () => { G.win.length = 0; G.badT = G.goodT = G.veryBadT = 0; G.hold = 1.5; };

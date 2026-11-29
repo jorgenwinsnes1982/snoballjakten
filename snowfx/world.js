@@ -60,7 +60,13 @@
         #endif`);
       sh.fragmentShader = HEAD + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 wn=normalize(vWN); float fs=gl_FrontFacing?1.:-1.; vec4 t=texture2D(uNz,vWP.xz*.21+vWP.y*.13), f=texture2D(uNz,vLP.xz*.9+vLP.y*.7); float up=abs(wn.y)*.75+.25*wn.y*fs; float lum=dot(diffuseColor.rgb,vec3(.3333));
-          sfxS=smoothstep(.34,.66,up+(t.r-.5)*.5+(f.g-.5)*.55); sfxS=max(sfxS*.92,smoothstep(.42,.62,lum)); diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.80,1.02,.92),vec3(.84,.885,.955)*(.82+.28*f.r),sfxS); roughnessFactor=.9; sfxWN=normalize(wn*fs+vec3(f.b-.5,.25,f.a-.5)*.7); normal=normalize((viewMatrix*vec4(sfxWN,0.)).xyz); }`)
+          
+          #ifdef OWN_SNOW
+            sfxS=smoothstep(.8,1.12,up+(t.r-.5)*.5+(f.g-.5)*.9)*.34; sfxS=max(sfxS,smoothstep(.5,.72,lum));
+          #else
+            sfxS=smoothstep(.34,.66,up+(t.r-.5)*.5+(f.g-.5)*.55); sfxS=max(sfxS*.92,smoothstep(.42,.62,lum));
+          #endif
+           diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.80,1.02,.92),vec3(.84,.885,.955)*(.82+.28*f.r),sfxS); roughnessFactor=.9; sfxWN=normalize(wn*fs+vec3(f.b-.5,.25,f.a-.5)*.7); normal=normalize((viewMatrix*vec4(sfxWN,0.)).xyz); }`)
         .replace('#include <opaque_fragment>', `{ vec3 V=normalize(cameraPosition-vWP); float nv=clamp(abs(dot(sfxWN,V)),0.,1.); float rim=pow(1.-nv,3.); ${RIM} float tr=pow(clamp(dot(-V,uKeyD),0.,1.),3.); outgoingLight+=diffuseColor.rgb*uKeyC*tr*.22; }
         #include <opaque_fragment>`);
     };
