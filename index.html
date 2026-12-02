@@ -68,6 +68,14 @@ body.race #raceBox{display:block}
 #raceRes{list-style:none;padding:0;margin:0 auto 22px;width:min(320px,86vw);font:700 15px Inter}
 #raceRes li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.07)}
 #raceRes li.me{background:rgba(255,190,90,.22);color:var(--gold)}
+#lb{width:min(320px,86vw);margin:0 auto 14px}#lb .eyebrow{margin:0 0 6px}
+#lbName{display:flex;gap:8px;margin:0 0 8px}#lbName input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 15px Inter,system-ui,sans-serif}#lbName .cta{padding:10px 16px;margin:0}
+#lbList{list-style:none;padding:0;margin:0;font:700 14px Inter,system-ui,sans-serif}
+#lbList li{display:flex;gap:8px;padding:6px 12px;margin-top:3px;border-radius:10px;background:rgba(255,255,255,.07);cursor:pointer}
+#lbList li>b{width:22px;opacity:.7;font-weight:800;text-align:left}#lbList li>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#lbList li>span:last-child{flex:0 0 auto;text-align:right}
+#lbList li.me{background:rgba(255,190,90,.22);color:var(--gold)}#lbList li.rv{outline:2px solid #9fe0ff}#lbList li.sep{background:none;justify-content:center;opacity:.5;padding:0;cursor:default}
+.lbNote{margin:6px 0 0;font:600 12px Inter,system-ui,sans-serif;opacity:.75}
+@media (max-height:640px){#lb{margin-bottom:8px}#lb .eyebrow{margin-bottom:3px}#lbList{font-size:13px}#lbList li{padding:3px 10px;margin-top:2px}#lbList li:nth-child(n+4):not(.me):not(.sep){display:none}.lbNote{margin-top:3px;font-size:11px}#lbName input,#lbName .cta{padding:6px 10px}}
 #tuckBtn{display:none;position:absolute;left:calc(22px + var(--sal));bottom:calc(30px + var(--sab));pointer-events:auto;width:84px;height:84px;border-radius:50%;
   font:900 15px Inter;letter-spacing:.06em;color:#fff;background:rgba(255,170,60,.3);border:2px solid rgba(255,200,110,.75);touch-action:none;user-select:none;-webkit-user-select:none}
 #tuckBtn.on{background:rgba(255,180,70,.75);transform:scale(.94)}
@@ -399,6 +407,12 @@ body.playing #muteBtn{display:none}
   <h2 id="raceTitle">Mål!</h2>
   <p class="lede" id="raceSub" style="margin-bottom:12px"></p>
   <ol id="raceRes"></ol>
+  <div id="lb" class="hidden">
+    <p class="eyebrow" id="lbHead"></p>
+    <form id="lbName" class="hidden"><input id="lbIn" maxlength="16" placeholder="Navn (vises offentlig)" autocomplete="nickname" enterkeyhint="done" aria-label="Navn i rangeringen"><button class="cta" type="submit">Lagre</button></form>
+    <ol id="lbList"></ol>
+    <p class="lbNote" id="lbNote"></p>
+  </div>
   <button class="cta" id="raceAgain">Kjør igjen</button>
   <button class="ghost" id="raceQuit">Til start</button>
 </section>
@@ -5234,6 +5248,78 @@ function makeRivals() {
 /* the ghost: your best run on this hill, replayed as a see-through sled. One sample every tenth of a second. */
 const courseId = () => CFG.n ? '_dag' + CFG.n : RACE_LEN + '_' + LV.id;
 const GHOST_DT = .1, ghostKey = () => 'sj_ghost' + courseId(), timeKey = () => 'sj_race' + courseId();
+/* ---- rangering og andres spøkelser (server/worker.js). Tom LB.url = helt av. Alt feiler stille: spillet virker like fint uten nett. ---- */
+const LB = { url: 'https://snoballjakten-lb.jorgen-wins1982.workers.dev', pid: null, ticket: null, run: null, sending: false, timeout: 7000 };
+const lbOn = () => !!LB.url;
+function lbPid() {
+  if (!LB.pid) {
+    LB.pid = store.get('sj_pid', null);
+    if (!/^[0-9a-f]{32}$/.test(LB.pid || '')) { LB.pid = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('sj_pid', LB.pid); }
+  }
+  return LB.pid;
+}
+async function lbFetch(path, body) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), LB.timeout);
+  try {
+    const r = await fetch(LB.url + path, body ? { method: 'POST', body: JSON.stringify(body), signal: ctl.signal } : { signal: ctl.signal });
+    const j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error((j && j.error) || r.status); return j;
+  } finally { clearTimeout(to); }
+}
+const lbRecOk = r => Array.isArray(r) && r.length > 6 && r.length % 3 === 0 && r.length < 20000 && r.every(Number.isFinite);
+function lbStart() {                  // ved hver start: hent billett, og spøkelset til den du valgte å kjøre mot
+  LB.ticket = null; LB.run = null; if ($('lb')) show('lb', false);
+  if (!lbOn() || !RACE) return;
+  const course = courseId();
+  lbFetch(`/api/start?course=${encodeURIComponent(course)}&pid=${lbPid()}`).then(j => { if (courseId() === course && j && j.ticket) LB.ticket = { course, v: j.ticket }; }).catch(() => {});
+  const rank = store.get('sj_rival' + course, 0) | 0; if (!rank) return;
+  lbFetch(`/api/ghost?course=${encodeURIComponent(course)}&rank=${rank}`).then(g => {
+    if (courseId() !== course || RC.t > 2 || !g || !lbLegal(g.rec)) return;
+    RC.ghost = g.rec; RC.ghostName = String(g.name || 'rival').slice(0, 16); RC.gi = 0;
+    $('raceDelta').textContent = 'Mot ' + RC.ghostName + ' · ' + fmtTime(g.t / 1000);
+  }).catch(() => {});
+}
+const lbLegal = lbRecOk;
+function lbAfterRun(t, rec) {         // kalles i mål med tid (ms) og spor
+  if (!lbOn() || !LB.ticket || LB.ticket.course !== courseId()) { LB.run = null; return; }
+  LB.run = { course: courseId(), t, rec, ticket: LB.ticket.v };
+  const better = t < store.get('sj_lbsent' + LB.run.course, 1e9);
+  show('lb', true); $('lbHead').textContent = 'Rangering' + (CFG.n ? ` · luke ${CFG.n}` : ''); $('lbNote').textContent = '';
+  if (better && !store.get('sj_name', '')) { show('lbName', true); $('lbIn').value = ''; return; }
+  show('lbName', false); if (better) lbSend(); else lbShow();
+}
+async function lbSend() {
+  const run = LB.run; if (!run || LB.sending) return; LB.sending = true;
+  try {
+    const res = await lbFetch('/api/submit', { ticket: run.ticket, name: store.get('sj_name', ''), t: run.t, rec: run.rec });
+    store.set('sj_lbsent' + run.course, run.t);
+    LB.msg = res && res.improved ? `Ny plass: nr. ${res.rank}` : '';
+  } catch (e) { LB.msg = 'Fikk ikke lagret tiden akkurat nå.'; }
+  LB.sending = false; lbShow();
+}
+async function lbShow() {
+  const course = courseId(), list = $('lbList'); list.textContent = '';
+  try {
+    const d = await lbFetch(`/api/top?course=${encodeURIComponent(course)}&limit=5&pid=${lbPid()}`);
+    if (courseId() !== course) return;
+    const sel = store.get('sj_rival' + course, 0) | 0, row = (rank, name, t, me) => {
+      const li = document.createElement('li'), b = document.createElement('b'), n = document.createElement('span'), tm = document.createElement('span');
+      b.textContent = rank; n.textContent = name; tm.textContent = fmtTime(t / 1000); tm.style.flex = '0 0 auto';
+      if (me) li.className = 'me'; if (sel === rank) li.classList.add('rv');
+      li.append(b, n, tm);
+      li.onclick = () => { const on = store.get('sj_rival' + course, 0) | 0; store.set('sj_rival' + course, on === rank ? 0 : rank); lbShow(); };
+      return li;
+    };
+    for (const e of d.top) list.append(row(e.rank, e.name, e.t, e.me));
+    if (d.mine && d.mine.rank > d.top.length) { const s = document.createElement('li'); s.className = 'sep'; s.textContent = '···'; list.append(s); list.append(row(d.mine.rank, store.get('sj_name', 'Deg'), d.mine.t, true)); }
+    if (!d.top.length) list.textContent = 'Ingen tider ennå. Sett den første!';
+    $('lbNote').textContent = [LB.msg, d.top.length ? 'Trykk på en tid for å kjøre mot spøkelset.' : ''].filter(Boolean).join(' · ');
+  } catch (e) { LB.err = String(e && e.stack || e).slice(0, 300); $('lbNote').textContent = LB.msg || 'Rangeringen er ikke tilgjengelig akkurat nå.'; }
+  LB.msg = '';
+}
+if ($('lbName')) {
+  $('lbIn').addEventListener('keydown', e => e.stopPropagation()); $('lbIn').addEventListener('keyup', e => e.stopPropagation());
+  $('lbName').addEventListener('submit', e => { e.preventDefault(); const n = [...$('lbIn').value.replace(/[<>&"'`\\\u0000-\u001f]/g, '').trim()].slice(0, 16).join(''); if (!n) return; store.set('sj_name', n); show('lbName', false); lbSend(); });
+}
 function makeGhost() {
   const root = new THREE.Group(); scene.add(root);
   root.add(makeSled({ len: 1.55, wid: .66 }));
@@ -5261,7 +5347,7 @@ function raceReset() {
   if (RACE && !RC.rivals) RC.rivals = makeRivals();
   if (RACE && !RC.ghostObj) RC.ghostObj = makeGhost();
   if (RACE) dressRivals();
-  RC.ghost = RACE ? store.get(ghostKey(), null) : null; RC.rec = []; RC.gi = 0;
+  RC.ghost = RACE ? store.get(ghostKey(), null) : null; RC.ghostName = 'din beste'; RC.rec = []; RC.gi = 0; lbStart();
   if (RC.ghostObj) RC.ghostObj.visible = false;
   $('raceTime').textContent = '0,0'; $('raceDelta').textContent = RC.ghost ? 'Beste: ' + fmtTime(store.get(timeKey(), 0)) : 'Sett en tid!'; $('raceDelta').className = '';
   Object.assign(RC, { count: RACE ? 3.2 : 0, t: 0, fin: 0, boost: 0, done: false, shown: 0, hud: 0 });
@@ -5299,7 +5385,7 @@ function updateRace(dt) {
   if (!RC.done) {
     $('raceTime').textContent = RC.t.toFixed(1).replace('.', ',');
     const tg = RC.ghost && -P.z > 25 ? ghostTimeAt(RC.ghost, P.z) : null;
-    if (tg !== null) { const d = RC.t - tg, el2 = $('raceDelta'); el2.textContent = (d <= 0 ? '−' : '+') + Math.abs(d).toFixed(1).replace('.', ',') + ' s mot din beste'; el2.className = d <= 0 ? 'good' : 'bad'; }
+    if (tg !== null) { const d = RC.t - tg, el2 = $('raceDelta'); el2.textContent = (d <= 0 ? '−' : '+') + Math.abs(d).toFixed(1).replace('.', ',') + ' s mot ' + (RC.ghostName || 'din beste'); el2.className = d <= 0 ? 'good' : 'bad'; }
   }
   for (const r of RC.rivals) {
     const lead = P.z - r.z;                                        // metres ahead of you
@@ -5347,6 +5433,7 @@ function raceFinish() {
   fx.burst(wpos(P.lat, P.z - 6, 3), 60, 8, 1.2, .8, 3, [3, 2.2, .8]);
   banner(place === 1 ? 'Du vant!' : 'Mål!', place + '. plass');
   if (CFG.n) calSave(CFG.n, RC.fin, place);
+  lbAfterRun(Math.round(RC.fin * 1000), RC.rec.slice());
   setTimeout(() => {
     if (!RACE || !RC.done || state !== 'play') return;
     $('raceTitle').textContent = place === 1 ? 'Du vant!' : place + '. plass';
