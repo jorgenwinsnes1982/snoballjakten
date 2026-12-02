@@ -8654,7 +8654,6 @@ function raceReset() {
   Object.assign(RC, { count: RACE ? 3.2 : 0, t: 0, fin: 0, boost: 0, done: false, shown: 0, hud: 0 });
   window.NisseLyd?.newRun();
   show('raceEnd', false); $('raceCount').style.display = 'none'; fin = null; G.finK = 0; document.body.classList.remove('finished');
-  if (MP.on) mpOnReset();   // flerspiller: de datastyrte sledene står over, egen startplass, vent på felles start
   for (const r of RC.rivals || []) if (r.inner) r.inner.rotation.y = 0;
   if (!RACE && RC.ghostObj) RC.ghostObj.visible = false;
   if (!RC.rivals) return;
@@ -8663,6 +8662,7 @@ function raceReset() {
     r.root.visible = r.blob.visible = RACE; r.trail.reset();
     if (RACE) { placeOnPath(r.root, r.u, r.z, 0); wpos(r.u, r.z, .04, r.blob.position); }
   });
+  if (MP.on) mpOnReset();   // flerspiller, til slutt: de datastyrte er nullstilt og kan settes til side. Egen startplass, vent på felles start.
 }
 const fmtClock = t => { const m = Math.floor(t / 60); return m + ':' + (t - m * 60).toFixed(1).padStart(4, '0'); };
 const posHtml = (p, n) => p + '. plass <small>/ ' + n + '</small>';
@@ -8772,7 +8772,7 @@ function raceFinish() {
   const mc = CFG.n || MP.on ? null : mapRaceDone(place);   // medaljer bare mot de datastyrte (ellers holder det med én venn)
   const credit = LV.id === 'trollstigen' ? 'Veiform: © OpenStreetMap-bidragsytere' : LV.id === 'zermatt' ? 'Høyder og retning: © OpenStreetMap-bidragsytere' : LV.id === 'niseko' ? 'Løype og retning: © OpenStreetMap-bidragsytere · høyder: Open-Meteo' : LV.id === 'grindelwald' ? 'Løype og retning: © OpenStreetMap-bidragsytere · høyder: Open-Meteo' : LV.id === 'dolomittene' ? 'Løypeform: © OpenStreetMap-bidragsytere · høyder: Open-Meteo' : '';   // the map data's licence asks to be named
   setTimeout(() => {
-    if (!RACE || !RC.done || state !== 'play') return;
+    if (!RACE || !RC.done || state !== 'play' || (MP.on && MP.phase === 'lobby')) return;   // flerspiller: rommet kan alt være tilbake i lobbyen for ny runde
     $('raceTitle').textContent = place === 1 ? 'Du vant!' : place + '. plass';
     $('raceDay').textContent = CFG.n ? `Luke ${CFG.n} · ${CFG.name}` + (place <= 3 ? ` · ${MEDAL[place - 1]}medalje` : '') : (mc ? mc.line : '');
     $('raceQuit').textContent = CFG.n ? 'Til kalenderen' : (MAP.ret ? 'Til kartet' : 'Til start');
@@ -9664,7 +9664,7 @@ $('mpJoin').addEventListener('submit', e => {
   mpSaveName(); auInit(); mpConnect(code);
 });
 $('mpGo').onclick = () => mpSend({ k: 'start' });
-$('mpLeave').onclick = () => { mpLeave(); mpView('start'); mpStatus('Du forlot rommet.'); };
+$('mpLeave').onclick = () => { if (state !== 'title') { mpClose(); return; } mpLeave(); mpView('start'); mpStatus('Du forlot rommet.'); };   // etter et løp: ut av banen også
 $('mpClose').onclick = mpClose;
 $('mpShare').onclick = mpShare;
 $('mp').addEventListener('keydown', e => { if (e.key === 'Escape') { mpClose(); e.preventDefault(); } e.stopPropagation(); });
@@ -9704,12 +9704,12 @@ function mpRenderLobby() {
 
 /* ---- tilkobling ---- */
 function mpSend(o) { const ws = MP.ws; if (ws && ws.readyState === 1 && ws.bufferedAmount < 16000) try { ws.send(JSON.stringify(o)); } catch (e) {} }
-function mpSync() { MP.rtt = 1e9; for (let k = 0; k < 5; k++) setTimeout(() => mpSend({ k: 'p', c: Date.now() }), k * 220); }
+function mpSync() { for (let k = 0; k < 5; k++) setTimeout(() => mpSend({ k: 'p', c: Date.now() }), k * 220); }   // klokka mot serveren: det raskeste svaret i hele forbindelsen gjelder, så en opptatt side (banen lastes) ikke erstatter en god måling
 function mpConnect(code) {
   mpLeave();
   let ws; try { ws = new WebSocket(LB.url.replace(/^http/, 'ws') + '/mp/ws/' + code); } catch (e) { mpStatus('Fikk ikke koblet til.'); return; }
   MP.ws = ws; MP.code = code; MP.err = '';
-  ws.onopen = () => { if (MP.ws !== ws) return; mpSend({ k: 'hi', n: mpName() || 'Anonym', h: HERO.id || heroSaved() }); mpSync(); };
+  ws.onopen = () => { if (MP.ws !== ws) return; mpSend({ k: 'hi', n: mpName() || 'Anonym', h: HERO.id || heroSaved() }); MP.rtt = 1e9; MP.off = 0; mpSync(); };
   ws.onmessage = e => { if (MP.ws === ws && typeof e.data === 'string' && e.data.length < 4000) mpMsg(e.data); };
   ws.onclose = () => { if (MP.ws === ws) { MP.ws = null; mpLostLink(); } };
 }
@@ -9722,15 +9722,18 @@ function mpLeave() {
   $('raceAgain').disabled = false; $('raceAgain').textContent = 'Kjør igjen';
 }
 function mpLostLink() {
-  if (MP.on && RACE && (state === 'play' || state === 'paused')) {   // midt i løpet: kjør videre alene
+  const panel = !$('mp').classList.contains('hidden');
+  if (MP.on && RACE && (state === 'play' || state === 'paused') && !panel) {   // midt i løpet: kjør videre alene
     MP.lost = true; for (const p of MP.peers.values()) mpPeerHide(p);
     if (!MP.goAt) MP.goAt = mpNow() + 3200;
     pop('MISTET FORBINDELSEN · DU KJØRER ALENE', wpos(P.lat, P.z - 6, 2.6), 'small'); mpRenderEnd();
     return;
   }
-  const why = MP.err; mpLeave(); mpView('start');
+  const why = MP.err, pick = MP.pick;
+  if (state !== 'title') mpClose(); else mpLeave();                             // lobbyen for ny runde: ut av banen først
+  if ($('mp').classList.contains('hidden') && state === 'title') mpOpen(pick || '', '');
+  mpView('start');
   mpStatus(why ? MP_ERR[why] || 'Koblingen ble stengt.' : 'Mistet forbindelsen til rommet.');
-  if ($('mp').classList.contains('hidden') && state === 'title') mpOpen(MP.pick || '', '');
 }
 function mpMsg(raw) {
   let o; try { o = JSON.parse(raw); } catch (e) { return; }
@@ -10882,7 +10885,9 @@ renderer.compile(scene, camera);
 window.__lab = { LB, get freeFar() { return freeFar; }, SPL, setSplashVariant, heroParts, SplashSong, P, G, ensureChunks, resetMountains, tfFree, nearHeng, tsGroomZone, TS_JUMPS, tsNearBridge, halfW, traffic, tfPlan: () => tfPlan, tsDepth, TS_PLOWS, get fin() { return fin; }, TS_COURSE, tsHeading, tsWall, tsPlace, BEND, heightAt: d => cy(-d), player, heroParts, THREE, rigs, oncoming, ONCOMING, groomers, FINISH, santa, SANTA, FL_GATE, loadBergen, get BERG() { return BERG; }, FL_VIEW, get flFar() { return flFar; }, FL_COURSE, FL_JUMPS, KOLLEN, fight, SNOWFIGHT, throwBall, get snowballs() { return snowballs; }, get pickups() { return pickups; }, get coins() { return coins; }, PICK_SEATS, PICK_CAM, placeOnPath, wpos, freeLine, halfW, cxOf: cx, startTheme, LOFOTEN_COURSE, HOPP_COURSE, HOPP_JUMPS, RC, HERO, pickHero, openChooser, closeChooser, chooser3d, get PICK() { return PICK; }, keys, fireBoost, startDay, chunkList: () => chunks, get CFG() { return CFG; }, get RACE_LEN() { return RACE_LEN; }, freeBumps, get GFX() { return GFX; }, renderer, scene, laneTo, spSlotG, SPX, get SP() { return SP; }, get pads() { return pads; }, simRun, botThink, newGen, genGet, PHYS, obstacleHits, groomerHits, lanesCovered, laneU, laneW, newBot, LEVELS, setLv: id => { LV = LEVELS[id]; PP = LV.path; },
   get runners() { return runners; }, get pins() { return pins; }, get P() { return P; }, get G() { return G; }, get debris() { return debris; }, get camera() { return camera; }, get pickups() { return pickups; }, get coins() { return coins; }, koRunner, bowlPin,
   // debug: step the game by hand when the tab is hidden (no rAF)
-  step(n = 60) { let t = last; for (let i = 0; i < n; i++) { if (state === 'paused') state = 'play'; t += 1000 / 60; frame(t); } return { state, dist: G.dist | 0, danger: +G.danger.toFixed(1), stumbles: G.stumbles, rocket: +P.rocketT.toFixed(1), mag: +P.magT.toFixed(1), h: +P.h.toFixed(1), lane: P.lane }; }, startPower, crashPlayer, get chaser() { return chaser; }, get player() { return player; }, get machines() { return machines; }, get teams() { return teams; } };
+  step(n = 60) { let t = last; const raf = window.requestAnimationFrame; window.requestAnimationFrame = cb => cb === frame ? 0 : raf.call(window, cb);   // frame() asks for the next frame itself: without this every step starts one more endless loop
+    try { for (let i = 0; i < n; i++) { if (state === 'paused') state = 'play'; t += 1000 / 60; frame(t); } } finally { window.requestAnimationFrame = raf; }
+    return { state, dist: G.dist | 0, danger: +G.danger.toFixed(1), stumbles: G.stumbles, rocket: +P.rocketT.toFixed(1), mag: +P.magT.toFixed(1), h: +P.h.toFixed(1), lane: P.lane }; }, startPower, crashPlayer, get chaser() { return chaser; }, get player() { return player; }, get machines() { return machines; }, get teams() { return teams; } };
 if (URLP.headless) { ShopSnow.stop(); runHeadless(); }
 else {
   loadAllPacks();   // background fetch of every moved model pack while the title screen is up; startGame() waits for all of them
