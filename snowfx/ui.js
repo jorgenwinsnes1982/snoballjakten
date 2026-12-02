@@ -38,7 +38,7 @@
     UI.show = () => { UI.open = true; UI.sync(); el.classList.remove('hidden'); onOpen && onOpen(true); };
     addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat && !/SELECT|INPUT/.test(document.activeElement?.tagName || '')) { UI.open ? close() : UI.show(); e.stopImmediatePropagation(); } else if (UI.open) { if (e.code === 'Escape') close(); e.stopImmediatePropagation(); } else if (e.code === 'KeyO' && !e.repeat) UI.setOverlay(!UI.overlay); }, true);
     const btn = (host, before) => { if (!host) return; const b = document.createElement('button'); b.className = 'ghost gfxBtn'; b.type = 'button'; b.textContent = 'Grafikk'; b.onclick = UI.show; before ? host.insertBefore(b, before) : host.appendChild(b); };
-    const t = document.getElementById('title'); btn(t, document.getElementById('hint')); const p = document.getElementById('pause'); btn(p, document.getElementById('quitBtn'));
+    const t = document.querySelector('#menu .menucard'); btn(t, document.getElementById('hint')); const p = document.getElementById('pause'); btn(p, document.getElementById('quitBtn'));
     const ov = document.createElement('pre'); ov.id = 'sfxO'; ov.className = 'hidden'; document.body.appendChild(ov);
     UI.setOverlay = on => { UI.overlay = on; ov.classList.toggle('hidden', !on); UI.sync(); try { localStorage.setItem('sj_gfxo', on ? '1' : '0'); } catch (e) {} };
     let acc = 0; UI.tick = dt => { if (!UI.overlay) return; acc += dt; if (acc < .4) return; acc = 0; const s = getStats(); ov.textContent =

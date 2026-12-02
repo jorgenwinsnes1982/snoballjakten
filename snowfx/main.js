@@ -113,7 +113,7 @@
       ctx.snowCount(splash ? 0 : Math.min(1, .16 + sky.cur.snow * .5) * Math.min(1, .35 + C.s.part * .65));
       snowU.uRush.value.x += sky.wind.x * dt * .55; snowU.uRush.value.z += sky.wind.z * dt * .3; snowU.uRushN.value.x += sky.wind.x * dt * .8;
       if (!splash) parts.ground(g.P.z, g.cx, g.gY);
-      F.fx(dt, g); parts.update(dt, g.G.T, sky, p, Math.floor(W * p), Math.floor(H * p)); snow.def.flush(g.P.z); world.update(rdt, g.G.T, sky, ctx.lv(), sky.wind, g.P.z);
+      F.fx(dt, g); parts.update(dt, g.G.T, sky, p, Math.floor(W * p), Math.floor(H * p)); snow.def.flush(g.P.z); world.update(rdt, g.G.T, sky, g.picking ? 'pick' : ctx.lv(), sky.wind, g.P.z);
       // visual-only body language: lean spring, vibration
       const kk = 70, cc = 11; E.leanV += ((-g.P.latV * .022 - E.lean) * kk - E.leanV * cc) * Math.min(rdt, .03); E.lean += E.leanV * Math.min(rdt, .03); E.landV += (-E.land * 120 - E.landV * 13) * Math.min(rdt, .03); E.land += E.landV * Math.min(rdt, .03); F.lean = Math.max(-.4, Math.min(.4, E.lean)); F.land = Math.max(-.3, Math.min(.3, E.land));
       F.snapShadow();

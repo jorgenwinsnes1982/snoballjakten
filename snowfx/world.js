@@ -66,8 +66,16 @@
           #else
             sfxS=smoothstep(.34,.66,up+(t.r-.5)*.5+(f.g-.5)*.55); sfxS=max(sfxS*.92,smoothstep(.42,.62,lum));
           #endif
-           diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.80,1.02,.92),vec3(.84,.885,.955)*(.82+.28*f.r),sfxS); roughnessFactor=.9; sfxWN=normalize(wn*fs+vec3(f.b-.5,.25,f.a-.5)*.7); normal=normalize((viewMatrix*vec4(sfxWN,0.)).xyz); }`)
-        .replace('#include <opaque_fragment>', `{ vec3 V=normalize(cameraPosition-vWP); float nv=clamp(abs(dot(sfxWN,V)),0.,1.); float rim=pow(1.-nv,3.); ${RIM} float tr=pow(clamp(dot(-V,uKeyD),0.,1.),3.); outgoingLight+=diffuseColor.rgb*uKeyC*tr*.22; }
+           diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.80,1.02,.92),vec3(.84,.885,.955)*(.82+.28*f.r),sfxS); roughnessFactor=.9; sfxWN=normalize(wn*fs+vec3(f.b-.5,.25,f.a-.5)*.7);
+          #ifdef POSTER_SNOW
+            roughnessFactor=.6+.22*f.r; sfxWN=normalize(wn*fs*.6+vec3(0.,.7,0.)+vec3(f.b-.5,0.,f.a-.5)*.3); diffuseColor.rgb*=mix(.7,1.,smoothstep(-.2,.7,wn.y)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.9,.96,1.08),.5*(1.-sfxS));
+          #endif
+          normal=normalize((viewMatrix*vec4(sfxWN,0.)).xyz); }`)
+        .replace('#include <opaque_fragment>', `{ vec3 V=normalize(cameraPosition-vWP); float nv=clamp(abs(dot(sfxWN,V)),0.,1.); float rim=pow(1.-nv,3.); ${RIM} float tr=pow(clamp(dot(-V,uKeyD),0.,1.),3.); outgoingLight+=diffuseColor.rgb*uKeyC*tr*.22;
+        #ifdef POSTER_SNOW
+          { vec3 cp=floor(vWP*30.); float hh=fract(sin(dot(cp,vec3(12.9898,78.233,37.719)))*43758.5453); float tw=.55+.45*sin(uT*2.4+hh*50.); outgoingLight+=vec3(.85,.93,1.)*step(.9935,hh)*tw*(.6+.8*pow(nv,.5))*1.3; }
+        #endif
+        }
         #include <opaque_fragment>`);
     };
     W.compileBridge = sh => {
@@ -108,11 +116,13 @@
       const blocked = (u, z) => info.rows.some(r => r.side === Math.sign(u) && Math.abs(u) > 10.5 && Math.abs(u) < 29 && z < r.z0 + 2 && z > r.z1 - 2);
       const at = (lo, hi, pw = 1) => { const side = R() < .5 ? -1 : 1, z = z0 - R() * CH; return { z, u: side * (halfW(z) + lo + Math.pow(R(), pw) * (hi - lo)) }; };
       const flat = (u, z) => Math.abs(spH(u, z, true)) < .05, tirol = ctx.lv() === 'tirol', edge = tirol ? 1.4 : 2.6;
+      if (!info.bare) {   // bare: a stretch with no dressing at all (choosing a player)
       for (let i = 0; i < 9; i++) { const { u, z } = at(edge, tirol ? 9 : 24, 1.4); if (blocked(u, z) || !flat(u, z)) { R(); R(); continue; } const sc = .25 + Math.pow(R(), 2) * 1.25; put('rock', cx(z) + u, W.height(u, z) - .12 * sc, z, R() * 6.28, sc, sc * (.7 + R() * .5), sc); }
       for (let i = 0; i < 44; i++) { const { u, z } = at(edge - .3, tirol ? 8 : 17, 1.8); if (blocked(u, z) || !flat(u, z)) { R(); continue; } const sc = .7 + R() * .9; put('tuft', cx(z) + u, W.height(u, z) - .06, z, R() * 6.28, sc); }
       for (let i = 0; i < 5; i++) { if (R() > .4) continue; const { u, z } = at(3, 12); if (blocked(u, z) || !flat(u, z)) continue; const sc = .55 + R() * .8; put('ice', cx(z) + u, W.height(u, z) - .1, z, R() * 6.28, sc); }
-      if (!tirol) for (let i = 0; i < 46; i++) { const { u, z } = at(26, 74, .9); if (!flat(u, z)) continue; const sc = .8 + R() * .9, n = vn(u * .04, z * .04); if (n < .34) continue; put('far', cx(z) + u, W.height(u, z) - .4, z, R() * 6.28, sc, sc * (1 + R() * .35), sc, (R() - .5) * .06, (R() - .5) * .06); }
+      if (!tirol && ctx.lv() !== 'lofoten') for (let i = 0; i < 46; i++) { const { u, z } = at(26, 74, .9); if (!flat(u, z)) continue; const sc = .8 + R() * .9, n = vn(u * .04, z * .04); if (n < .34) continue; put('far', cx(z) + u, W.height(u, z) - .4, z, R() * 6.28, sc, sc * (1 + R() * .35), sc, (R() - .5) * .06, (R() - .5) * .06); }
       else for (let i = 0; i < 46; i++) { const { u, z } = at(8, 64, .8); if (blocked(u, z) || !flat(u, z)) continue; const sc = .8 + R() * .9; put('far', cx(z) + u, W.height(u, z) - .4, z, R() * 6.28, sc, sc * (1.1 + R() * .4), sc); }
+      }
       chunk.chim = [];
       for (const h of info.houses) { if (h.kind === 'arch') { if (h.chim) { const c = new THREE.Vector3(h.chim[0], h.chim[1], h.chim[2]).applyMatrix4(h.m); c.ph = R() * 5; chunk.chim.push(c); } continue; }   // icicles are modelled on these
         const park = h.kind === 'house', eY = park ? 9.96 : 4.86, w = park ? 3.4 : 4.1;
@@ -121,7 +131,7 @@
       for (const k of W.kinds) { for (let i = cnt[k.name]; i < k.cap; i++) k.im.setMatrixAt(slot * k.cap + i, ZERO); k.im.instanceMatrix.needsUpdate = true; }
       W.applyDensity();
     };
-    W.applyDensity = () => { const v = W.s ? W.s.veg : 1; for (const k of W.kinds) { const l = k.name === 'far' ? (W.s.lod < 1 ? .4 : W.s.draw < 1 ? .6 : 1) : 1; k.im.visible = W.on && v > 0; k.im.count = k.cap * NCH; k.keep = Math.min(1, v * .67 * l * (W.s.lod > 1 ? 1.2 : 1)); } if (W.far2) W.far2.visible = W.far.im.visible; };
+    W.applyDensity = () => { const S = W.s || { veg: 1, lod: 1, draw: 1 }, v = S.veg; for (const k of W.kinds) { const l = k.name === 'far' ? (S.lod < 1 ? .4 : S.draw < 1 ? .6 : 1) : 1; k.im.visible = W.on && v > 0; k.im.count = k.cap * NCH; k.keep = Math.min(1, v * .67 * l * (S.lod > 1 ? 1.2 : 1)); } if (W.far2) W.far2.visible = W.far.im.visible; };
 
     /* ---- backdrops: three ridge lines with aerial perspective, far behind everything ---- */
     const rg = []; const ridgeU = { uNz: { value: noiseTex }, uFogC: { value: FOG }, uKeyC: snow.U.uKeyC, uSkyC: snow.U.uSkyC, uGlowC: { value: new THREE.Color() }, uGk: { value: 1 } };
@@ -183,8 +193,9 @@
     };
     W.update = (dt, time, sky, lv, wind, zP) => {
       if (!W.on) return; W.U.uWind.value.copy(wind).multiplyScalar(.3); ridgeU.uGlowC.value.copy(sky.cur.glow); ridgeU.uGk.value = sky.cur.gk; const t = lv === 'tirol';
-      const cfg = t ? [[860, 420, -260, 1], [1120, 560, -250, 1], [1420, 700, -230, 1]] : [[690, 120, -105, .55], [960, 210, -110, .75], [1320, 330, -120, 1]];
-      rg.forEach((r, l) => { const u = r.material.uniforms, c = cfg[l]; r.position.copy(camera.position); u.uRad.value = c[0]; u.uH.value = c[1]; u.uBase.value = c[2]; u.uSharp.value = c[3]; u.uOff.value = zP * -.0012 / (1 + l * .8) + l * 17 + (t ? 40 : 0); });
+      const cfg = lv === 'trollstigen' ? [[760, 210, -185, .9], [1010, 330, -200, 1], [1320, 450, -215, 1]] : lv === 'hoppbakken' ? [[690, 120, -250, .55], [960, 210, -285, .75], [1320, 330, -330, 1]] : lv === 'zermatt' ? [[820, 300, -230, 1], [1100, 420, -240, 1], [1420, 520, -250, 1]] : lv === 'niseko' ? [[800, 110, -230, .7], [1080, 160, -240, .85], [1400, 220, -250, .9]] : lv === 'grindelwald' ? [[800, 190, -230, .85], [1080, 290, -240, 1], [1400, 380, -250, 1]] : lv === 'dolomittene' ? [[820, 240, -230, 1], [1100, 340, -240, 1], [1420, 420, -250, 1]] : lv === 'floyen' ? [[760, 80, -185, .45], [1010, 130, -195, .6], [1320, 190, -210, .8]] : lv === 'lofoten' ? [[760, 300, -128, 1], [1010, 420, -132, 1], [1320, 540, -135, 1]]   // sharp peaks standing straight out of the sea
+        : t ? [[860, 420, -260, 1], [1120, 560, -250, 1], [1420, 700, -230, 1]] : [[690, 120, -105, .55], [960, 210, -110, .75], [1320, 330, -120, 1]];
+      rg.forEach((r, l) => { r.visible = lv !== 'pick' && !(t && window.__tiBg); const u = r.material.uniforms, c = cfg[l]; r.position.copy(camera.position); u.uRad.value = c[0]; u.uH.value = c[1]; u.uBase.value = c[2]; u.uSharp.value = c[3]; u.uOff.value = zP * -.0012 / (1 + l * .8) + l * 17 + (t ? 40 : 0); });
     };
     W.dispose = () => { for (const k of W.kinds) k.im.dispose(); };
     return W;
