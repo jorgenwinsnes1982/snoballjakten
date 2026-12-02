@@ -15,21 +15,16 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/hud2.css">
+<link rel="stylesheet" href="css/mp.css">
 <script src="models/firs.js"></script>
 <script>if (!/[?&]trees=v1/.test(location.search)) document.write('<script src="models/firs_v2.js"><\/script>');</script>
 <script src="models/heroes.js"></script>
 <script src="models/snowman.js"></script>
 <script src="models/stag.js"></script>
 <script src="models/bridge.js"></script>
-<script src="models/houses.js"></script>
 <script src="models/groomers.js"></script>
 <script src="models/props.js"></script>
-<script src="models/lofoten.js"></script>
-<script src="models/hoppbakken.js"></script>
-<script src="models/snowmobile.js"></script>
-<script src="models/floyen.js"></script>
-<script src="models/fjell.js"></script>
-<script src="models/biler.js"></script>
 <script src="models/people.js"></script>
 <script src="calendar/days.js"></script>
 <script src="sounds/nisselyd.js"></script>
@@ -60,6 +55,7 @@
 <canvas id="snoBak" class="sno" aria-hidden="true"></canvas>
 
 <div id="hud" class="hidden">
+  <div id="spd"><div class="n"><b id="spdN">0</b><span>km/t</span></div><div class="bar"><i id="spdF"></i></div><div class="chip" id="spdE"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6z"/></svg><b id="spdEN">0</b></div></div>
   <div id="jumpLen" class="hidden" aria-live="off"></div>
   <div class="tl"><div id="score">0</div><div id="dist">0 m</div><div id="giftsH"><i></i><b id="giftN">0</b></div><div id="turboBar"><span></span></div></div>
   <div class="tc"><div id="combo">x2</div><div id="track"></div></div>
@@ -67,13 +63,14 @@
     <button class="iconbtn" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
   </div>
   <div id="msHud"></div>
-  <div id="raceClock"><span id="raceTime">0,0</span><small id="raceDelta"></small></div>
-  <div id="raceBox"><div id="racePos"></div><div id="raceList"></div></div>
-  <div class="bl"><div id="ammo"><span class="ball"></span><b id="ammoN">20</b></div></div>
+  <div id="raceClock"><div id="prog"><div class="m"><b id="progM">0</b> / <span id="progL">2000</span> m</div><div class="pt"><i id="progF"></i><u data-p=".25"></u><u data-p=".5"></u><u data-p=".75"></u><s></s></div></div><span id="raceTime">0:00.0</span><small id="raceDelta"></small></div>
+  <div id="raceBox"><div id="racePos"></div><hr><div id="raceList"></div></div>
+  <div class="bl"><div id="ammo"><span class="ball"></span><b id="ammoN">20</b><div class="lbl"><span>Snøballer</span><kbd>Mellomrom / Z</kbd></div></div></div>
   <button id="jumpBtn" aria-label="Hopp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
   <div id="stick" aria-label="Styrespak"><div id="knob"></div><span>SVING</span></div>
   <button id="tuckBtn" aria-label="Hold for fart">FART</button>
-  <button id="boostBtn" aria-label="Bruk boost">BOOST</button>
+  <button id="boostBtn" aria-label="Bruk boost"><span class="ring"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6z"/></svg></span><b>BOOST</b><kbd>X</kbd></button>
+  <div id="ctlHint" aria-hidden="true"><div class="r"><kbd>←</kbd><kbd>→</kbd><span>Vri kjelken, og den holder retningen.</span></div><div class="r"><kbd>↑</kbd><span>Hopper.</span></div></div>
   <div id="draftTag">DRAGSUG</div>
   <button id="fireBtn" aria-label="Kast snøball"><span class="ball"></span><b id="fireN">3</b></button>
 </div>
@@ -162,6 +159,26 @@
   </div>
   <button class="cta" id="raceAgain">Kjør igjen</button>
   <button class="ghost" id="raceQuit">Til start</button>
+</section>
+
+<section id="mp" class="screen center hidden" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
+  <div class="menucard">
+    <div class="menuhead"><h2 id="mpTitle">Kjør mot andre</h2><button class="menux" id="mpClose" aria-label="Lukk">&times;</button></div>
+    <div id="mpStart">
+      <p class="lede" id="mpLede"></p>
+      <label class="mpname"><span>Navnet ditt (vises for de andre)</span><input id="mpName" maxlength="16" autocomplete="nickname" enterkeyhint="done"></label>
+      <div class="mpbtns" id="mpModes"><button class="cta" id="mpQuick">Hurtigløp</button><button class="ghost" id="mpNew">Lag rom for venner</button></div>
+      <p class="mpor" id="mpOr">Har du fått en kode?</p>
+      <form id="mpJoin" class="mpjoin"><input id="mpCode" maxlength="5" placeholder="KODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Romkode"><button class="ghost" type="submit" id="mpJoinBtn">Bli med</button></form>
+    </div>
+    <div id="mpLobby" class="hidden">
+      <p class="eyebrow" id="mpCourse"></p>
+      <p class="mpcode" id="mpCodeRow"><span>Rom</span><b id="mpCodeShow"></b><button class="ghost" id="mpShare">Del lenke</button></p>
+      <ol id="mpPlayers" aria-label="Spillere i rommet"></ol>
+      <div class="mpact"><button class="cta" id="mpGo">Start løpet</button><button class="ghost" id="mpLeave">Forlat rommet</button></div>
+    </div>
+    <p class="mpstatus" id="mpStatus" role="status" aria-live="polite"></p>
+  </div>
 </section>
 
 <section id="calendar" class="screen hidden" aria-label="Julekalender">

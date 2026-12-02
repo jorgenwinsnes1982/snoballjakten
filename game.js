@@ -3488,9 +3488,17 @@ const FAIRY = [0xff4a3a, 0x3cff7a, 0xffc94a, 0x4aa8ff, 0xff7ad9].map(h => new TH
 /* ================================================================
    World chunks
 ================================================================ */
-/* winter houses: facades dressed in Blender. If the files are missing, the old hand-built houses are used. */
-let ARCH = null;
-try { if (window.SNOWFX_ARCH && window.HOUSES_PACK) ARCH = window.SNOWFX_ARCH.create(THREE, renderer); } catch (e) { console.warn('[arch] using the old houses', e); }
+/* winter houses: facades dressed in Blender. If the files are missing, the old hand-built houses are used.
+   models/houses.js (6.5 MB) is not in index.html any more: loadArch() fetches it and builds ARCH, as part of loadAllPacks() (72-ui-input) in the
+   background after boot. startGame() waits for it, so a played world always has the facade houses. Only the title-screen preview, built before
+   ARCH exists, uses the old houses, and startGame rebuilds the world. */
+let ARCH = null, archTried = false, archAsked = null;
+function loadArch() {
+  if (archTried) return Promise.resolve();
+  return archAsked || (archAsked = loadScript('models/houses.js').then(() => {
+    if (window.SNOWFX_ARCH && window.HOUSES_PACK) ARCH = window.SNOWFX_ARCH.create(THREE, renderer);
+  }).catch(e => { console.warn('[arch] using the old houses', e); }).then(() => { archTried = true; }));
+}
 const CH = 40, NCH = 8, TERR = [[48, 20], [64, 26], [92, 40]];
 /* the snow surface drawn by SnowFX: the same ground, but the valley sides carry on into hills instead of ending in a straight edge */
 function terrH(u, z) {
@@ -3525,7 +3533,21 @@ let runSalt = 12345;
 let difficultyOn = false; // in-game spawns only during play
 
 /* ---- Lofoten: the sea, the cabins on stilts standing in it, quays, boats, racks of drying fish and a beacon now and then ---- */
-const LOF = window.LOFOTEN_PACK ? new Proxy({}, { get: (c, k) => c[k] || (window.LOFOTEN_PACK[k] ? (c[k] = packedGeo(window.LOFOTEN_PACK[k])) : null) }) : null;
+/* models/lofoten.js (1.4 MB), hoppbakken.js (0.8 MB), floyen.js (1.3 MB) and fjell.js (0.5 MB) are not in index.html any more: they are fetched
+   in the background as soon as the game is up (end of 91-post-loop-snowfx) and startGame() waits for them if a course is started before they
+   are in. They serve several courses (finish portal, fans, boat, market stalls, rails, cliffs), not just the one they are named after, so they
+   cannot wait for one course. LOF / HOPP / FLOY / FJELL stay null until the packs are in (every user already copes with null). */
+let LOF = null, HOPP = null, FLOY = null, FJELL = null, baseModelsReady = false, baseModelsAsked = null;
+const packProxy = name => new Proxy({}, { get: (c, k) => c[k] || (window[name] && window[name][k] ? (c[k] = packedGeo(window[name][k])) : null) });
+function loadBaseModels() {
+  if (baseModelsReady) return Promise.resolve();
+  return baseModelsAsked || (baseModelsAsked = Promise.all(['lofoten', 'hoppbakken', 'floyen', 'fjell'].map(n => loadScript(`models/${n}.js`))).then(() => {
+    if (window.LOFOTEN_PACK) LOF = packProxy('LOFOTEN_PACK');
+    if (window.HOPP_PACK) HOPP = packProxy('HOPP_PACK');
+    if (window.FLOYEN_PACK) FLOY = packProxy('FLOYEN_PACK');
+    if (window.FJELL_PACK) FJELL = packProxy('FJELL_PACK');   // the mountain pieces from Blender (tools/blender/fjell.py)
+  }).catch(e => { console.warn('[base models] would not load, courses build without them', e); }).then(() => { baseModelsReady = true; }));
+}
 const lofWinMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setRGB(2.6, 2.2, 1.7) });
 /* Lofoten v2: soft, rounded models + the two baked mountains (tools/blender/lofoten2.py -> models/lofoten2.js), loaded when the course is ridden.
    Without them the course still builds with the old models. */
@@ -3634,7 +3656,6 @@ function lofotenChunk(chunk, index, z0, parts, fairy, fcol) {
   lofDense(chunk, index, z0, put, ground, level, edge, fairy, fcol, parts, windows);
   if (windows.length) { const m = new THREE.Mesh(merge(windows), lofWinMat); m.userData.own = true; chunk.group.add(m); windows.forEach(g => g.dispose()); }
 }
-const HOPP = window.HOPP_PACK ? new Proxy({}, { get: (c, k) => c[k] || (window.HOPP_PACK[k] ? (c[k] = packedGeo(window.HOPP_PACK[k])) : null) }) : null;
 const hoppArenaMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 });   // floodlit: a little of every colour shines back, whichever way the stand faces
 hoppArenaMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * .3;'); };
 const hoppWinMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setRGB(3.2, 3.0, 2.6) });
@@ -3917,14 +3938,21 @@ function updateFreeFar() {
 }
 /* ---- Fløyen: the funicular and the viewing decks at the top, walls and a stone bridge in the forest, wooden houses,
    and a little Christmas market by the wharf gables at the bottom ---- */
-const FJELL = window.FJELL_PACK ? new Proxy({}, { get: (c, k) => c[k] || (window.FJELL_PACK[k] ? (c[k] = packedGeo(window.FJELL_PACK[k])) : null) }) : null;   // the mountain pieces from Blender (tools/blender/fjell.py)
-const FLOY = window.FLOYEN_PACK ? new Proxy({}, { get: (c, k) => c[k] || (window.FLOYEN_PACK[k] ? (c[k] = packedGeo(window.FLOYEN_PACK[k])) : null) }) : null;
+/* FJELL and FLOY (models/fjell.js, models/floyen.js) are declared and filled in by loadBaseModels() in 41-lofoten.js */
 const flWinMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setRGB(2.5, 2.1, 1.55) });
 /* ---- traffic on the mountain road (Trollstigen): cars, buses, a campervan, vans and snow ploughs, made from the
    car models in tools/blender/biler.py. Oncoming ones keep to your left and come up the hill with their lights on; slow ones
    drive down ahead of you in your right lane, and you can sit in their wind. The ploughs clear the road behind them, so the
    snow is deep before a plough and thin after it (tsDepth). Nothing here changes the other courses. ---- */
-const BILER = window.BILER_PACK ? new Proxy({}, { get: (c, k) => c[k] || (window.BILER_PACK[k] ? (c[k] = packedGeo(window.BILER_PACK[k])) : null) }) : null;
+/* models/biler.js (1.4 MB: cars, buses, ploughs + BILER_META) is only used on this course, but it is still fetched with all the other packs
+   (loadAllPacks in 72-ui-input) so that everybody starts from the same world. Without the pack (load failed) the course runs without traffic. */
+let BILER = null, bilerTried = false, bilerAsked = null;
+function loadBiler() {
+  if (bilerTried) return Promise.resolve();
+  return bilerAsked || (bilerAsked = loadScript('models/biler.js').then(() => {
+    if (window.BILER_PACK) BILER = new Proxy({}, { get: (c, k) => c[k] || (window.BILER_PACK[k] ? (c[k] = packedGeo(window.BILER_PACK[k])) : null) });
+  }).catch(e => { console.warn('[biler] the traffic models would not load, Trollstigen runs without traffic', e); }).then(() => { bilerTried = true; }));
+}
 const TRAFFIC = { first: 215, gap: [100, 170], lead: 150, leadDown: 75, lane: 4.5 };
 const tlMat = new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color().setRGB(3, .18, .12), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
 const traffic = [], tfPool = {}; let tfPlan = [], tfNext = 0;
@@ -4172,10 +4200,12 @@ function floyenChunk(chunk, index, z0, parts, fairy, fcol, archHouse) {
    models/houses_bergen.js from tools/arch/bake-bergen.mjs. Loaded the first time this course is ridden. */
 let BERG = null, bergAsked = null;
 function loadBergen() {
-  if (!ARCH) return Promise.resolve();
-  return bergAsked || (bergAsked = loadScript('models/houses_bergen.js').then(() => {
-    const keep = window.HOUSES_PACK; window.HOUSES_PACK = window.BERGEN_PACK;
-    try { BERG = window.SNOWFX_ARCH.create(THREE, renderer).houses; } finally { window.HOUSES_PACK = keep; }
+  return bergAsked || (bergAsked = loadArch().then(() => {   // the Bergen houses share ARCH's facade material, so ARCH must exist first
+    if (!ARCH) return;
+    return loadScript('models/houses_bergen.js').then(() => {
+      const keep = window.HOUSES_PACK; window.HOUSES_PACK = window.BERGEN_PACK;
+      try { BERG = window.SNOWFX_ARCH.create(THREE, renderer).houses; } finally { window.HOUSES_PACK = keep; }
+    });
   }).catch(e => { bergAsked = null; console.warn('[floyen] using the simple houses', e); }));
 }
 /* the view from Fløyen: a calm backdrop of ridges and mountains with a few lights far off. It comes closer the further down you get */
@@ -4503,7 +4533,9 @@ function updateFloyenFar(dt) {
    sunset and the haze all come from the renderer. Loaded the first time a course that uses it is ridden.  ?mtn=low|med|high|off   (off = the old far view)
    Tune live: __alpine.levels.zermatt.s / .y / .yaw, __alpine.U.uHazeK.value */
 const ALPINE = {
-  levels: { zermatt: { v: 'zermatt', s: .1, hy: 1.1, dy: 420, yaw: 0, turn: .3, gain: 1.0, haze: 0xd7c6e0, hazeK: .0005 } },   // s: metres -> game units (the ring is 0.5-15 km), hy: extra vertical squash, gain: brightness of the baked albedo, haze: the colour the far rings melt into, dy: where the valley floor sits (distance in units; it follows the camera's pitch like the old view, so the landmark stays in frame on steep stretches), yaw: turns the view, turn: extra yaw over the run (0..1 = start..finish), so the landmark drifts round as you ride
+  levels: { zermatt: { v: 'zermatt', s: .1, hy: 1.1, dy: 420, yaw: 0, turn: .3, gain: 1.0, haze: 0xd7c6e0, hazeK: .0005 },
+  grindelwald: { v: 'grindelwald', s: .1, hy: 1.1, dy: 420, yaw: 0, turn: .2, gain: 1.0, haze: 0xc3cbe6, hazeK: .0005 },
+  niseko: { v: 'niseko', s: .1, hy: 1.1, dy: 420, yaw: 0, turn: 0, gain: 1.0, haze: 0xc9d3ea, hazeK: .0005 } },   // s: metres -> game units (the ring is 0.5-15 km), hy: extra vertical squash, gain: brightness of the baked albedo, haze: the colour the far rings melt into, dy: where the valley floor sits (distance in units; it follows the camera's pitch like the old view, so the landmark stays in frame on steep stretches), yaw: turns the view, turn: extra yaw over the run (0..1 = start..finish), so the landmark drifts round as you ride
   presets: { low: { near: 'lod2', mid: 'lod1', far: 'lod0' }, med: { near: 'lod1', mid: 'lod0', far: 'lod0' }, high: { near: 'lod0', mid: 'lod0', far: 'lod0' } },
   q: new URLSearchParams(location.search).get('mtn') || 'high', root: null, v: null, loading: null, mat: null, tris: 0,
   U: { uHazeCol: { value: new THREE.Color(0x8f9fcc) }, uHazeK: { value: .0018 }, uHazeMax: { value: .94 } },   // haze: 16 % at 100 units, 42 % at 300, 76 % at 800
@@ -4542,7 +4574,7 @@ function alpineUpdate(id, p, ang) {   // each frame while the course is on: keep
   r.scale.set(L.s, L.s * (L.hy || 1), L.s); r.rotation.y = L.yaw + (L.turn || 0) * (p || 0); r.position.set(camera.position.x, camera.position.y + Math.tan(ang) * L.dy, camera.position.z);
   ALPINE.U.uHazeCol.value.set(L.haze); ALPINE.U.uHazeK.value = L.hazeK || .0018; alpineMat().color.setScalar(L.gain || 1); return true;
 }
-function alpineHide() { if (ALPINE.root) ALPINE.root.visible = false; }
+function alpineHide(id) { if (ALPINE.root && ALPINE.levels[id] && ALPINE.levels[id].v === ALPINE.v) ALPINE.root.visible = false; }   // only the course that owns the rings may hide them
 /* ---- Zermatt – Matterhorn: the models (tools/blender/zermatt.py -> models/zermatt.js, loaded the first time the course is ridden),
    what stands along the run (own random stream: no other course is touched) and the view: the mountain and the rack train ---- */
 let ZERM = null, zmAsked = null;
@@ -4698,7 +4730,7 @@ function zermattChunk(chunk, index, z0, fairy, fcol) {
 let zmFar = null, zmTrain = null, zmTrainD = 40, zmAngle = null, zmHorn = null; const _zmDir = new THREE.Vector3();
 function updateZermattFar(dt) {
   const show = LV.id === 'zermatt' && !PICK && !!ZERM;
-  if (!show) { if (zmFar) { zmFar.visible = false; zmTrain.visible = false; } zmTrainD = 40; alpineHide(); return; }
+  if (!show) { if (zmFar) { zmFar.visible = false; zmTrain.visible = false; } zmTrainD = 40; alpineHide('zermatt'); return; }
   if (!zmFar) {
     zmFar = new THREE.Group();
     const mist = new THREE.Color(0x8f9fcc);
@@ -4937,7 +4969,7 @@ function niCablePoints() {   // the cable: station, pylon head to pylon head wit
 }
 function updateNisekoFar(dt) {
   const show = LV.id === 'niseko' && !PICK && !!NISE;
-  if (!show) { if (niFar) { niFar.visible = false; niCable.visible = false; niCabins.forEach(c => c.visible = false); niSteam.forEach(sp => sp.visible = false); } return; }
+  if (!show) { if (niFar) { niFar.visible = false; niCable.visible = false; niCabins.forEach(c => c.visible = false); niSteam.forEach(sp => sp.visible = false); } alpineHide('niseko'); return; }
   if (!niFar) {
     niFar = new THREE.Group();
     const mist = new THREE.Color(0x8f9fd8);
@@ -4974,11 +5006,12 @@ function updateNisekoFar(dt) {
   }
   skyline.visible = false;
   const d = Math.max(0, -P.z), p = clamp(d / 2000, 0, 1);
-  niFar.visible = true; niCable.visible = true;
+  niCable.visible = true;
   camera.getWorldDirection(_niDir);   // steep drop or flat stretch: the mountain follows your eyes, gently
   const want = clamp(Math.asin(clamp(_niDir.y, -1, 1)) + .14, -.4, -.08); niAngle = niAngle === null || state !== 'play' ? want : damp(niAngle, want, 2.2, dt);
   niFar.position.set(camera.position.x * .92, camera.position.y + Math.tan(niAngle) * 260, camera.position.z - 260);
   niFar.rotation.x = .015;
+  niFar.visible = !alpineUpdate('niseko', p, niAngle);   // the baked rings with Yotei replace the old cone once loaded (cable, cabins and steam stay)
   niYotei.position.x = lerp(14, -6, p); niYotei.scale.setScalar(lerp(4.6, 5.3, p));   // straight ahead, a little to the right at first and growing as you come down
   // the cabins: one every 80 m along the cable, gliding down at 7 m/s and starting again at the top
   if (state === 'play') niCabinT += dt * 7;
@@ -5090,7 +5123,7 @@ function gwCablePoints() {   // the cable: pylon head to pylon head, with a litt
 }
 function updateGrindelFar(dt) {
   const show = LV.id === 'grindelwald' && !PICK && !!GRIND;
-  if (!show) { if (gwFar) { gwFar.visible = false; gwCable.visible = false; gwCabins.forEach(c => c.visible = false); } return; }
+  if (!show) { if (gwFar) { gwFar.visible = false; gwCable.visible = false; gwCabins.forEach(c => c.visible = false); } alpineHide('grindelwald'); return; }
   if (!gwFar) {
     gwFar = new THREE.Group();
     const mist = new THREE.Color(0x9fb0d8);
@@ -5124,7 +5157,7 @@ function updateGrindelFar(dt) {
   }
   skyline.visible = false;
   const d = Math.max(0, -P.z), p = clamp(d / 2000, 0, 1);
-  gwFar.visible = true; gwCable.visible = true;
+  gwCable.visible = true; const alp = alpineUpdate('grindelwald', p, gwAngle === null ? -.14 : gwAngle); gwFar.visible = !alp;   // the baked alpine rings (Eiger on the right, then ahead) replace the old ridges
   camera.getWorldDirection(_gwDir);   // steep drop or flat stretch: the mountain follows your eyes, gently
   const want = clamp(Math.asin(clamp(_gwDir.y, -1, 1)) + .14, -.4, -.08); gwAngle = gwAngle === null || state !== 'play' ? want : damp(gwAngle, want, 2.2, dt);
   gwFar.position.set(camera.position.x * .92, camera.position.y + Math.tan(gwAngle) * 260, camera.position.z - 260);
@@ -7873,6 +7906,13 @@ function hud() {
   const dm = Math.floor(G.dist);
   if (FREE) { const bb = $('boostBtn'), f = Math.round(G.turbo * 50) / 50; if (hudCache.bf !== f) { hudCache.bf = f; bb.style.setProperty('--f', f); bb.classList.toggle('ready', f >= SPEEDY.boostMin); } }
   if (hudCache.d !== dm) { $('dist').textContent = (RACE ? Math.min(dm, RACE_LEN) + ' / ' + RACE_LEN : dm) + ' m' + (FREE ? ' · ' + G.gates + ' porter' : ' · bølge ' + G.wave); hudCache.d = dm; }
+  /* v2 HUD: speed, race progress, hint */
+  { const kmh = Math.round(Math.abs(P.speed || 0) * 3.6); if (hudCache.kmh !== kmh) { hudCache.kmh = kmh; $('spdN').textContent = kmh; $('spdF').style.width = clamp(kmh / 150, 0, 1) * 100 + '%'; }
+    if (hudCache.ge !== G.gifts) { hudCache.ge = G.gifts; $('spdEN').textContent = G.gifts; }
+    if (RACE) { const pr = clamp(dm / RACE_LEN, 0, 1), pm = Math.min(dm, RACE_LEN);
+      if (hudCache.pm !== pm) { hudCache.pm = pm; $('progM').textContent = pm; $('progL').textContent = RACE_LEN; $('progF').style.width = pr * 100 + '%'; for (const u of $('prog').querySelectorAll('u')) u.classList.toggle('on', pr >= +u.dataset.p); } }
+    const hOn = state === 'play' && FREE && (G.runT || 0) < 8 && store.get('hint2', 0) < 3;
+    if (hudCache.hn !== hOn) { if (hudCache.hn && !hOn) store.set('hint2', store.get('hint2', 0) + 1); hudCache.hn = hOn; $('ctlHint').classList.toggle('on', hOn); } }
   const dOn = G.danger > 0;
   if (hudCache.h !== dOn) { $('hearts').classList.toggle('on', dOn); hudCache.h = dOn; }
   if (dOn) hudEl.dBar.style.width = (G.danger / stumbleWin() * 100) + '%';
@@ -8101,7 +8141,17 @@ function setFree(on, race = false) {
   keys.l = keys.r = 0; P.sv = 0;
   santaReset(); P.missT = 0; P.fr = { spin: -1, flip: -1, dir: 1 }; P.frRamp = false; P.airG = 0; P.hj = null; fightReset(); G.finalJump = null; G.longest = 0; $('jumpLen').classList.add('hidden'); P.fb = undefined; P.fj = undefined; G.camYaw = 0; P.carve = 0; P.tuck = false; keys.tuck = 0; P.boostT = 0; RC.draft = 0; RC.drafting = false; P.fbPeak = 0; P.hengAt = -1; P.lipAt = -1; G.hops = 0; G.camU = 0; G.camY = undefined; G.gateRun = 0; G.gates = 0; G.misses = 0; G.stretch = 'start'; G.tricks = 0; pInner.position.set(0, 0, 0);
 }
+/* Every model pack that used to be a <script> in index.html (lofoten, hoppbakken, floyen, fjell, snowmobile, biler, houses) is fetched in the
+   background from boot, and startGame() does not begin until ALL of them are in: whatever the course, the connection or the order the player
+   clicks in, everybody starts with exactly the same world. A slow connection only means a longer wait. Each loader resolves even if its file
+   is missing (it then falls back as the code always did), so this never hangs. */
+let packsReady = false, packsAsked = null;
+function loadAllPacks() {
+  if (packsReady) return Promise.resolve();
+  return packsAsked || (packsAsked = Promise.all([loadBaseModels(), loadSnowmobile(), loadBiler(), loadArch()]).then(() => { packsReady = true; }));
+}
 function startGame(fromTitle = true, free = false) {
+  if (!packsReady) { loadAllPacks().then(() => startGame(fromTitle, free)); return; }
   SplashSong.fadeOut();
   setFree(!!free, free === 'race');
   ShopSnow.stop();
@@ -8124,7 +8174,7 @@ function startGame(fromTitle = true, free = false) {
     ensureChunks(true); resetMountains(); camInit = true; G.intro = 0;
   }
 }
-function toTitle() { SplashSong.play(); document.body.classList.remove('counting'); ShopSnow.start(); bankGifts(); setFree(false); hideTip(); leaveCourse(); raceReset(); renderMeta(); document.body.classList.remove('playing'); state = 'title'; show('hud', false); show('title', true); resetWorld(false); updateBestLabels(); }
+function toTitle() { if (MP.on || MP.ws) mpLeave(); SplashSong.play();document.body.classList.remove('counting'); ShopSnow.start(); bankGifts(); setFree(false); hideTip(); leaveCourse(); raceReset(); renderMeta(); document.body.classList.remove('playing'); state = 'title'; show('hud', false); show('title', true); resetWorld(false); updateBestLabels(); }
 function pause() { if (state !== 'play') return; window.NisseLyd?.hold(); hideTip(); stickEnd(); keys.tuck = 0; state = 'paused'; show('pause', true); }
 function resume() { if (state !== 'paused') return; show('pause', false); state = 'play'; last = performance.now(); }
 function switchLevel(id) {
@@ -8223,15 +8273,18 @@ function throwBall() {
   };
   for (const t of fight.thieves) if (!t.hit && (t.throws < (CFG.throws || SNOWFIGHT.throws) || t.age > 3.2)) consider(t.z, t.u, t.v, t.vu, 1.2, -5);
   if (RACE) for (const r of RC.rivals) if (!r.fin) consider(r.z, r.u, r.v, 0, .8 + r.h, 1.5);
+  if (MP.on) mpTargets(consider);
   const h0 = 1.25 + P.h;
   let b;
   if (best) { const T = clamp(Math.hypot(P.z - best.z, best.lat - P.lat) / 30, .22, 1.3); b = ballTo(P.z - .6, P.lat + .15, h0, best.z - best.v * T, best.lat + best.vl * T, best.aimH, T); }
   else b = { z: P.z - .6, lat: P.lat + .15, h: h0, vz: P.speed + 30, vl: P.latV * .3, vh: 3.5, life: 2.2 };
   b.it = it; b.fw = true; it.used = true; it.m.visible = true; snowballs.push(b); sfx('throw'); buzz(6);
+  if (MP.on) mpThrow(b);
 }
 /* did one of your snowballs hit somebody? */
 function fightHit(s) {
   for (const t of fight.thieves) if (!t.hit && t.age > 1 && Math.abs(s.z - t.z) < 1.7 && Math.abs(s.lat - t.u) < 1.35 && s.h < 3) { hitThief(t, s); return true; }
+  if (MP.on && mpBallMeetsPeer(s)) return true;   // the other rider decides if it counts, and says so
   if (RACE) for (const r of RC.rivals) if (!r.fin && Math.abs(s.z - r.z) < 1.5 && Math.abs(s.lat - r.u) < 1.05 && Math.abs(s.h - (r.h + .8)) < 1.4) {
     r.v *= .68; r.wob = 1.2; G.hitsGiven++; raceBoost(2.5); addTurbo(.08);
     addScore(200, wpos(r.u, r.z, 2.6), 'FULLTREFFER!', 'gold'); say(o => wpos(r.u, r.z, 2.6, o), ['Au!', 'Hei!', 'Ikke gjør det!', 'Brr!'][(Math.random() * 4) | 0], 1.4, r, true);
@@ -8255,7 +8308,15 @@ function dressThief(t, n) {
     const rider = new THREE.Mesh(p.body.geometry, p.body.material); rider.scale.setScalar(1.14); rider.position.set(0, .74 - p.seat * 1.14, .14); rider.castShadow = true; t.inner.add(rider);
   }).catch(e => { t.dressed = false; console.warn('[thieves] no rider', e); });
 }
+/* models/snowmobile.js (116 KB) is fetched in the background after start and startGame() waits for it, so every player gets every thief.
+   If the file cannot be loaded at all the thieves still come, just without the sculpted scooter (the old behaviour when the pack is missing). */
+let snowmobileTried = false, snowmobileAsked = null;
+function loadSnowmobile() {
+  if (snowmobileTried) return Promise.resolve();
+  return snowmobileAsked || (snowmobileAsked = loadScript('models/snowmobile.js').catch(e => { console.warn('[thieves] no snowmobile pack', e); }).then(() => { snowmobileTried = true; }));
+}
 function spawnThief() {
+  if (!snowmobileTried) { loadSnowmobile(); return; }   // not reachable after startGame's wait; kept so a thief is never built half-dressed
   if (!fight.pool) fight.pool = [makeThief(), makeThief()];
   const t = fight.pool.find(q => !q.used); if (!t) return;
   const n = fight.count++, side = (n + (RACE_SEED[LV.id] || 0)) % 2 ? 1 : -1;
@@ -8279,6 +8340,7 @@ function thiefThrows(t) {
 function updateFight(dt) {
   if (!FREE || PICK) { if (fight.thieves.length || fight.evil.length) fightReset(); return; }
   if (state !== 'play') return;
+  if (!window.SNOWMOBILE_PACK) loadSnowmobile();
   G.ballCd = Math.max(0, (G.ballCd || 0) - dt);
   const d = -P.z, going = !RACE || (RC.count <= 0 && !RC.done), end = RACE ? RACE_LEN - 40 : 1e9;
   // sacks of snowballs, just beside the fast line
@@ -8404,6 +8466,9 @@ function updateGates() {
 }
 /* ---- race: three computer sleds on the open line. Gates and tricks give you speed; a tumble takes it away. ---- */
 const RC = { count: 0, t: 0, boost: 0, done: false, shown: 0, hud: 0, rivals: null };
+// flerspiller (85-multiplayer.js). Ligger her fordi raceReset og updateRace leser den.
+const MP = { on: false, ws: null, code: '', course: '', quick: false, phase: '', you: -1, host: -1, players: [], peers: new Map(), balls: [], ai: null,
+  off: 0, rtt: 1e9, goAt: 0, fin: 0, res: null, sendAt: 0, immune: 0, lost: false, deadline: 0, ready: false };
 const RIVALS = [   // bonus = how fast they are on a flat stretch, compared with a rider who gets no boost
   { name: 'Blå Birger', model: 'thief1', bonus: 1.2, off: -2.6, x: -2.3, z: -3.5 },
   { name: 'Røde Rolf', model: 'thief2', bonus: 2.8, off: 2.6, x: 2.3, z: -5 },
@@ -8448,7 +8513,7 @@ function dressRivals() {
   if (!HERO.on) return;
   const others = heroList().map(h => h.id).filter(id => id !== HERO.id);
   if (RC.rivals) others.slice(0, 2).forEach((id, i) => {
-    const r = RC.rivals[i]; r.name = heroName(id);
+    const r = RC.rivals[i]; if (!r) return; r.name = heroName(id);
     if (r.wears === id) return; r.wears = id;
     heroParts(id, true).then(p => { if (r.wears === id) wearHero(r.inner, p); }).catch(e => { r.wears = null; console.warn('[hero] rival', id, e); });
   });
@@ -8507,7 +8572,7 @@ function lbStart() {                  // ved hver start: hent billett, og spøke
   if (!lbOn() || !RACE) return;
   const course = courseId();
   lbFetch(`/api/start?course=${encodeURIComponent(course)}&pid=${lbPid()}`).then(j => { if (courseId() === course && j && j.ticket) LB.ticket = { course, v: j.ticket }; }).catch(() => {});
-  const rank = store.get('sj_rival' + course, 0) | 0; if (!rank) return;
+  const rank = MP.on ? 0 : store.get('sj_rival' + course, 0) | 0; if (!rank) return;   // i flerspiller er motstanderne ekte
   lbFetch(`/api/ghost?course=${encodeURIComponent(course)}&rank=${rank}`).then(g => {
     if (courseId() !== course || RC.t > 2 || !g || !lbLegal(g.rec)) return;
     RC.ghost = g.rec; RC.ghostName = String(g.name || 'rival').slice(0, 16); RC.gi = 0;
@@ -8585,10 +8650,11 @@ function raceReset() {
   if (RACE) dressRivals();
   RC.ghost = RACE ? store.get(ghostKey(), null) : null; RC.ghostName = 'din beste'; RC.rec = []; RC.gi = 0; lbStart();
   if (RC.ghostObj) RC.ghostObj.visible = false;
-  $('raceTime').textContent = '0,0'; $('raceDelta').textContent = RC.ghost ? 'Beste: ' + fmtTime(store.get(timeKey(), 0)) : 'Sett en tid!'; $('raceDelta').className = '';
+  $('raceTime').textContent = '0:00.0'; $('raceDelta').textContent = RC.ghost ? 'Beste: ' + fmtTime(store.get(timeKey(), 0)) : 'Sett en tid!'; $('raceDelta').className = '';
   Object.assign(RC, { count: RACE ? 3.2 : 0, t: 0, fin: 0, boost: 0, done: false, shown: 0, hud: 0 });
   window.NisseLyd?.newRun();
   show('raceEnd', false); $('raceCount').style.display = 'none'; fin = null; G.finK = 0; document.body.classList.remove('finished');
+  if (MP.on) mpOnReset();   // flerspiller: de datastyrte sledene står over, egen startplass, vent på felles start
   for (const r of RC.rivals || []) if (r.inner) r.inner.rotation.y = 0;
   if (!RACE && RC.ghostObj) RC.ghostObj.visible = false;
   if (!RC.rivals) return;
@@ -8598,10 +8664,12 @@ function raceReset() {
     if (RACE) { placeOnPath(r.root, r.u, r.z, 0); wpos(r.u, r.z, .04, r.blob.position); }
   });
 }
+const fmtClock = t => { const m = Math.floor(t / 60); return m + ':' + (t - m * 60).toFixed(1).padStart(4, '0'); };
+const posHtml = (p, n) => p + '. plass <small>/ ' + n + '</small>';
 const fmtTime = t => t.toFixed(1).replace('.', ',') + ' s';
 function raceStandings() {
-  const me = { name: 'Du', me: true, z: P.z, fin: RC.fin || 0 };
-  return [me, ...RC.rivals.map(r => ({ name: r.name || r.def.name, z: r.z, fin: r.fin, v: r.v }))]
+  const me = { name: 'Du', me: true, z: P.z, fin: (MP.on ? MP.fin : RC.fin) || 0 };   // flerspiller: tid fra felles start
+  return [me, ...RC.rivals.map(r => ({ name: r.name || r.def.name, z: r.z, fin: r.fin, v: r.v })), ...(MP.on ? mpRows() : [])]
     .sort((a, b) => a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : a.z - b.z);
 }
 /* how high a kicker lifts you at this spot: its straight top, and the banked snow along the sides of the big ones */
@@ -8614,9 +8682,11 @@ const sledLift = name => name === 'Nissen' ? .08 : .035;   // the runners rest o
 function updateRace(dt) {
   updateJumpMeter();
   if (!RACE || state !== 'play') return;
+  if (MP.on) mpRace(dt);   // før nedtellingen: den styres av serverens klokke
   const el = $('raceCount');
   if (RC.count > 0) {
     document.body.classList.add('counting'); RC.count -= dt;
+    if (MP.on && !MP.goAt) { mpWaitShow(el); return; }
     const n = Math.ceil(RC.count - .2);
     if (n !== RC.shown) { RC.shown = n; el.innerHTML = (n > 0 ? n : 'KJØR!') + `<small>${isTouch ? 'Venstre tommel styrer<br>FART · BOOST · kast snøball' : '↓ fart · X boost<br>ligg bak en kjelke for dragsug'}</small>`; el.style.display = 'block'; sfx(n > 0 ? 'tell' : 'kjor'); buzz(10); }
     if (RC.count > 0) return;
@@ -8629,9 +8699,9 @@ function updateRace(dt) {
     if (a) placeOnPath(RC.ghostObj, a.u, a.z, a.h + .02);
   }
   if (!RC.done) {
-    $('raceTime').textContent = RC.t.toFixed(1).replace('.', ',');
+    $('raceTime').textContent = fmtClock(RC.t);
     const tg = RC.ghost && -P.z > 25 ? ghostTimeAt(RC.ghost, P.z) : null;
-    if (tg !== null) { const d = RC.t - tg, el2 = $('raceDelta'); el2.textContent = (d <= 0 ? '−' : '+') + Math.abs(d).toFixed(1).replace('.', ',') + ' s mot ' + (RC.ghostName || 'din beste'); el2.className = d <= 0 ? 'good' : 'bad'; }
+    if (tg !== null) { const d = RC.t - tg, el2 = $('raceDelta'); el2.textContent = (d <= 0 ? '−' : '+') + Math.abs(d).toFixed(2) + ' s'; el2.title = 'Mot ' + (RC.ghostName || 'din beste'); el2.className = d <= 0 ? 'good' : 'bad'; }
   }
   for (const r of RC.rivals) {
     const lead = P.z - r.z;                                        // metres ahead of you
@@ -8682,23 +8752,24 @@ function updateRace(dt) {
   if (!RC.done && (RC.hud -= dt) <= 0) {
     RC.hud = .2;
     const st = raceStandings();
-    $('racePos').textContent = (st.findIndex(a => a.me) + 1) + '. plass';
-    $('raceList').innerHTML = st.map(a => a.me ? '<div class="me">Du</div>' : `<div>${a.name} ${a.z < P.z ? '+' : '−'}${Math.round(Math.abs(a.z - P.z))} m</div>`).join('');
+    $('racePos').innerHTML = posHtml(st.findIndex(a => a.me) + 1, st.length);
+    $('raceList').innerHTML = st.map((a, i) => a.me ? '' : `<div><b>${i + 1}</b><span>${a.name}</span><em>${a.z < P.z ? '+' : '−'}${Math.round(Math.abs(a.z - P.z))} m</em></div>`).join('');
   }
 }
 function raceFinish() {
   RC.done = true; RC.fin = RC.t - (-P.z - RACE_LEN) / Math.max(1, P.speed); RC.boost = 0; P.inv = 0;
+  if (MP.on) mpFinish();
   finishStart();
   const st = raceStandings(), place = st.findIndex(a => a.me) + 1;
   const key = timeKey(), old = store.get(key, 0), record = !old || RC.fin < old;
   if (record) { store.set(key, RC.fin); store.set(ghostKey(), RC.rec); }
-  $('raceTime').textContent = RC.fin.toFixed(1).replace('.', ',');
-  $('racePos').textContent = place + '. plass'; sfx(place === 1 ? 'wave' : 'pickup'); buzz([30, 40, 60]);
+  $('raceTime').textContent = fmtClock(RC.fin);
+  $('racePos').innerHTML = posHtml(place, st.length); sfx(place === 1 ? 'wave' : 'pickup'); buzz([30, 40, 60]);
   fx.burst(wpos(P.lat, P.z - 6, 3), 60, 8, 1.2, .8, 3, [3, 2.2, .8]);
   banner(place === 1 ? 'Du vant!' : 'Mål!', place + '. plass');
   if (CFG.n) calSave(CFG.n, RC.fin, place);
   lbAfterRun(Math.round(RC.fin * 1000), RC.rec.slice());
-  const mc = CFG.n ? null : mapRaceDone(place);
+  const mc = CFG.n || MP.on ? null : mapRaceDone(place);   // medaljer bare mot de datastyrte (ellers holder det med én venn)
   const credit = LV.id === 'trollstigen' ? 'Veiform: © OpenStreetMap-bidragsytere' : LV.id === 'zermatt' ? 'Høyder og retning: © OpenStreetMap-bidragsytere' : LV.id === 'niseko' ? 'Løype og retning: © OpenStreetMap-bidragsytere · høyder: Open-Meteo' : LV.id === 'grindelwald' ? 'Løype og retning: © OpenStreetMap-bidragsytere · høyder: Open-Meteo' : LV.id === 'dolomittene' ? 'Løypeform: © OpenStreetMap-bidragsytere · høyder: Open-Meteo' : '';   // the map data's licence asks to be named
   setTimeout(() => {
     if (!RACE || !RC.done || state !== 'play') return;
@@ -8712,6 +8783,7 @@ function raceFinish() {
     $('raceRes').innerHTML = raceStandings().map((a, i) => {   // riders still on the course get the time they are heading for
       const t = a.fin || RC.t + (RACE_LEN + a.z) / Math.max(10, a.v || 20);
       return `<li class="${a.me ? 'me' : ''}"><span>${i + 1}. ${a.name}</span><span>${fmtTime(t)}</span></li>`; }).join('');
+    if (MP.on) mpRenderEnd();   // ekte navn kan ikke settes inn som HTML: flerspiller tegner listen selv
     show('raceEnd', true);
   }, (fin.T + FINISH.hold) * 1000);
 }
@@ -9040,8 +9112,10 @@ function mapCard() {
   el.innerHTML = `<div class="thumb"><svg viewBox="0 0 48 48" aria-hidden="true">${MAP_ICONS[c.icon] || ''}</svg></div>` +
     `<h3>${c.name}</h3><p class="sub">${c.place} · ${c.blurb}</p>` +
     (open ? `<p class="mstat">${stat}</p>` : `<p class="mstat need">Krever ${c.need} medalje${c.need === 1 ? '' : 'r'} · du har ${sc}<small>Gull teller 3, sølv 2, bronse 1</small></p>`) +
-    `<button class="cta go" id="mapGo"${open ? '' : ' disabled'}>${open ? 'Start' : 'Låst'}</button>`;
+    `<button class="cta go" id="mapGo"${open ? '' : ' disabled'}>${open ? 'Start' : 'Låst'}</button>` +
+    (open && c.cfg && mpAvail() ? '<button class="ghost go mpgo" id="mapMp">Kjør mot andre</button>' : '');
   $('mapGo').onclick = () => mapStart(c);
+  if ($('mapMp')) $('mapMp').onclick = () => mpOpen(c.id);
 }
 function mapSelect(id, focus) {
   MAP.sel = id; store.set('sj_map_last', id); if (MAP3.ok) map3FlyTo(COURSE_MAP.find(c => c.id === id) || {});
@@ -9518,6 +9592,401 @@ function crashPlayer(o, cause) {
   setTimeout(() => { if (state === 'play' && G.danger > 0) say(o => wpos(chaser.lat, P.z + chaser.gap, 2.4, o), line('guard'), 1.8, chaser); }, 500);
 }
 
+/* ================================================================
+   Flerspiller i sanntid: 2–4 sleder i samme kappløp (server/mp.js, via samme worker som rangeringen).
+   - Rom: hurtigløp (de som venter på samme bane) eller vennerom med kode og delbar lenke (?rom=KODE).
+   - Serveren er et relé. Hver nettleser kjører sin egen slede og sender posisjon 10 ganger i sekundet. De andre
+     vises der de antakelig er nå: siste posisjon pluss fart × alder, glattet mot neste måling.
+   - Klokken er serverens: alle starter på MP.goAt, og plassering i mål regnes i veggklokke-tid fra den starten.
+     Egen rekord og rangering bruker fortsatt spilltiden (RC.fin), som før.
+   - Dytt: hver slede skyver seg selv unna de andre, så det blir likt på alle skjermer.
+   - Snøball: kasteren sender banen til ballen. Den som blir truffet avgjør det selv og sier fra (k:'h').
+   - Medaljer og banekart påvirkes ikke av flerspiller. De datastyrte sledene står over mens du er i et rom.
+================================================================ */
+const MP_DT = .1, MP_LANES = [-2.4, -.8, .8, 2.4], MP_SAY = ['Au!', 'Hei!', 'Ikke gjør det!', 'Brr!'];
+const MP_ERR = { 'finnes-ikke': 'Fant ikke rommet. Sjekk koden.', fullt: 'Rommet er fullt (fire sleder).', 'i-gang': 'Løpet har startet. Prøv igjen når det er ferdig.',
+  treg: 'Banen lastet for sakte, så løpet startet uten deg.', tid: 'Rommet ble stengt etter lang pause.', flom: 'Koblingen ble stengt.' };
+// funksjonsdeklarasjoner, ikke const: kartet og løpet kan kalle dem før denne filen er kjørt ferdig
+function mpAvail() { return !!LB.url && 'WebSocket' in window; }
+function mpNow() { return Date.now() + MP.off; }
+function mpT() { return MP.goAt ? (mpNow() - MP.goAt) / 1000 : 0; }
+function mpSlot(i) { return Number.isInteger(i) && i >= 0 && i < 4; }
+function mpEsc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function mpQ(x, k) { return Number.isFinite(x) ? Math.round(x * k) : 0; }
+function mpCourse(id) { return COURSE_MAP.find(c => c.id === id && c.cfg); }
+function mpName() { return String(store.get('sj_name', '') || '').slice(0, 16); }
+var mpFromMap = false, mpTick = 0;
+
+/* ---- panelet ---- */
+function mpView(v) { show('mpStart', v === 'start'); show('mpLobby', v === 'lobby'); }
+function mpStatus(t) { $('mpStatus').textContent = t || ''; }
+function mpOpen(courseId, joinCode) {
+  if (!mpAvail()) return;
+  const c = mpCourse(courseId);
+  MP.pick = c ? c.id : '';
+  mpFromMap = mapOpen(); if (mpFromMap) closeMap(false);
+  show('title', false); show('menu', false);
+  $('mpLede').textContent = joinCode ? `Du er invitert til rom ${joinCode}. Skriv navnet ditt og bli med.`
+    : c ? `${c.name} · ${c.place}. Opptil fire sleder i samme løp. Dytt og snøballer teller, medaljer gjør det ikke.` : 'Skriv inn koden du har fått.';
+  $('mpName').value = mpName(); $('mpCode').value = joinCode || '';
+  $('mpModes').hidden = !c;
+  mpView(MP.ws ? 'lobby' : 'start'); mpStatus('');
+  show('mp', true);
+  clearInterval(mpTick); mpTick = setInterval(() => { if (!$('mp').classList.contains('hidden') && MP.ws) mpRenderLobby(); }, 250);
+  setTimeout(() => (joinCode ? $('mpJoinBtn') : $('mpName')).focus({ preventScroll: true }), 60);
+}
+function mpClose() {
+  mpLeave(); show('mp', false); clearInterval(mpTick);
+  if (state !== 'title') { const ret = MAP.ret; show('raceEnd', false); show('pause', false); toTitle(); if (ret) openMap(); return; }   // lobbyen for ny runde: ut av banen
+  if (mpFromMap) openMap(); else show('title', true);
+}
+function mpSaveName() {
+  const n = [...$('mpName').value.replace(/[<>&"'`\\\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('');
+  if (n) store.set('sj_name', n);
+  return n;
+}
+async function mpAsk(path) {           // /mp/new eller /mp/quick -> kode
+  mpSaveName(); auInit(); mpStatus('Kobler til …');
+  for (const b of ['mpQuick', 'mpNew']) $(b).disabled = true;
+  try {
+    const j = await lbFetch(path);
+    if (!j || typeof j.code !== 'string' || !/^[A-HJ-NP-Z2-9]{5}$/.test(j.code)) throw new Error('kode');
+    mpConnect(j.code);
+  } catch (e) { mpStatus(String(e && e.message) === 'for mange' ? 'For mange forsøk. Vent et minutt.' : 'Fikk ikke kontakt med serveren. Prøv igjen.'); }
+  finally { for (const b of ['mpQuick', 'mpNew']) $(b).disabled = false; }
+}
+$('mpQuick').onclick = () => MP.pick && mpAsk('/mp/quick?course=' + encodeURIComponent(MP.pick));
+$('mpNew').onclick = () => MP.pick && mpAsk('/mp/new?course=' + encodeURIComponent(MP.pick));
+$('mpJoin').addEventListener('submit', e => {
+  e.preventDefault();
+  const code = $('mpCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^[A-HJ-NP-Z2-9]{5}$/.test(code)) { mpStatus('Koden har fem tegn, bokstaver og tall.'); return; }
+  mpSaveName(); auInit(); mpConnect(code);
+});
+$('mpGo').onclick = () => mpSend({ k: 'start' });
+$('mpLeave').onclick = () => { mpLeave(); mpView('start'); mpStatus('Du forlot rommet.'); };
+$('mpClose').onclick = mpClose;
+$('mpShare').onclick = mpShare;
+$('mp').addEventListener('keydown', e => { if (e.key === 'Escape') { mpClose(); e.preventDefault(); } e.stopPropagation(); });
+$('mp').addEventListener('keyup', e => e.stopPropagation());
+async function mpShare() {
+  const u = new URL(location.href); u.hash = ''; u.searchParams.set('rom', MP.code);
+  const link = u.toString(), text = 'Bli med på akeløp i Jingle Sleigh! Rom ' + MP.code;
+  try { if (navigator.share && isTouch) { await navigator.share({ title: 'Jingle Sleigh', text, url: link }); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(link); MP.note = 'Lenken er kopiert. Send den til vennene dine.'; }
+  catch (e) { MP.note = 'Koden er ' + MP.code + '. Lenke: ' + link; }
+  MP.noteT = performance.now() + 4000; mpRenderLobby();
+}
+function mpRenderLobby() {
+  if (!MP.ws || !MP.code || !MP.phase) return;
+  mpView('lobby');
+  const c = mpCourse(MP.course), n = MP.players.length, host = MP.you === MP.host;
+  $('mpCourse').textContent = (MP.quick ? 'Hurtigløp · ' : 'Vennerom · ') + (c ? c.name : MP.course);
+  $('mpCodeShow').textContent = MP.code;
+  const ol = $('mpPlayers'); ol.textContent = '';
+  for (const pl of MP.players) {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('small');
+    b.textContent = String(pl.n || 'Anonym').slice(0, 16);
+    s.textContent = [pl.i === MP.you ? 'deg' : '', pl.i === MP.host && !MP.quick ? 'vert' : '', heroName(pl.h), MP.phase === 'load' && pl.r ? 'klar' : ''].filter(Boolean).join(' · ');
+    if (pl.i === MP.you) li.className = 'me';
+    li.append(b, s); ol.append(li);
+  }
+  for (let k = n; k < 4; k++) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Ledig plass'; ol.append(li); }
+  $('mpGo').hidden = MP.quick || !host; $('mpGo').disabled = n < 2 || MP.phase !== 'lobby';
+  let msg = '';
+  if (MP.note && performance.now() < MP.noteT) msg = MP.note;
+  else if (MP.phase === 'load') msg = 'Laster banen …';
+  else if (MP.quick) msg = n < 2 ? 'Leter etter motstandere på denne banen …' : MP.deadline ? `Starter om ${Math.max(0, Math.ceil((MP.deadline - mpNow()) / 1000))} s` : '';
+  else msg = host ? (n < 2 ? 'Del koden eller lenken. Start når vennene er med.' : 'Alle med? Trykk Start løpet.') : 'Venter på at verten starter.';
+  mpStatus(msg);
+}
+
+/* ---- tilkobling ---- */
+function mpSend(o) { const ws = MP.ws; if (ws && ws.readyState === 1 && ws.bufferedAmount < 16000) try { ws.send(JSON.stringify(o)); } catch (e) {} }
+function mpSync() { MP.rtt = 1e9; for (let k = 0; k < 5; k++) setTimeout(() => mpSend({ k: 'p', c: Date.now() }), k * 220); }
+function mpConnect(code) {
+  mpLeave();
+  let ws; try { ws = new WebSocket(LB.url.replace(/^http/, 'ws') + '/mp/ws/' + code); } catch (e) { mpStatus('Fikk ikke koblet til.'); return; }
+  MP.ws = ws; MP.code = code; MP.err = '';
+  ws.onopen = () => { if (MP.ws !== ws) return; mpSend({ k: 'hi', n: mpName() || 'Anonym', h: HERO.id || heroSaved() }); mpSync(); };
+  ws.onmessage = e => { if (MP.ws === ws && typeof e.data === 'string' && e.data.length < 4000) mpMsg(e.data); };
+  ws.onclose = () => { if (MP.ws === ws) { MP.ws = null; mpLostLink(); } };
+}
+function mpLeave() {
+  const ws = MP.ws; MP.ws = null; if (ws) try { ws.close(1000); } catch (e) {}
+  if (MP.ai) { RC.rivals = MP.ai; MP.ai = null; }                              // de datastyrte kommer tilbake
+  for (const p of MP.peers.values()) mpPeerReset(p);
+  mpBallsClear();
+  Object.assign(MP, { on: false, code: '', course: '', quick: false, phase: '', you: -1, host: -1, players: [], goAt: 0, fin: 0, res: null, lost: false, ready: false, deadline: 0, note: '' });
+  $('raceAgain').disabled = false; $('raceAgain').textContent = 'Kjør igjen';
+}
+function mpLostLink() {
+  if (MP.on && RACE && (state === 'play' || state === 'paused')) {   // midt i løpet: kjør videre alene
+    MP.lost = true; for (const p of MP.peers.values()) mpPeerHide(p);
+    if (!MP.goAt) MP.goAt = mpNow() + 3200;
+    pop('MISTET FORBINDELSEN · DU KJØRER ALENE', wpos(P.lat, P.z - 6, 2.6), 'small'); mpRenderEnd();
+    return;
+  }
+  const why = MP.err; mpLeave(); mpView('start');
+  mpStatus(why ? MP_ERR[why] || 'Koblingen ble stengt.' : 'Mistet forbindelsen til rommet.');
+  if ($('mp').classList.contains('hidden') && state === 'title') mpOpen(MP.pick || '', '');
+}
+function mpMsg(raw) {
+  let o; try { o = JSON.parse(raw); } catch (e) { return; }
+  if (!o || typeof o !== 'object') return;
+  switch (o.k) {
+    case 'P': { const rtt = Date.now() - o.c; if (Number.isFinite(rtt) && rtt >= 0 && rtt < MP.rtt && Number.isFinite(o.s)) { MP.rtt = rtt; MP.off = o.s + rtt / 2 - Date.now(); } return; }
+    case 'room': mpRoom(o); return;
+    case 'go': if (Number.isFinite(o.at)) MP.goAt = o.at; return;
+    case 's': mpSnap(o.i, o.d); return;
+    case 'b': mpBallIn(o.i, o.d); return;
+    case 'h': mpHitMsg(o.i, o.by); return;
+    case 'fin': { const p = mpSlot(o.i) && MP.peers.get(o.i); if (p && Number.isFinite(o.t)) p.fin = Math.max(.1, o.t / 1000); mpRenderEnd(); return; }
+    case 'left': if (mpSlot(o.i)) { const p = MP.peers.get(o.i); if (p) mpPeerReset(p); } mpRenderEnd(); return;
+    case 'done': MP.phase = 'done'; MP.res = Array.isArray(o.res) ? o.res : null; mpRenderEnd(); return;
+    case 'err': MP.err = String(o.m || ''); mpStatus(MP_ERR[MP.err] || 'Noe gikk galt.'); return;
+  }
+}
+function mpRoom(o) {
+  const prev = MP.phase;
+  Object.assign(MP, { code: String(o.code || '').slice(0, 5), course: String(o.course || '').slice(0, 24), quick: !!o.quick, phase: String(o.phase || ''),
+    you: o.you | 0, host: o.host | 0, deadline: Number.isFinite(o.deadline) ? o.deadline : 0,
+    players: (Array.isArray(o.players) ? o.players : []).filter(pl => pl && mpSlot(pl.i)).slice(0, 4) });
+  for (const pl of MP.players) if (pl.i !== MP.you) { const p = mpPeer(pl.i); if (p) mpDress(p, pl); }
+  for (const [i, p] of MP.peers) if (i === MP.you || !MP.players.some(pl => pl.i === i)) mpPeerReset(p);
+  if (MP.phase === 'race' && Number.isFinite(o.at) && o.at) MP.goAt = o.at;
+  const c = mpCourse(MP.course);
+  if (c && MP.preloaded !== c.id) {     // last modellpakkene og banen mens dere venter, så starten ikke må vente på nettet
+    MP.preloaded = c.id;
+    try { loadAllPacks(); if (c.prep) Promise.resolve(c.prep()).catch(() => {}); } catch (e) {}
+  }
+  if (MP.phase === 'load' && prev !== 'load') mpLoad();
+  else if (MP.phase === 'lobby' && MP.on && prev && prev !== 'lobby') mpBackToLobby();
+  mpRenderLobby(); if (MP.on) mpRenderEnd();
+}
+async function mpLoad() {               // verten startet (eller hurtigløpet er fullt): last banen, still deg på streken, si «klar»
+  const c = mpCourse(MP.course);
+  if (!c) { mpLeave(); mpView('start'); mpStatus('Denne banen finnes ikke i din versjon av spillet.'); return; }
+  MP.goAt = 0; MP.fin = 0; MP.res = null; MP.ready = false; MP.immune = 0; mpBallsClear();
+  for (const p of MP.peers.values()) { p.fin = 0; p.s = null; mpPeerHide(p); }
+  mpSync(); mpRenderLobby();
+  try { if (c.prep) await c.prep(); } catch (e) {}
+  if (!MP.ws || MP.phase !== 'load') return;
+  MP.on = true; clearInterval(mpTick);
+  show('mp', false); show('raceEnd', false); show('menu', false); show('pause', false); if (mapOpen()) closeMap(false);
+  if (state === 'paused') { state = 'play'; last = performance.now(); }
+  MAP.ret = true;
+  c.start();                            // -> startGame -> raceReset -> mpOnReset (når modellene er lastet)
+}
+function mpOnReset() {
+  if (!RACE) return;
+  if (RC.rivals && RC.rivals.length) { MP.ai = RC.rivals; RC.rivals = []; }
+  for (const r of MP.ai || []) { r.root.visible = r.blob.visible = false; r.trail.reset(); }
+  RC.ghost = null; if (RC.ghostObj) RC.ghostObj.visible = false;
+  RC.count = 99; G.slowT = 0;
+  P.lat = P.tLat = MP_LANES[(MP.you >= 0 ? MP.you : 0) % 4];   // hver sin startplass på streken
+  $('raceDelta').textContent = MP.quick ? 'Hurtigløp' : 'Rom ' + MP.code; $('raceDelta').className = '';
+  $('pauseLede').textContent = 'Løpet går videre for de andre mens du har pause.';
+  if (MP.phase === 'load' && !MP.ready) { MP.ready = true; mpSend({ k: 'ready' }); }
+}
+function mpBackToLobby() {              // noen trykket «Ny runde»: alle tilbake til lobbyen, banen står i bakgrunnen
+  MP.goAt = 0; MP.ready = false; MP.fin = 0;
+  show('raceEnd', false); mpView('lobby'); show('mp', true);
+  clearInterval(mpTick); mpTick = setInterval(() => { if (!$('mp').classList.contains('hidden') && MP.ws) mpRenderLobby(); }, 250);
+}
+function mpWaitShow(el) {
+  const left = MP.players.filter(pl => pl.i !== MP.you && !pl.r).length;
+  const txt = left ? `Venter på ${left === 1 ? 'én spiller' : left + ' spillere'} …` : 'Gjør deg klar …';
+  if (RC.shown !== txt) { RC.shown = txt; el.textContent = txt; const s = document.createElement('small'); s.textContent = 'Kappløp mot ' + (MP.players.length - 1) + ' · dytt og snøball er lov'; el.append(s); el.style.display = 'block'; }
+}
+
+/* ---- løpet: send egen posisjon, vis de andre ---- */
+function mpRace(dt) {
+  if (RC.t === 0 && !RC.done) RC.count = MP.goAt ? Math.max(0, (MP.goAt - mpNow()) / 1000) : 99;
+  G.slowT = 0; MP.immune = Math.max(0, MP.immune - dt);
+  const now = performance.now();
+  if (MP.ws && now >= MP.sendAt) {
+    MP.sendAt = now + MP_DT * 1000;
+    const f = (P.air ? 1 : 0) | (P.duck > .5 ? 2 : 0) | (P.wipe > 0 ? 4 : 0) | (P.boostT > 0 ? 8 : 0) | (RC.done ? 16 : 0);
+    mpSend({ k: 's', d: [mpQ(Math.max(0, mpT()), 100), mpQ(P.lat, 100), mpQ(P.z, 100), mpQ(P.h, 100), mpQ(P.speed, 10), mpQ(P.latV || 0, 10), mpQ(P.vh || 0, 10), f] });
+  }
+  const t = mpT();
+  for (const p of MP.peers.values()) mpPeerStep(p, t, dt);
+  mpBallsStep(dt);
+}
+function mpPeer(i) {
+  if (!mpSlot(i) || i === MP.you) return null;
+  let p = MP.peers.get(i); if (p) return p;
+  const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); scene.add(root);
+  inner.add(makeSled({ len: 1.7, wid: .72, runner: 0x2a2d33, wood: 0x7d5532, slats: 6 }));
+  const person = makePerson({ model: 'thief1', pose: 'sit', w: 1.15, face: true, coat: 0x2f4f7a, hat: 0x7a2a26, pants: 0x34302c, scale: 1 });
+  person.root.position.set(0, .36, .08); inner.add(person.root);
+  const blob = new THREE.Mesh(blobGeo, blobMat); blob.scale.set(1.5, 1, 2.4); scene.add(blob);
+  setShadow(root);
+  const tag = mpTag(); tag.position.set(0, 2.4, 0); root.add(tag);
+  p = { i, root, inner, person, blob, tag, trail: new Trail([-.36, .36], .06, 90), s: null, seen: 0, u: 0, z: 0, h: 0, v: 0, uv: 0, shown: false, fin: 0, wob: 0, name: '', wears: '' };
+  root.visible = blob.visible = false;
+  MP.peers.set(i, p); return p;
+}
+function mpTag() {                      // navnet over hodet: lerret som tekstur
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
+  sp.scale.set(2.6, .65, 1); sp.renderOrder = 6; sp.userData.cv = cv; return sp;
+}
+function mpTagText(sp, text) {
+  const cv = sp.userData.cv, g = cv.getContext('2d'); let size = 34;
+  g.clearRect(0, 0, cv.width, cv.height); g.textAlign = 'center'; g.textBaseline = 'middle';
+  do { g.font = `700 ${size}px Inter, system-ui, sans-serif`; size -= 2; } while (g.measureText(text).width > 236 && size > 14);
+  g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(8,14,34,.85)'; g.strokeText(text, 128, 34);
+  g.fillStyle = '#fff'; g.fillText(text, 128, 34); sp.material.map.needsUpdate = true;
+}
+function mpDress(p, pl) {
+  const name = String(pl.n || 'Spiller').slice(0, 16);
+  if (name !== p.name) { p.name = name; mpTagText(p.tag, name); }
+  const hero = String(pl.h || '');
+  if (hero !== p.wears && heroList().some(h => h.id === hero)) {
+    p.wears = hero;
+    heroParts(hero, true).then(parts => { if (p.wears === hero) wearHero(p.inner, parts); }).catch(() => { p.wears = ''; });
+  }
+}
+function mpSnap(i, d) {
+  if (!mpSlot(i) || i === MP.you || !Array.isArray(d) || d.length !== 8 || !d.every(Number.isFinite)) return;
+  const p = MP.peers.get(i); if (!p) return;
+  p.s = { t: d[0] / 100, u: clamp(d[1] / 100, -40, 40), z: clamp(d[2] / 100, -1e5, 50), h: clamp(d[3] / 100, -2, 80), v: clamp(d[4] / 10, -5, 90),
+    uv: clamp(d[5] / 10, -30, 30), vh: clamp(d[6] / 10, -60, 60), f: d[7] | 0 };
+  p.seen = performance.now();
+}
+function mpPeerStep(p, t, dt) {
+  const s = p.s;
+  if (!s || MP.lost || performance.now() - p.seen > 5000) { if (p.shown) mpPeerHide(p); return; }
+  const age = MP.goAt && t > 0 ? clamp(t - s.t, 0, .6) : 0, air = s.f & 1;
+  const ez = s.z - s.v * age, eu = s.u + s.uv * age * .5, eh = air ? Math.max(0, s.h + s.vh * age - .5 * PHYS.gravity * age * age) : s.h;
+  if (!p.shown || Math.abs(ez - p.z) > 12) { p.z = ez; p.u = eu; p.h = eh; p.shown = true; p.trail.reset(); }
+  else { const k = 1 - Math.exp(-10 * dt); p.z -= s.v * dt; p.z += (ez - p.z) * k; p.u += (eu - p.u) * k; p.h += (eh - p.h) * k; }
+  p.v = s.v; p.uv = s.uv;
+  const near = Math.abs(p.z - P.z) < 260; p.root.visible = p.blob.visible = near;
+  if (!near) return;
+  p.wob = Math.max(0, p.wob - dt * 1.6); if (s.f & 4) p.wob = Math.max(p.wob, .5);
+  placeOnPath(p.root, p.u, p.z, p.h + .035, clamp(-Math.atan2(s.uv, Math.max(10, s.v)), -.5, .5), air ? clamp(s.vh * .018, -.18, .14) : 0);
+  p.inner.rotation.z = clamp(-s.uv * .05, -.35, .35) + Math.sin(p.wob * 20) * p.wob * .35;
+  p.trail.push(p.u, p.z, p.h < .05, 0);
+  wpos(p.u, p.z, .04, p.blob.position); p.blob.rotation.y = pathYaw(p.z);
+  // dytt: du skyver deg selv unna. Den andre gjør det samme på sin skjerm.
+  if (!fin && RC.t > 0 && Math.abs(p.z - P.z) < 1.6 && Math.abs(p.u - P.lat) < 1.15 && !P.air && p.h < .5) {
+    const side = Math.sign(P.lat - p.u) || (MP.you < p.i ? -1 : 1);
+    P.tLat = clamp(P.tLat + side * 10 * dt, -latMax(P.z), latMax(P.z));
+  }
+}
+function mpPeerHide(p) { p.root.visible = p.blob.visible = false; p.shown = false; p.trail.reset(); }
+function mpPeerReset(p) { mpPeerHide(p); p.s = null; p.fin = 0; }
+function mpRows() {                     // til raceStandings (HUD og resultat). Navnet er escapet: de listene bruker innerHTML.
+  const out = [];
+  for (const pl of MP.players) {
+    if (pl.i === MP.you) continue;
+    const p = MP.peers.get(pl.i); if (!p) continue;
+    out.push({ name: mpEsc(p.name || 'Spiller'), raw: p.name || 'Spiller', z: p.shown ? p.z : 0, fin: p.fin || 0, v: p.v || 0, peer: p.i });
+  }
+  return out;
+}
+function mpFinish() {                   // i mål: tid fra felles start, samme regning som RC.fin
+  if (!MP.goAt) return;
+  MP.fin = Math.max(.1, mpT() - (-P.z - RACE_LEN) / Math.max(1, P.speed));
+  if (!MP.lost) mpSend({ k: 'fin', t: Math.round(MP.fin * 1000) });
+}
+function mpRenderEnd() {
+  if (!MP.on || !RC.done) return;
+  const st = raceStandings(), ol = $('raceRes'), all = MP.phase === 'done' || MP.lost;
+  ol.textContent = '';
+  st.forEach((a, k) => {
+    const li = document.createElement('li'), n = document.createElement('span'), t = document.createElement('span');
+    if (a.me) li.className = 'me';
+    n.textContent = (k + 1) + '. ' + (a.me ? 'Du' : a.raw || 'Spiller');
+    t.textContent = a.fin ? fmtTime(a.fin) : all ? 'ikke i mål' : 'kjører …';
+    li.append(n, t); ol.append(li);
+  });
+  const place = st.findIndex(a => a.me) + 1, c = mpCourse(MP.course);
+  $('raceTitle').textContent = place === 1 ? 'Du vant!' : place + '. plass';
+  $('raceDay').textContent = (MP.lost ? 'Uten forbindelse' : MP.quick ? 'Hurtigløp' : 'Rom ' + MP.code) + (c ? ' · ' + c.name : '');
+  const again = $('raceAgain');
+  again.textContent = MP.lost ? 'Kjør igjen alene' : all ? 'Ny runde' : 'Venter på de andre …'; again.disabled = !all;
+  $('raceQuit').textContent = 'Forlat rommet';
+}
+
+/* ---- snøballer mellom spillerne ---- */
+function mpTargets(consider) {
+  for (const p of MP.peers.values()) if (p.shown && !p.fin && p.s && !(p.s.f & 16)) consider(p.z, p.u, p.v, p.uv, .8 + p.h, 1.5);
+}
+function mpThrow(b) {
+  if (!MP.goAt || MP.lost) return;
+  mpSend({ k: 'b', d: [mpQ(Math.max(0, mpT()), 100), mpQ(b.z, 100), mpQ(b.lat, 100), mpQ(b.h, 100), mpQ(b.vz, 100), mpQ(b.vl, 100), mpQ(b.vh, 100)] });
+}
+function mpBallMeetsPeer(s) {           // din ball møter en annen slede: et dunk her, poengene kommer når den andre sier fra
+  for (const p of MP.peers.values()) if (p.shown && !p.fin && Math.abs(s.z - p.z) < 1.5 && Math.abs(s.lat - p.u) < 1.05 && Math.abs(s.h - (p.h + .8)) < 1.4) {
+    fx.burst(wpos(s.lat, s.z, s.h), 14, 3, .5, .4, 1.2); return true;
+  }
+  return false;
+}
+function mpBallIn(i, d) {
+  if (!MP.on || MP.lost || !mpSlot(i) || i === MP.you || !Array.isArray(d) || d.length !== 7 || !d.every(Number.isFinite)) return;
+  const it = sbPool.find(q => !q.used); if (!it) return;
+  const b = { it, by: i, z: clamp(d[1] / 100, -1e5, 50), lat: clamp(d[2] / 100, -40, 40), h: clamp(d[3] / 100, -2, 40), vz: clamp(d[4] / 100, -20, 120), vl: clamp(d[5] / 100, -20, 20), vh: clamp(d[6] / 100, -20, 30), life: 2.4 };
+  it.used = true; it.m.visible = true;
+  mpBallMove(b, clamp(mpT() - d[0] / 100, 0, .4));          // den har allerede vært i lufta en stund
+  MP.balls.push(b);
+}
+function mpBallMove(b, dt) { b.z -= b.vz * dt; b.lat += b.vl * dt; b.vh -= 12 * dt; b.h += b.vh * dt; b.life -= dt; }
+function mpBallsStep(dt) {
+  for (let k = MP.balls.length - 1; k >= 0; k--) {
+    const b = MP.balls[k]; mpBallMove(b, dt);
+    const kill = () => { b.it.used = false; b.it.m.visible = false; MP.balls.splice(k, 1); };
+    if (!RC.done && P.inv <= 0 && MP.immune <= 0 && Math.abs(b.z - P.z) < 1.1 && Math.abs(b.lat - P.lat) < .85 && Math.abs(b.h - (P.h + .85)) < 1.1) { mpGotHit(b.by); kill(); continue; }
+    let other = false;
+    for (const p of MP.peers.values()) if (p.i !== b.by && p.shown && Math.abs(b.z - p.z) < 1.5 && Math.abs(b.lat - p.u) < 1.05 && Math.abs(b.h - (p.h + .8)) < 1.4) { other = true; break; }
+    if (other) { fx.burst(wpos(b.lat, b.z, b.h), 14, 3, .5, .4, 1.2); kill(); continue; }
+    if (b.h <= 0 || b.life <= 0) { if (b.h <= 0) fx.burst(wpos(b.lat, b.z, .1), 8, 1.6, .4, .35, 1); kill(); continue; }
+    wpos(b.lat, b.z, b.h, b.it.m.position);
+  }
+}
+function mpBallsClear() { for (const b of MP.balls) { b.it.used = false; b.it.m.visible = false; } MP.balls.length = 0; }
+function mpGotHit(by) {                 // samme straff som en tyveball, litt mildere
+  const p = MP.peers.get(by), who = (p && p.name ? p.name : 'noen').toUpperCase();
+  G.hitsTaken++; P.speed *= .8; P.wipe = .6; RC.boost = 0; G.chain = 0; G.shake = Math.max(G.shake, .35); sfx('crash'); buzz([30, 30, 50]);
+  pop('TRUFFET AV ' + who + '!', wpos(P.lat, P.z - 4, 2.4), 'small'); fx.burst(wpos(P.lat, P.z - .3, 1.2), 40, 5, .8, .6, 2);
+  MP.immune = 1.2; mpSend({ k: 'h', by });
+}
+function mpHitMsg(i, by) {
+  if (!MP.on || !mpSlot(i) || !mpSlot(by) || i === MP.you) return;
+  const p = MP.peers.get(i); if (!p || !p.shown) return;
+  p.wob = 1.2; fx.burst(wpos(p.u, p.z, 1.2), 24, 4, .7, .5, 1.5);
+  if (by !== MP.you) return;
+  G.hitsGiven++; raceBoost(2.5); addTurbo(.08);
+  addScore(200, wpos(p.u, p.z, 2.6), 'FULLTREFFER!', 'gold'); say(o => wpos(p.u, p.z, 2.6, o), MP_SAY[(Math.random() * MP_SAY.length) | 0], 1.4, p, true);
+  sfx('smash'); buzz(14);
+}
+
+/* ---- sluttskjermen: «Ny runde» går via rommet, «Forlat rommet» via toTitle ---- */
+{
+  const again0 = $('raceAgain').onclick;
+  $('raceAgain').onclick = e => {
+    if (!MP.on) return again0(e);
+    if (MP.lost) { mpLeave(); return again0(e); }
+    if (MP.phase === 'done') mpSend({ k: 'again' });
+  };
+}
+/* ---- invitasjonslenke: ?rom=KODE åpner panelet når startskjermen er klar ---- */
+{
+  const q = new URLSearchParams(location.search).get('rom'), code = String(q || '').toUpperCase();
+  if (/^[A-HJ-NP-Z2-9]{5}$/.test(code)) {
+    try { const u = new URL(location.href); u.searchParams.delete('rom'); history.replaceState(null, '', u); } catch (e) {}
+    let tries = 0;
+    const tryOpen = () => { if (state === 'title' && mpAvail()) mpOpen('', code); else if (++tries < 60) setTimeout(tryOpen, 500); };
+    setTimeout(tryOpen, 900);
+  }
+}
+window.__mp = { MP, open: mpOpen, leave: mpLeave, send: mpSend, throwBall, t: mpT,
+  peers: () => [...MP.peers.values()].filter(p => p.s).map(p => ({ i: p.i, name: p.name, shown: p.shown, vis: p.root.visible, z: p.z, u: p.u, fin: p.fin, wears: p.wears })) };
 /* ================================================================
    Update
 ================================================================ */
@@ -10394,6 +10863,7 @@ if (window.SNOWFX && window.SNOWFX.create && !URLP.headless) try {
       sfxBackdrop(); camera.far = on ? 2400 : 1700; camera.updateProjectionMatrix();
     },
   });
+  window.__gfx = GFX;   // debug: __gfx.sky.L / .cur for live sky tuning
   GFX.sideWindows = (houses, index) => { const L = []; let h = 0; for (const o of houses) { if (o.kind === 'church' || o.kind === 'arch') continue; const park = o.kind === 'house'; for (const sd of [-1, 1]) for (const [a, y] of park ? [[-1.4, 2.8], [1.2, 2.8], [-1.4, 5.6], [1.2, 5.6], [-1.4, 8.2], [1.2, 8.2]] : [[-1.2, 1.4], [1.2, 1.4], [0, 3.9]]) { h++; const q = hash(index * 3.7 + h, h * 1.9), c = WIN_LIT[(q * 97 | 0) % WIN_LIT.length], lit = q < .34, k = .42 + hash(h, index) * .3; L.push(paintRGB(new THREE.PlaneGeometry(.95, park ? 1.5 : 1.05).rotateY(sd * Math.PI / 2).translate(sd * (park ? 3.215 : 3.815), y, a), lit ? c[0] * k : .05, lit ? c[1] * k : .07, lit ? c[2] * k : .14).applyMatrix4(o.m)); } } if (!L.length) return null; const g = merge(L); L.forEach(x => x.dispose()); return g; };
   GFX.patchRig = m => { const old = m.onBeforeCompile; GFX.patch(m, old, sh => { old.call(m, sh); GFX.world.compileCloth(sh, { s1: '2.0', s2: '8.0', fuzz: '.5', weave: '.6', snow: '.3' }); }); };
   GFX.patchAll({ snow: snowMat, chunk: chunkMat, house: houseMat, vc: vcMat, knit: knitMat, ice: iceMat, creek: creekIceMat, loop: loopMat, coin: coinMesh.material });
@@ -10415,6 +10885,7 @@ window.__lab = { LB, get freeFar() { return freeFar; }, SPL, setSplashVariant, h
   step(n = 60) { let t = last; for (let i = 0; i < n; i++) { if (state === 'paused') state = 'play'; t += 1000 / 60; frame(t); } return { state, dist: G.dist | 0, danger: +G.danger.toFixed(1), stumbles: G.stumbles, rocket: +P.rocketT.toFixed(1), mag: +P.magT.toFixed(1), h: +P.h.toFixed(1), lane: P.lane }; }, startPower, crashPlayer, get chaser() { return chaser; }, get player() { return player; }, get machines() { return machines; }, get teams() { return teams; } };
 if (URLP.headless) { ShopSnow.stop(); runHeadless(); }
 else {
+  loadAllPacks();   // background fetch of every moved model pack while the title screen is up; startGame() waits for all of them
   requestAnimationFrame(t => { last = t; frame(t); const ld = $('loading'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700); });
   if (GBOT || URLP.seed != null || URLP.at != null) setTimeout(() => startGame(false), 400);
 }

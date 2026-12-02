@@ -113,7 +113,7 @@
     const envMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, vertexShader: VS, fragmentShader: FS.replace(/gl_FragColor=vec4\(max\(c,0\.\),1\.\);/, 'c=mix(c,uHor*.9+uMidF*.3,smoothstep(.02,-.1,d.y)); gl_FragColor=vec4(min(max(c,0.)*.55,vec3(4.)),1.);'), defines: { CLOUDS: 1, AURORA: 8 } });
     const envScene = new THREE.Scene(), envSky = new THREE.Mesh(sky.geometry, envMat); envScene.add(envSky);
     let pm = null, envRT = null, envT = 0, envMood = '', lastEnv = new THREE.Color(9, 9, 9);
-    const S = { on: false, mood: '', env: null, cur, s: null, wind: new THREE.Vector3(), gust: 0, forced: null, dist: 0, U };
+    const S = { on: false, mood: '', env: null, cur, s: null, wind: new THREE.Vector3(), gust: 0, forced: null, dist: 0, U }; S.L = L;   // the mood table, for live tuning (__gfx.sky.L.niseko.cc.set(...))
     const _a = {}, flat = new THREE.Color();
     const sample = (a, b, t) => { for (const c of COLS) cur[c].copy(L[a][c]).lerp(L[b][c], t); for (const n of NUMS) cur[n] = L[a][n] + (L[b][n] - L[a][n]) * t; };
     const env = S.env = { time: 0, moonDir: new THREE.Vector3(-.38, .36, -.85).normalize(), moonCol: new THREE.Color(), mistCol: new THREE.Color(), ground: new THREE.Vector4(), shaft: 1, mist: 1, lampK: 1, dens: 1, bloom: .5, exposure: 1, frost: 0, vig: .34, speed: 0, hit: 0, dof: 1, dofA: 90, dofB: 520 };
