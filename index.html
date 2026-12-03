@@ -45,7 +45,7 @@
 </script>
 </head>
 <body>
-<noscript><p>Jingle Sleigh (Snøballjakten) er et norsk 3D-akespill for mobil og PC: jag tyvene nedover løypa, kast snøball, hopp, dukk, kjør kappløp og åpne en luke hver dag til jul. Spillet trenger JavaScript og WebGL.</p><p><a href="kreditering.html">Kreditering</a></p></noscript>
+<noscript><p>Jingle Sleigh (Snøballjakten) er et norsk 3D-akespill for mobil og PC: jag tyvene nedover løypa, kast snøball, hopp, dukk, kjør kappløp og åpne en luke hver dag til jul. Spillet trenger JavaScript og WebGL.</p><p><a href="om.html">Om spillet og kreditering</a></p></noscript>
 <canvas id="c"></canvas>
 <div id="speedfx"></div>
 <div class="vignette"></div>
@@ -134,6 +134,7 @@
     <div class="modes courses" id="legacyCourses" hidden><button class="ghost" id="nisekoBtn">Nytt: Niseko – Yotei</button><button class="ghost" id="grindelBtn">Nytt: Grindelwald – Alpeekspressen</button><button class="ghost" id="zermattBtn">Nytt: Zermatt – Matterhorn</button><button class="ghost" id="dolomitteneBtn">Nytt: Dolomittene – Tre Cime</button><button class="ghost" id="trollBtn">Ny: Trollstigen</button><button class="ghost" id="floyenBtn">Nytt: Fløyen – Jul over Bergen</button><button class="ghost" id="hoppBtn">Hoppbakken (prøve)</button><button class="ghost" id="lofotenBtn">Lofoten (prøve)</button></div><div class="modes courses"><button class="ghost" id="raceBtn">Kappløp (test)</button><button class="ghost" id="freeBtn">Fri kjøring (test)</button><button class="ghost" id="ctrlBtn"></button></div>
     <p class="hint" id="hint"></p>
     <p class="best" id="bestT"></p>
+    <p class="omlink"><a href="om.html">Om spillet og kreditering</a></p>
   </div>
 </section>
 
@@ -141,7 +142,7 @@
   <div class="mapTop"><button class="mapback" id="mapBack" aria-label="Tilbake til startskjermen">&lsaquo; Tilbake</button><h2>Banekart</h2><span class="mapscore" id="mapScore" aria-live="polite"></span></div>
   <div class="mapBody">
     <div class="mapWrap" id="mapWrap"><div class="mapStage" id="mapStage"><canvas class="mapGL" id="mapGL" hidden></canvas><img class="mapArt" src="art/map.svg" alt="" aria-hidden="true" draggable="false"><div id="mapPins" role="group" aria-label="Baner"></div><button class="mapover" id="mapOver" hidden>Oversikt</button><p class="mapcred" id="mapCred" hidden>Terreng: Mapzen/AWS Terrain Tiles (SRTM, GEBCO m.fl.). Trær, hus og landemerker er dekor.</p></div></div>
-    <aside class="mapCard" id="mapCard" aria-live="polite"></aside>
+    <div class="mapDeck" id="mapDeck"></div>
   </div>
   <div id="mapToast" role="status"></div>
 </section>
@@ -211,7 +212,7 @@
   <button class="ghost" id="musikkBtn">Musikk: på</button>
   <button class="ghost" id="tipsBtn">Vis tips igjen</button>
   <button class="ghost" id="quitBtn">Til start</button>
-  <p style="margin-top:18px;font-size:12px"><a href="kreditering.html" style="color:inherit;opacity:.7">Kreditering</a></p>
+  <p class="omlink"><a href="om.html">Om spillet og kreditering</a></p>
 </section>
 
 <section id="over" class="screen center hidden">

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Om Jingle Sleigh</title>
+<meta name="description" content="Om Jingle Sleigh (Snøballjakten), et norsk 3D-akespill – og hvem som har laget modellene, terrenget og kartdataene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,900&family=Inter:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#ffcf87; --gold2:#f0a04b; --ink:#0a1230; --ink2:#14204a; --snow:#f3f6ff; --mute:#b7c1e0; --line:rgba(243,246,255,.14); }
+  * { box-sizing: border-box; }
+  html { background: var(--ink); }
+  body { margin: 0; min-height: 100vh; color: var(--snow); font: 500 16px/1.6 Inter, system-ui, sans-serif;
+    background: radial-gradient(120% 70% at 50% 0%, #22346e 0%, var(--ink2) 45%, var(--ink) 100%) fixed;
+    padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(40px + env(safe-area-inset-bottom, 0px)); }
+  main { max-width: 680px; margin: 0 auto; }
+  .back { display: inline-block; color: var(--gold); text-decoration: none; font-weight: 600; margin-bottom: 28px; }
+  .back:hover { text-decoration: underline; }
+  h1 { font: 900 italic clamp(34px, 8vw, 52px)/1.05 Fraunces, Georgia, serif; color: var(--gold); margin: 0 0 14px; }
+  h2 { font: 700 22px/1.2 Fraunces, Georgia, serif; color: var(--gold); margin: 40px 0 12px; padding-top: 22px; border-top: 1px solid var(--line); }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18px; color: var(--snow); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+  li b { color: var(--snow); font-weight: 600; }
+  a { color: var(--gold); text-underline-offset: 3px; }
+  a:hover { color: var(--gold2); }
+  .small { font-size: 14px; color: var(--mute); }
+  .play { display: inline-block; margin-top: 34px; padding: 14px 26px; border-radius: 999px; background: linear-gradient(180deg, var(--gold), var(--gold2));
+    color: var(--ink); font-weight: 800; text-decoration: none; }
+  .play:hover { color: var(--ink); filter: brightness(1.06); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">&lsaquo; Til spillet</a>
+  <h1>Om Jingle Sleigh</h1>
+  <p class="lede">Jingle Sleigh, også kalt Snøballjakten, er et norsk 3D-akespill for mobil og PC. Du jager tyvene nedover løypa, kaster snøball, hopper og dukker. Du kan kjøre kappløp på baner fra ekte steder, og det er en ny luke i julekalenderen hver dag fram til jul.</p>
+  <p class="small">Spillet kjører rett i nettleseren og trenger JavaScript og WebGL.</p>
+
+  <h2>Fjellene i bakgrunnen</h2>
+  <p>Fjellene rundt banene lages i Blender av spillets egen generator. To av banene bruker ekte terreng. Det er hentet fra modellene nedenfor, gjort om til høydekart og gitt vinterfarger. Begge er lisensiert under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <ul>
+    <li><b>Romsdalen (Trollstigen):</b> <a href="https://sketchfab.com/3d-models/none-ac6dc3ce1dc8431180fb2591cf7c457f">«Romsdalen»</a> av <a href="https://sketchfab.com/terratec">Henrik / terratec</a>.</li>
+    <li><b>Rosengarten (Dolomittene):</b> <a href="https://sketchfab.com/3d-models/none-836cecff88bc4a41bea0072e496232fc">«Rosengarten, Dolomites, Italy»</a> av <a href="https://sketchfab.com/realviz">realviz</a>.</li>
+  </ul>
+  <p class="small">Begge modellene er endret: de er gjort om til høydekart, høydene er skalert, og de er beskåret og fargelagt.</p>
+
+  <h2>Modeller og figurer</h2>
+  <ul>
+    <li><b>Steinbru:</b> <a href="https://sketchfab.com/3d-models/none-38879ba7169d4944ac3ef85580f5b1a5">«Stone Bridge»</a> av xplanepilot, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Modellen er forenklet, og den samme er også lagt ut av tech.service.allwe.</li>
+    <li><b>Snømannen og hjorten:</b> laget med Meshy AI.</li>
+    <li><b>Ola, Ingrid, Jonas og de to tyvene på kjelke:</b> AI-genererte 3D-modeller laget for spillet.</li>
+    <li><b>Grantrær, busker, bygninger, tråkkemaskiner og de øvrige figurene og rekvisittene:</b> laget for spillet i Blender.</li>
+  </ul>
+
+  <h2>Kart og data</h2>
+  <ul>
+    <li><b>Løypeform og retning for Trollstigen og Dolomittene:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bidragsytere</a> (ODbL).</li>
+    <li><b>Høyder for Dolomittene:</b> <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</li>
+    <li><b>Terreng i banekartet:</b> Mapzen/AWS Terrain Tiles (SRTM, GEBCO m.fl.). Trær, hus og landemerker i kartet er dekor.</li>
+  </ul>
+
+  <h2>Teknikk</h2>
+  <ul>
+    <li><b>3D-motor:</b> <a href="https://threejs.org">three.js</a> (MIT).</li>
+  </ul>
+
+  <a class="play" href="./">Til spillet</a>
+</main>
+</body>
+</html>

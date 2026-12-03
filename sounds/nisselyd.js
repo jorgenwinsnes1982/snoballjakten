@@ -16,33 +16,44 @@
   // what the game's sound calls play: [file, volume, delay in seconds]. Calls that are not here stay silent.
   const EVENTS = { crash: [['krasj', 1], ['au', .9, .16]], flump: [['krasj', .7]], avalanche: [['krasj', .85]], hit: [['treff', 1]], smash: [['treff', .9]], throw: [['kast', 1]],
     jump: [['hopp', 1]], land: [['landing', .9]], boost: [['boost', 1]], skrens: [['skrens', 1]], port: [['port', .9]], pickup: [['port', .45, 0, 1.3]], bom: [['bom', 1]], tell: [['tell', 1]], kjor: [['kjor', 1]], gave: [['gave', 1]],
-    nissegave: [['nissegave', 1], ['pakke', .8, .1]] };
+    nissegave: [['nissegave', 1], ['pakke', .8, .1]],
+    // the calls that used to stay silent, made from the same recordings so every course sounds the same
+    wave: [['port', 1], ['gave', .6, .1, 1.26]], bell: [['pakke', .75]], slip: [['skrens', .45, 0, 1.45]], reindeer: [['prust', .9]], whistle: [['boost', .35, 0, 1.6]],
+    over: [['krasj', .6], ['bom', .9, .2, .8]], crack: [['treff', .8, 0, 1.5]], boom: [['krasj', .6, 0, .7]], bang: [['treff', 1, 0, .8]], empty: [['bom', .45, 0, 1.4]],
+    oof: [['au', .8]], yelp: [['au', .9, 0, 1.25]], ko: [['treff', 1], ['au', .8, .12]], strike: [['treff', 1, 0, .8], ['port', .7, .1]] };
   const ENABLED = true;    // the one switch for these sounds
   const KEY = 'sj_nisselyd';
   let on = ENABLED; try { on = ENABLED && localStorage.getItem(KEY) !== '0'; } catch (e) {}
   let ctx = null, master = null, loading = false, loops = null, drive = null, last = 0, heard = false;
   const lastAt = {};
   // the music: three stems of one song, started on the same clock, so they can be turned up and down and stay in time
-  const STEMS = ['other', 'bass', 'drums'], SONG = [.025, 64.025], MUSIC_GAIN = .22, MKEY = 'sj_musikk';   // 32 bars at 120 BPM after the file's lead-in
+  const STEMS = ['other', 'bass', 'drums'], LEAD = .025, MUSIC_GAIN = .22, MKEY = 'sj_musikk';   // every song has a short lead-in, then whole bars that loop
+  // one song per course: file prefix, tempo and bars in the loop (made by tools/sounds/make_music.py). Without its files a course plays the park song.
+  const TRACKS = { park: { f: 'musikk', bpm: 120, bars: 32 }, tirol: { f: 'musikk_tirol', bpm: 112, bars: 28 }, trollstigen: { f: 'musikk_trollstigen', bpm: 104, bars: 26 },
+    zermatt: { f: 'musikk_zermatt', bpm: 96, bars: 24 }, dolomittene: { f: 'musikk_dolomittene', bpm: 120, bars: 30 }, niseko: { f: 'musikk_niseko', bpm: 100, bars: 25 },
+    grindelwald: { f: 'musikk_grindelwald', bpm: 112, bars: 28 }, floyen: { f: 'musikk_floyen', bpm: 120, bars: 30 }, hoppbakken: { f: 'musikk_hoppbakken', bpm: 128, bars: 32 },
+    lofoten: { f: 'musikk_lofoten', bpm: 96, bars: 24 } };
   let musicOn = true; try { musicOn = localStorage.getItem(MKEY) !== '0'; } catch (e) {}
-  const stems = {}; let song = null, pace = 0, duckUntil = 0;
+  const tracks = {}; let song = null, pace = 0, duckUntil = 0;
   const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  function loadMusic() {
-    for (const name of STEMS) fetch('sounds/spill/musikk_' + name + '.mp3')
+  function loadMusic(id) {   // each song is fetched the first time its course is ridden
+    id = TRACKS[id] ? id : 'park'; if (tracks[id]) return; const T = tracks[id] = { stems: {} };
+    for (const name of STEMS) fetch('sounds/spill/' + TRACKS[id].f + '_' + name + '.mp3')
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(data => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)))
-      .then(buf => { stems[name] = buf; })
-      .catch(e => console.warn('[musikk]', name, e.message || e));
+      .then(buf => { T.stems[name] = buf; })
+      .catch(e => console.warn('[musikk]', id, name, e.message || e));
   }
-  function startMusic() {
-    if (!STEMS.every(n => stems[n])) return;
+  const ready = id => !!tracks[id] && STEMS.every(n => tracks[id].stems[n]);
+  function startMusic(id) {
+    const st = tracks[id].stems, K = TRACKS[id], end = LEAD + K.bars * 240 / K.bpm;
     const bus = ctx.createGain(), filter = ctx.createBiquadFilter(), when = ctx.currentTime + .08;
     bus.gain.value = 0; filter.type = 'lowpass'; filter.frequency.value = 18000; filter.Q.value = .3; filter.connect(bus); bus.connect(master);
-    song = { bus, filter, parts: {} };
+    song = { id, bus, filter, parts: {} };
     for (const name of STEMS) {
       const s = ctx.createBufferSource(), g = ctx.createGain();
-      s.buffer = stems[name]; s.loop = true; s.loopStart = SONG[0]; s.loopEnd = Math.min(SONG[1], stems[name].duration);
-      g.gain.value = 0; s.connect(g); g.connect(filter); s.start(when, SONG[0]); song.parts[name] = { s, g };
+      s.buffer = st[name]; s.loop = true; s.loopStart = LEAD; s.loopEnd = Math.min(end, st[name].duration);
+      g.gain.value = 0; s.connect(g); g.connect(filter); s.start(when, LEAD); song.parts[name] = { s, g };
     }
   }
   function stopMusic() {
@@ -89,7 +100,7 @@
       ctx = new C();
       const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
       master = ctx.createGain(); master.gain.value = 0; master.connect(comp);
-      load(); loadMusic();
+      load(); loadMusic('park');
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   }
@@ -206,7 +217,10 @@
     music(m) {
       if (!on || !musicOn || !ctx) return;
       this.alive();
-      if (!song) { startMusic(); if (!song) return; }
+      const want = TRACKS[m.level] ? m.level : 'park'; loadMusic(want);
+      const pick = ready(want) ? want : ready('park') ? 'park' : null;   // the course's own song, or the park song until it has loaded (or if it has no files)
+      if (song && pick && song.id !== pick) stopMusic();
+      if (!song) { if (!pick) return; startMusic(pick); }
       pace += (m.speed - pace) * Math.min(1, m.dt * 1.8);   // follows the speed calmly, so a bump does not pull the drums
       const s = m.boost ? 1 : pace;
       const mix = m.finish ? { other: 1, bass: 0, drums: 0 } : { other: .8 + .2 * s, bass: .12 + .88 * step(.15, .45, s), drums: step(.45, .72, s) };

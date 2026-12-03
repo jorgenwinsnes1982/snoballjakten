@@ -640,7 +640,8 @@ const bankBase = (u, z) => {
 const gY = (u, z) => cy(z) + bank(u, z) + spH(u, z, false);   // what you ride on (a bridge counts)
 const gYT = (u, z) => cy(z) + bank(u, z) + spH(u, z, true);   // the snow surface
 const wallRoll = (u, z) => Math.atan((spH(u + .15, z, false) - spH(u - .15, z, false)) / .3);   // how far the ground tips you sideways (halfpipe wall, banked ice)
-const leanOnWall = (o, u, z, air, dt) => o.wall = damp(o.wall || 0, air ? 0 : wallRoll(u, z), 6, dt);   // same easing as the player
+const sideRoll = (u, z) => clamp(Math.atan((gY(u + .4, z) - gY(u - .4, z)) / .8) + (lofMode() ? Math.atan((lofBerm(u + .4, z) - lofBerm(u - .4, z)) / .8) * .85 : 0), -.6, .6);   // the whole surface under the runners: side slope, bumps, berms, halfpipe wall
+const leanOnWall = (o, u, z, air, dt) => o.wall = damp(o.wall || 0, air ? 0 : sideRoll(u, z), 6, dt);   // the others (rivals, thieves, keeper) lie flat on the ground across as well as along, same easing as the player
 const wpos = (u, z, h = 0, out = new THREE.Vector3()) => out.set(cx(z) + u, gY(u, z) + h, z);
 const pathYaw = z => Math.atan2(-(cx(z - 1) - cx(z + 1)) / 2, 1);
 const pathPitch = z => Math.atan2((cy(z - 1) - cy(z + 1)) / 2, 1);
@@ -1810,7 +1811,7 @@ function rideSound(dt) {   // wind and runners follow your speed; the runners go
     const going = th.snd === undefined ? 0 : (far - th.snd) / Math.max(dt, 1e-3); th.snd = far; th.sndV = damp(th.sndV || 0, going, 4, dt);
     L.motor(clamp(1 - (far - 5) / 28, .1, 1), clamp((th.u - P.lat) / 8, -.85, .85), clamp(1 - th.sndV * .012, .84, 1.16) * (th.hit ? Math.max(.6, 1 - th.spin * .3) : 1));
   } else L.motor(0);
-  L.music({ speed, boost: P.boostT > 0, air: P.air && P.airT > .3, finish: !!fin, santa: !!santa.it, dt });
+  L.music({ level: LV.id, speed, boost: P.boostT > 0, air: P.air && P.airT > .3, finish: !!fin, santa: !!santa.it, dt });
 }
 function santaDrop() {
   if (!santa.pool) santa.pool = Array.from({ length: SANTA.parcels + 2 }, makeParcel);
@@ -4479,8 +4480,10 @@ function makeTsFar() {
 function updateTsFar(dt) {
   tsFallMat.uniforms.uT.value = (tsFallMat.uniforms.uT.value + dt) % 600;
   const show = LV.id === 'trollstigen' && !PICK;
-  if (!show) { if (tsFar) tsFar.visible = false; return; }
-  tsFar = tsFar || makeTsFar(); tsFar.visible = true; skyline.visible = false;
+  if (!show) { if (tsFar) tsFar.visible = false; alpineHide('trollstigen'); return; }
+  skyline.visible = false;
+  if (alpineUpdate('trollstigen', 0, -.14, tsHeading(-P.z))) { if (tsFar) tsFar.visible = false; return; }   // the baked walls of Trolltindene, turned with the hairpins like the old ring
+  tsFar = tsFar || makeTsFar(); tsFar.visible = true;
   tsFar.position.set(camera.position.x, camera.position.y - 62, camera.position.z); tsFar.rotation.y = tsHeading(-P.z);
 }
 function updateFloyenFar(dt) {
@@ -4533,21 +4536,37 @@ function updateFloyenFar(dt) {
    sunset and the haze all come from the renderer. Loaded the first time a course that uses it is ridden.  ?mtn=low|med|high|off   (off = the old far view)
    Tune live: __alpine.levels.zermatt.s / .y / .yaw, __alpine.U.uHazeK.value */
 const ALPINE = {
-  levels: { zermatt: { v: 'zermatt', s: .1, hy: 1.1, dy: 420, yaw: 0, turn: .3, gain: 1.0, haze: 0xd7c6e0, hazeK: .0005 },
-  grindelwald: { v: 'grindelwald', s: .1, hy: 1.1, dy: 420, yaw: 0, turn: .2, gain: 1.0, haze: 0xc3cbe6, hazeK: .0005 },
-  niseko: { v: 'niseko', s: .1, hy: 1.1, dy: 420, yaw: 0, turn: 0, gain: 1.0, haze: 0xc9d3ea, hazeK: .0005 } },   // s: metres -> game units (the ring is 0.5-15 km), hy: extra vertical squash, gain: brightness of the baked albedo, haze: the colour the far rings melt into, dy: where the valley floor sits (distance in units; it follows the camera's pitch like the old view, so the landmark stays in frame on steep stretches), yaw: turns the view, turn: extra yaw over the run (0..1 = start..finish), so the landmark drifts round as you ride
+  levels: { zermatt: { v: 'zermatt', s: .1, hy: 1.1, drop: 162, yaw: 0, turn: .3, gain: 1.5, haze: 0xd7c6e0, hazeK: .0005 },
+  grindelwald: { v: 'grindelwald', s: .1, hy: 1.1, drop: 177, yaw: 0, turn: .2, gain: 1.5, haze: 0xc3cbe6, hazeK: .0005 },
+  niseko: { v: 'niseko', lm: true, s: .1, hy: 1.1, drop: 239, yaw: 0, turn: 0, gain: 1.6, haze: 0xc9d3ea, hazeK: .0005 },
+  trollstigen: { v: 'trollstigen', s: .1, hy: 1.0, drop: 59, skip: ['near'], yaw: 0, turn: 0, gain: 1.45, haze: 0x5d6f96, hazeK: .0003 },
+  dolomittene: { v: 'dolomittene', lm: true, rock: 0x9c9288, s: .1, hy: 1.0, drop: 172, yaw: 0, turn: .15, gain: 1.4, haze: 0xd8b0c0, hazeK: .0005 },
+  lofoten: { v: 'lofoten', skip: ['near', 'far'], s: .1, hy: 1.6, drop: 85, yaw: 0, turn: 0, gain: 1.25, haze: 0x2a4a66, hazeMix: .6, tint: 0xb4c8ff, hazeK: .0005 } },   // hazeMix: share of the course's own haze colour over the sky's horizon (Lofoten's aurora horizon turned the range green)   // s: metres -> game units (the ring is 0.5-15 km), hy: extra vertical squash, gain: brightness of the baked albedo, haze: the colour the far rings melt into, drop: how far (units) under the camera the valley floor sits; fixed, so the range holds still against the horizon however the camera tips, yaw: turns the view, turn: extra yaw over the run (0..1 = start..finish), so the landmark drifts round as you ride
   presets: { low: { near: 'lod2', mid: 'lod1', far: 'lod0' }, med: { near: 'lod1', mid: 'lod0', far: 'lod0' }, high: { near: 'lod0', mid: 'lod0', far: 'lod0' } },
   q: new URLSearchParams(location.search).get('mtn') || 'high', root: null, v: null, loading: null, mat: null, tris: 0,
-  U: { uHazeCol: { value: new THREE.Color(0x8f9fcc) }, uHazeK: { value: .0018 }, uHazeMax: { value: .94 } },   // haze: 16 % at 100 units, 42 % at 300, 76 % at 800
+  U: { uHazeCol: { value: new THREE.Color(0x8f9fcc) }, uHazeK: { value: .0018 }, uHazeMax: { value: .94 }, uRock: { value: new THREE.Color(0x3b3936) }, uGlowC: { value: new THREE.Color(0xffa070) }, uGlowK: { value: 0 } },   // haze: 16 % at 100 units, 42 % at 300, 76 % at 800
 };
 window.__alpine = ALPINE;
 function alpineMat() {
   if (ALPINE.mat) return ALPINE.mat;
   const m = ALPINE.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, fog: false });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, ALPINE.U);   // distance haze in the light's own space: less contrast and colour with distance, then towards the fog colour
-    sh.fragmentShader = 'uniform vec3 uHazeCol; uniform float uHazeK, uHazeMax;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      'float _h = min(1.0 - exp(-length(vViewPosition) * uHazeK), uHazeMax); float _l = dot(outgoingLight, vec3(.299, .587, .114));\n  outgoingLight = mix(mix(outgoingLight, vec3(_l), _h * .45), uHazeCol, _h);\n#include <opaque_fragment>');
+    Object.assign(sh.uniforms, ALPINE.U);
+    sh.vertexShader = 'varying vec3 vLP, vLN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vLP = position; vLN = objectNormal;');
+    // snow and rock per pixel: the baked vertex colour is far too coarse on the mid and far rings (100 m+ between vertices), so it only says roughly where
+    // snow lies; slope + noise in the mesh's own metres draw the crisp edge, the gullies and the rock texture. Then haze: contrast and colour go first,
+    // then the sky's own horizon colour (aerial perspective), so the range melts into the sky that is actually behind it.
+    sh.fragmentShader = `uniform vec3 uHazeCol, uRock, uGlowC; uniform float uHazeK, uHazeMax, uGlowK; varying vec3 vLP, vLN;
+float _hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float _vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(_hs(i), _hs(i + vec2(1, 0)), f.x), mix(_hs(i + vec2(0, 1)), _hs(i + 1.), f.x), f.y); }
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 vc = diffuseColor.rgb; float lum = dot(vc, vec3(.299, .587, .114)); vec3 n = normalize(vLN);
+    vec2 q = vLP.xz + vLP.y * .35; float f = _vn(q / 240.) * .55 + _vn(q / 61.) * .3 + _vn(q / 15.) * .15, g = _vn(q / 6.5 + 7.);
+    float s = clamp(lum * 1.15 + (n.y - .72) * 1.7 + (f - .5) * .9, 0., 1.), snow = smoothstep(.44, .56, s);
+    vec3 rock = uRock * (.6 + .55 * f) * (.8 + .35 * g) * (1. + .12 * sin(vLP.y / 23. + f * 5.));   // strata, crevices
+    vec3 sn = vec3(.88, .92, 1.) * (.92 + .08 * f) + uGlowC * uGlowK * smoothstep(1200., 3600., vLP.y);   // alpenglow only on the high summits
+    diffuseColor.rgb = mix(rock, sn, snow) * diffuse; }`).replace('#include <opaque_fragment>',
+      'float _h = min(1.0 - exp(-length(vViewPosition) * uHazeK), uHazeMax); float _l = dot(outgoingLight, vec3(.299, .587, .114));\n  outgoingLight = mix(mix(outgoingLight, vec3(_l), _h * .3), uHazeCol, _h);\n#include <opaque_fragment>');
   };
   return m;
 }
@@ -4555,26 +4574,33 @@ function alpineEnsure(id) {   // true when the rings for this course are in the 
   const L = ALPINE.levels[id]; if (!L || ALPINE.q === 'off') return false;
   if (ALPINE.root && ALPINE.v === L.v) return true;
   if (ALPINE.loading) return false;
-  const pre = ALPINE.presets[ALPINE.q] || ALPINE.presets.high, names = ['near', 'mid', 'far'];
-  ALPINE.loading = Promise.all(names.map(l => new GLTFLoader().loadAsync(`models/alpine/${L.v}_${l}_${pre[l]}.glb`))).then(gl => {
+  const pre = ALPINE.presets[ALPINE.q] || ALPINE.presets.high, names = ['near', 'mid', 'far'].concat(L.lm ? ['landmark'] : []);   // lm: a fine mesh of the signature summit (Tre Cime)
+  ALPINE.loading = Promise.all(names.map(l => new GLTFLoader().loadAsync(l === 'landmark' ? `models/alpine/${L.v}_landmark.glb` : `models/alpine/${L.v}_${l}_${pre[l]}.glb`))).then(gl => {
     if (ALPINE.root) { scene.remove(ALPINE.root); ALPINE.root.traverse(o => o.geometry && o.geometry.dispose()); }
     const root = new THREE.Group(); ALPINE.tris = 0;
     gl.forEach((g, i) => g.scene.traverse(o => {
       if (!o.isMesh) return;
-      o.material = alpineMat(); o.renderOrder = i - 3; o.castShadow = o.receiveShadow = false;   // near first, so the far rings lose the depth test early (no overdraw); far mountains never cast or get shadows
+      o.material = alpineMat(); o.userData.layer = names[i]; o.renderOrder = names[i] === 'landmark' ? -4 : i - 3; o.castShadow = o.receiveShadow = false;   // near first, so the far rings lose the depth test early (no overdraw); far mountains never cast or get shadows
       o.geometry.computeBoundingSphere(); ALPINE.tris += o.geometry.index.count / 3; root.add(o.parent === g.scene ? o : o.clone());
     }));
     root.visible = false; scene.add(root); ALPINE.root = root; ALPINE.v = L.v; ALPINE.loading = null;
   }).catch(e => { console.warn('[alpine]', e); ALPINE.q = 'off'; ALPINE.loading = null; });
   return false;
 }
-function alpineUpdate(id, p, ang) {   // each frame while the course is on: keep the rings around the camera. false = not ready (or off), draw the old view
+const _alpDir = new THREE.Vector3(), _alpC = new THREE.Color();
+function alpineUpdate(id, p, ang, yaw2) {   // yaw2: extra turn from the course itself (Trollstigen's hairpins)   // each frame while the course is on: keep the rings around the camera. false = not ready (or off), draw the old view
   if (!alpineEnsure(id)) return false;
-  const L = ALPINE.levels[id], r = ALPINE.root; r.visible = true;
-  r.scale.set(L.s, L.s * (L.hy || 1), L.s); r.rotation.y = L.yaw + (L.turn || 0) * (p || 0); r.position.set(camera.position.x, camera.position.y + Math.tan(ang) * L.dy, camera.position.z);
-  ALPINE.U.uHazeCol.value.set(L.haze); ALPINE.U.uHazeK.value = L.hazeK || .0018; alpineMat().color.setScalar(L.gain || 1); return true;
+  camera.getWorldDirection(_alpDir); if (_alpDir.z > .25 || document.body.classList.contains('finished')) { alpineHide(id); return true; }   // looking back up the hill, or the finish view (low camera tipped up at the riders): any backdrop pinned under the camera hangs in the air above the slope, so neither the rings nor the old far view (true = caller hides it): sky over the crest
+  const L = ALPINE.levels[id], r = ALPINE.root; r.visible = true; cityGlow.visible = false;
+  const SG = sky.material.uniforms.uGlow; if (SG) { ALPINE.glow0 = ALPINE.glow0 || SG.value.clone(); SG.value.set(L.glow || 0x34466e); }   // the simple sky's horizon glow is the park's town light (brown-orange): over the mountains it read as a red sky, so dusk blue instead
+  for (const o of r.children) o.visible = !(L.skip && L.skip.includes(o.userData.layer));   // skip: layers a course does without (Trollstigen has its own valley walls close by)   // the town's orange glow belongs to the park: over the mountains it stained the sky brown-red
+  r.scale.set(L.s, L.s * (L.hy || 1), L.s); r.rotation.y = L.yaw + (L.turn || 0) * (p || 0) + (yaw2 || 0); const ref = cy(-RACE_LEN * .5); let y0 = camera.position.y - L.drop + .1 * (ref - camera.position.y);   // the rings are a 1:10 miniature: following the camera 90 % in height gives true parallax (the range rises a little as you ride down), and never follows its pitch — that made it bob up to 1 km and lift off the ground on crests
+  const az = -RACE_LEN * .5, ax = cx(az), k = Math.min(.1, (L.skip && L.skip.includes('near') ? 50 : 25) / Math.max(1, RACE_LEN * .5)); r.position.set(camera.position.x + k * (ax - camera.position.x), y0, camera.position.z + k * (az - camera.position.z));   // follow 90 % across and along too, so the 1:10 model moves like the real range 10x as far off (100 % made it slide along with you); where the near ring is on (inner edge 50 units) the shift is held to 25 units (50 without it; the mid ring starts at 200) so you never ride into it
+  const SU = window.__gfx && window.__gfx.sky && window.__gfx.sky.U;   // haze = the live horizon of the sky mood (falls back to the course's own colour)
+  if (SU && SU.uHor) { ALPINE.U.uHazeCol.value.copy(SU.uHor.value).lerp(SU.uMidF ? SU.uMidF.value : SU.uHor.value, .15); if (L.hazeMix) ALPINE.U.uHazeCol.value.lerp(_alpC.set(L.haze), L.hazeMix); } else ALPINE.U.uHazeCol.value.set(L.haze);
+  ALPINE.U.uRock.value.set(L.rock || 0x3b3936); if (SU && SU.uWarm) { ALPINE.U.uGlowC.value.copy(SU.uWarm.value); ALPINE.U.uGlowK.value = .14 * (SU.uWk ? SU.uWk.value : .5); } ALPINE.U.uHazeK.value = L.hazeK || .0018; alpineMat().color.set(L.tint || 0xffffff).multiplyScalar(L.gain || 1); /* tint: the aurora light turned Lofoten's range green, a cool cast puts it back to moonlit blue */ return true;
 }
-function alpineHide(id) { if (ALPINE.root && ALPINE.levels[id] && ALPINE.levels[id].v === ALPINE.v) ALPINE.root.visible = false; }   // only the course that owns the rings may hide them
+function alpineHide(id) { if (ALPINE.root && ALPINE.levels[id] && ALPINE.levels[id].v === ALPINE.v) { ALPINE.root.visible = false; if (ALPINE.glow0 && sky.material.uniforms.uGlow) sky.material.uniforms.uGlow.value.copy(ALPINE.glow0); } }   // only the course that owns the rings may hide them
 /* ---- Zermatt – Matterhorn: the models (tools/blender/zermatt.py -> models/zermatt.js, loaded the first time the course is ridden),
    what stands along the run (own random stream: no other course is touched) and the view: the mountain and the rack train ---- */
 let ZERM = null, zmAsked = null;
@@ -4789,7 +4815,7 @@ function dolomitteneChunk(chunk, index, z0, fairy, fcol) {
   const put = (name, u, z, ry, y, sc = 1, pitch = 0) => {
     const g = DOL[name]; if (!g) return;
     const M = new THREE.Matrix4().compose(new THREE.Vector3(cx(z) + u, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, ry, 0, 'YXZ')), new THREE.Vector3(sc, sc, sc));
-    solid.push(g.clone().applyMatrix4(M)); const w = DOL[name + 'Win']; if (w) windows.push(w.clone().applyMatrix4(M));
+    const G = g.clone().applyMatrix4(M); solid.push(G); const w = DOL[name + 'Win']; if (w) windows.push(w.clone().applyMatrix4(M)); return G;
   };
   const lantern = (u, z, y, sc = 2.2) => { const g = new THREE.Sprite(lampGlowMat); g.position.set(cx(z) + u, y, z); g.scale.setScalar(sc); chunk.group.add(g); };
   const lights = (z, a, b, top, sag, n = 34) => {   // a string of lights across the way
@@ -4811,7 +4837,10 @@ function dolomitteneChunk(chunk, index, z0, fairy, fcol) {
   // rock walls on both sides of the narrow passes: closed blocks side by side, taller where it is narrowest
   for (let k = 0; k < 6; k++) {
     const z = z0 - 3 - k * 6.7, d = -z, kk = dlChute(d); if (kk < .35) continue;
-    for (const side of [-1, 1]) { const u = side * (halfW(z) + 1.5 + R() * .7); put('vegg' + (((index + k + (side > 0 ? 1 : 0)) % 3 + 3) % 3), u, z, pathYaw(z) + (R() - .5) * .5, ground(u, z, 1) - .2, (1 + R() * .4) * (.7 + .3 * kk)); }
+    for (const side of [-1, 1]) { const u = side * (halfW(z) + 1.5 + R() * .7); const G = put('vegg' + (((index + k + (side > 0 ? 1 : 0)) % 3 + 3) % 3), u, z, pathYaw(z) + (R() - .5) * .5, ground(u, z, 1) - .2, (1 + R() * .4) * (.7 + .3 * kk));
+        if (G) { const pa = G.attributes.position; let over = 0;   // the walls lean: whatever of them stands above the run must stay outside its edge, or you ride under an overhang
+          for (let i = 0; i < pa.count; i++) { const vz = pa.getZ(i); if (pa.getY(i) > gY(0, vz) - .5) over = Math.max(over, halfW(vz) + .6 - side * (pa.getX(i) - cx(vz))); }
+          if (over > 0) G.translate(side * over, 0, 0); } }
   }
   // the rock gate in Forcella Col di Mezzo (solid pillars; the way runs between them)
   if (here(-1139)) { const z = -1139; put('bue', 0, z, pathYaw(z), gY(0, z) - .6, 1.6); for (const sd of [-1, 1]) chunk.colliders.push({ z, u: sd * 6.6, r: 3.0, hgt: 12, kind: 'stein' }); lantern(0, z, gY(0, z) + 6.2, 6); }
@@ -4839,7 +4868,7 @@ function dolomitteneChunk(chunk, index, z0, fairy, fcol) {
 let dlFar = null, dlTre = null, dlAngle = null; const _dlDir = new THREE.Vector3();
 function updateDolomitteneFar(dt) {
   const show = LV.id === 'dolomittene' && !PICK && !!DOL;
-  if (!show) { if (dlFar) dlFar.visible = false; return; }
+  if (!show) { if (dlFar) dlFar.visible = false; alpineHide('dolomittene'); return; }
   if (!dlFar) {
     dlFar = new THREE.Group();
     const mist = new THREE.Color(0xc79aa8);
@@ -4864,7 +4893,6 @@ function updateDolomitteneFar(dt) {
   }
   skyline.visible = false;
   const d = Math.max(0, -P.z), p = clamp(d / 2000, 0, 1);
-  dlFar.visible = true;
   camera.getWorldDirection(_dlDir);
   const want = clamp(Math.asin(clamp(_dlDir.y, -1, 1)) + .14, -.4, -.08); dlAngle = dlAngle === null || state !== 'play' ? want : damp(dlAngle, want, 2.2, dt);
   dlFar.position.set(camera.position.x * .92, camera.position.y + Math.tan(dlAngle) * 260, camera.position.z - 260);
@@ -4872,6 +4900,7 @@ function updateDolomitteneFar(dt) {
   const halfH = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);   // a phone held upright sees little to the side: shrink the towers and keep them in view
   dlTre.scale.setScalar(4.4 * clamp(camera.aspect / 1.1, .5, 1));
   dlTre.position.x = -Math.tan(lerp(Math.min(.16, halfH * .62), Math.min(.4, halfH * .82), p)) * 430;
+  dlFar.visible = !alpineUpdate('dolomittene', p, dlAngle);   // the baked rings with Tre Cime replace the painted ranges once loaded
 }
 /* ---- Niseko – Yotei: the models (tools/blender/niseko.py -> models/niseko.js, loaded the first time the course is ridden),
    what stands along the run (own random stream: no other course is touched) and the view: Mt. Yotei straight ahead, the gondola cabins and the onsen steam ---- */
@@ -5177,19 +5206,19 @@ let lofFar = null, lofHead = 0, lofT = 0; const _lofDir = new THREE.Vector3();
 function updateLofFar(dt) {
   const show = LV.id === 'lofoten' && !PICK && !!LOF2;
   for (let i = lofFlash.length - 1; i >= 0; i--) { const f = lofFlash[i]; if (!f.core.parent) { lofFlash.splice(i, 1); continue; } lofT += dt / Math.max(1, lofFlash.length); const k = .8 + .5 * Math.max(0, Math.sin(lofT * 1.7)) ** 3; f.halo.scale.setScalar(22 * k); }
-  if (!show) { if (lofFar) lofFar.visible = false; return; }
+  if (!show) { if (lofFar) lofFar.visible = false; alpineHide('lofoten'); return; }
   if (!lofFar) {
     lofFar = new THREE.Group();
     const mk = (g, sc) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); m.scale.setScalar(sc); lofFar.add(m); return m; };
     lofFar.A = mk(LOF2.ankerA, 2.7); lofFar.B = mk(LOF2.ankerB, 3.7);
     lofFar.traverse(o => { o.frustumCulled = false; }); scene.add(lofFar);
   }
-  lofFar.visible = true;
   camera.getWorldDirection(_lofDir);
   const yaw = Math.atan2(_lofDir.x, -_lofDir.z), halfH = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);   // a phone held upright sees little to the side
   const want = yaw * .5 - Math.min(.2, halfH * .5); lofHead = state !== 'play' ? want : damp(lofHead, want, 1.5, dt);
   const place = (m, D, h, y) => { m.position.set(camera.position.x + Math.sin(h) * D, camera.position.y + y, camera.position.z - Math.cos(h) * D); m.rotation.y = -h; };
   place(lofFar.A, 440, lofHead, -17); place(lofFar.B, 700, lofHead - .5, -30);
+  lofFar.visible = !alpineUpdate('lofoten', 0, clamp(Math.asin(clamp(_lofDir.y, -1, 1)) + .14, -.4, -.08));   // the baked peaks stand still in the world; the old pair swung round with the steering
 }
 /* ---- Fløyen: super-G gates (flGate) and snow stakes along the edges (flGuides). Only to look at: the gates count as before ---- */
 /* the gates are set as in a super-G: on each side a cloth stretched between two thin poles, red and blue by turns, so the gate
@@ -7031,7 +7060,7 @@ function buildSplash() {
       base = mix(base, [V.haze[0] * 1.15, V.haze[1] * 1.15, V.haze[2] * 1.12], Math.max(fogA, Math.min(.16, Math.pow(Math.max(0, z - 120) / 420, 1.3))));
       const dim = 1 - .3 * smooth(z, 120, 250); return [base[0] * dim, base[1] * dim, base[2] * (dim + .03)]; }));
     SPL.tY = tY;
-    { const ng = new THREE.PlaneGeometry(150, 130, 110, 96).rotateX(-Math.PI / 2).translate(0, 0, 35), nq = ng.attributes.position;
+    { const ng = new THREE.PlaneGeometry(150, 262, 110, isTouch ? 130 : 180).rotateX(-Math.PI / 2).translate(0, 0, 101), /* the lit snow reaches the top of the run (z 232), where the riders set off; it stopped at z 100 and the crest above was bare blue mist */ nq = ng.attributes.position;
       for (let i = 0; i < nq.count; i++) nq.setY(i, tY(nq.getX(i), nq.getZ(i)) + .04);
       ng.computeVertexNormals();
       const gm = new THREE.MeshStandardMaterial({ color: V.meadow ? 0x5d76b8 : 0xdfe8ff, roughness: .92 }); gm.onBeforeCompile = snowLegacy; if (GFX) GFX.patchGround(gm);
@@ -7724,7 +7753,7 @@ const SFX = {
   over() { const t = AU.ctx.currentTime; [86, 83, 79, 74, 69].forEach((m, k) => celesta(m, t + k * .17, 1, AU.sfx)); },
   wave() { const t = AU.ctx.currentTime; [74, 78, 81, 86].forEach((m, k) => celesta(m, t + k * .08, .9, AU.sfx)); jingle(t, 2); jingle(t + .2, 2); },
 };
-const sfx = (name, a) => { if (AU.ctx && !AU.muted && SFX[name]) SFX[name](a); if (state === 'play') window.NisseLyd?.fx(name); };   // 'bell' and 'bang' are hooks: no sound made for them yet
+const sfx = (name, a) => { if (AU.ctx && !AU.muted && SFX[name]) SFX[name](a); window.NisseLyd?.fx(name); };   // 'bell' and 'bang' are hooks: no sound made for them yet
 const buzz = ms => { try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(ms); } catch (e) {} };
 function setMute(m) {
   AU.muted = m; store.set('sj_muted2', m);
@@ -7876,16 +7905,34 @@ function pop(text, p, cls = '') {
 }
 function updatePops(dt) {
   const W = innerWidth, H = innerHeight;
+  // keep clear of the other centre texts: below the stretch name while it shows, and below the jump length
+  let floor = 0; if (pops.length) { for (const id of ['banner', 'jumpLen']) { const e = $(id); if (e && (id === 'banner' ? e.classList.contains('on') : !e.classList.contains('hidden'))) floor = Math.max(floor, e.getBoundingClientRect().bottom + 22); } }
   for (let i = pops.length - 1; i >= 0; i--) {
     const o = pops[i]; o.t += dt; o.p.y += dt * 1.6;
     _pv.copy(o.p).project(camera);
     const k = o.t < .12 ? o.t / .12 * 1.3 : 1.3 - Math.min(.3, (o.t - .12) * 1.5);
     const a = o.t > .65 ? 1 - (o.t - .65) / .3 : 1;
-    if (o.lane) { o.el.style.transform = `translate(${W / 2}px,${o.lane}px) translate(-50%,-50%)`; o.el.style.opacity = Math.max(0, a); if (o.t > .95) { o.el.remove(); pops.splice(i, 1); } continue; }
-    o.el.style.transform = `translate(${(_pv.x * .5 + .5) * W}px,${(-_pv.y * .5 + .5) * H}px) translate(-50%,-50%) rotate(${o.rot}deg) scale(${k})`;
+    if (o.lane) { o.el.style.transform = `translate(${W / 2}px,${Math.max(o.lane, floor)}px) translate(-50%,-50%)`; o.el.style.opacity = Math.max(0, a); if (o.t > .95) { o.el.remove(); pops.splice(i, 1); } continue; }
+    o.el.style.transform = `translate(${(_pv.x * .5 + .5) * W}px,${Math.max((-_pv.y * .5 + .5) * H, floor)}px) translate(-50%,-50%) rotate(${o.rot}deg) scale(${k})`;
     o.el.style.opacity = Math.max(0, a);
     if (o.t > .95 || _pv.z > 1) { o.el.remove(); pops.splice(i, 1); }
   }
+}
+/* "DU" over your own sled: the others look like you, so say which one is yours — through the countdown and the first seconds, the whole run with friends */
+const meTag = (() => {
+  const c = document.createElement('canvas'); c.width = 192; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#ffcf5a'; x.beginPath(); x.roundRect(28, 8, 136, 74, 37); x.fill();
+  x.beginPath(); x.moveTo(78, 80); x.lineTo(114, 80); x.lineTo(96, 112); x.closePath(); x.fill();
+  x.fillStyle = '#14204a'; x.font = '800 52px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('DU', 96, 47);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+  sp.scale.set(.6, .4, 1); sp.position.set(0, 1.42, 0); /* just over the hat: higher, and the chase camera put it over the rider ahead */ sp.renderOrder = 20; sp.visible = false; player.add(sp); return sp;
+})();
+function updateMeTag() {
+  const mp = typeof MP !== 'undefined' && MP.on && MP.peers && MP.peers.size > 0;
+  const live = FREE && (RACE || mp) && (state === 'play' || state === 'paused') && !PICK;
+  const a = !live ? 0 : mp ? .9 : RC.count > 0 ? 1 : clamp(3 - (RC.t || 0), 0, 1);
+  meTag.visible = a > .01; meTag.material.opacity = a;
 }
 let bannerTO = 0;
 function banner(h, p) {
@@ -7906,12 +7953,13 @@ function hud() {
   const dm = Math.floor(G.dist);
   if (FREE) { const bb = $('boostBtn'), f = Math.round(G.turbo * 50) / 50; if (hudCache.bf !== f) { hudCache.bf = f; bb.style.setProperty('--f', f); bb.classList.toggle('ready', f >= SPEEDY.boostMin); } }
   if (hudCache.d !== dm) { $('dist').textContent = (RACE ? Math.min(dm, RACE_LEN) + ' / ' + RACE_LEN : dm) + ' m' + (FREE ? ' · ' + G.gates + ' porter' : ' · bølge ' + G.wave); hudCache.d = dm; }
+  updateMeTag();
   /* v2 HUD: speed, race progress, hint */
   { const kmh = Math.round(Math.abs(P.speed || 0) * 3.6); if (hudCache.kmh !== kmh) { hudCache.kmh = kmh; $('spdN').textContent = kmh; $('spdF').style.width = clamp(kmh / 150, 0, 1) * 100 + '%'; }
     if (hudCache.ge !== G.gifts) { hudCache.ge = G.gifts; $('spdEN').textContent = G.gifts; }
     if (RACE) { const pr = clamp(dm / RACE_LEN, 0, 1), pm = Math.min(dm, RACE_LEN);
       if (hudCache.pm !== pm) { hudCache.pm = pm; $('progM').textContent = pm; $('progL').textContent = RACE_LEN; $('progF').style.width = pr * 100 + '%'; for (const u of $('prog').querySelectorAll('u')) u.classList.toggle('on', pr >= +u.dataset.p); } }
-    const hOn = state === 'play' && FREE && (G.runT || 0) < 8 && store.get('hint2', 0) < 3;
+    const hOn = state === 'play' && FREE && !(RACE && RC.count > 0) && (G.runT || 0) < 8 && store.get('hint2', 0) < 3;
     if (hudCache.hn !== hOn) { if (hudCache.hn && !hOn) store.set('hint2', store.get('hint2', 0) + 1); hudCache.hn = hOn; $('ctlHint').classList.toggle('on', hOn); } }
   const dOn = G.danger > 0;
   if (hudCache.h !== dOn) { $('hearts').classList.toggle('on', dOn); hudCache.h = dOn; }
@@ -8836,7 +8884,7 @@ function showCalendar(on) { if (on) renderCalendar(); show('calendar', on); show
    name    tittel · place sted · blurb kort tekst · icon nøkkel i MAP_ICONS
    ll      [breddegrad, lengdegrad] på 3D-kartet (off [dx,dy] = piksler å skyve nålen for å unngå overlapp)
    x,y     posisjon på den flate reservetavla (0-600 x 0-860; Alpene-innsettet ligger under y 700) · side 'l'|'r' = hvor etiketten står
-   need    medaljer som kreves (gull 3, sølv 2, bronse 1 · 0 = åpen fra start) · medal true = banen gir medalje i kappløp
+   need    (ubrukt: rekkefølgen i COURSE_ORDER styrer låsene) · medal true = banen gir medalje i kappløp
    cfg     () => kappløpsbanen (CFG-objektet) slik at resultatskjermen finner banen · rec {key, kind:'time'|'score'} = rekord som vises
    prep    valgfri () => Promise som må være ferdig før start · start  () => starter banen
    Eksempel (Zermatt):  { id:'zermatt', name:'Zermatt', place:'Matterhorn, Sveits', ll:[46.02,7.75], x:170, y:775, side:'r', icon:'matterhorn', need:5, medal:true,
@@ -8851,6 +8899,10 @@ const COURSE_MAP = [
   { id: 'trollstigen', name: 'Trollstigen', place: 'De elleve svingene', x: 88, y: 442, ll: [62.456, 7.668], side: 'l', icon: 'road', need: 4, medal: true, cfg: () => TS_COURSE, rec: { key: 'sj_race3000_trollstigen', kind: 'time' }, blurb: 'Ekte veiform, hårnåler og trafikk.', start: () => startTheme(TS_COURSE) },
   { id: 'dolomittene', name: 'Dolomittene', place: 'Tre Cime i solnedgang', x: 470, y: 728, ll: [46.619, 12.303], side: 'l', icon: 'peaks', need: 5, medal: true, cfg: () => DL_COURSE, rec: { key: 'sj_race2000_dolomittene', kind: 'time' }, blurb: 'Tre tårn i alpeglød, smale juv og en steinport.', prep: () => loadDolomittene(), start: () => startTheme(DL_COURSE) },
 ];
+/* Rekkefølgen er progresjonen: bane N åpnes når bane N-1 er klart (medalje for kappløp, rekord for parken/Tirol).
+   Lås opp alt for testing: localStorage.sj_unlock_all = 1 (eller __map.unlockAll()). */
+const COURSE_ORDER = ['park', 'grindelwald', 'niseko', 'floyen', 'tirol', 'hoppbakken', 'lofoten', 'trollstigen', 'dolomittene'];
+COURSE_MAP.sort((a, b) => { const i = COURSE_ORDER.indexOf(a.id), j = COURSE_ORDER.indexOf(b.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
 const MAP_ICONS = {
   tree: '<path d="M24 6 L34 20 H28 L38 32 H27 V40 H21 V32 H10 L20 20 H14 Z" fill="currentColor"/>',
   funi: '<path d="M6 40 L42 14" stroke="currentColor" stroke-width="3" fill="none"/><rect x="18" y="20" width="14" height="10" rx="2" transform="rotate(-35 25 25)" fill="currentColor"/><path d="M6 42 H42" stroke="currentColor" stroke-width="3"/>',
@@ -8860,7 +8912,7 @@ const MAP_ICONS = {
   road: '<path d="M10 42 H34 Q40 42 40 36 Q40 30 34 30 H14 Q8 30 8 24 Q8 18 14 18 H34 Q40 18 40 12 V8" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>',
   matterhorn: '<path d="M4 42 L22 6 L26 14 L30 12 L44 42 Z" fill="currentColor"/>',
 };
-const MAP = { sel: null, ret: false, busy: false, timer: 0 };
+const MAP = { sel: null, ret: false, busy: false, timer: 0, target: null };
 const mapOpen = () => !$('map').classList.contains('hidden');
 const medalOf = id => store.get('sj_medal_' + id, 0) | 0;   // 1 gull, 2 sølv, 3 bronse, 0 ingen
 function medalScore() {
@@ -8868,11 +8920,19 @@ function medalScore() {
   for (const c of COURSE_MAP) { const m = medalOf(c.id); if (m) n += MEDAL_PTS[m - 1]; }
   return n;
 }
-const mapUnlocked = c => medalScore() >= (c.need || 0);
-function mapSeen() { const s = store.get('sj_map_seen', null); return s || COURSE_MAP.filter(c => !c.need).map(c => c.id); }
+const mapCleared = c => c.medal ? medalOf(c.id) > 0 : !!(c.rec && store.get(c.rec.key, 0));
+const mapPrev = c => COURSE_MAP[COURSE_MAP.indexOf(c) - 1] || null;
+function mapUnlocked(c) {   // linjært: åpen hvis første, hvis forrige er klart, eller hvis noe senere allerede er klart (gamle lagringer)
+  if (store.get('sj_unlock_all', 0)) return true;
+  const i = COURSE_MAP.indexOf(c); if (i <= 0) return true;
+  for (let j = COURSE_MAP.length - 1; j >= i - 1; j--) if (mapCleared(COURSE_MAP[j])) return true;
+  return false;
+}
+function mapSeen() { const s = store.get('sj_map_seen', null); return s || COURSE_MAP.filter(mapUnlocked).map(c => c.id); }
 function mapRaceDone(place) {   // kalles fra raceFinish: lagrer medalje og sier hva som åpnet seg
   const c = COURSE_MAP.find(c => c.cfg && c.cfg() === CFG); if (!c) return null;
   const before = medalScore(), open0 = COURSE_MAP.filter(mapUnlocked).map(x => x.id), old = medalOf(c.id);
+  if (store.get('sj_map_seen', null) === null) store.set('sj_map_seen', open0);
   if (c.medal && place <= 3 && (!old || place < old)) store.set('sj_medal_' + c.id, place);
   const unlocked = COURSE_MAP.filter(x => mapUnlocked(x) && !open0.includes(x.id)).map(x => x.name);
   return { c, unlocked, line: c.name + (place <= 3 && c.medal ? ` · ${MEDAL[place - 1]}medalje` : ''), gained: medalScore() - before };
@@ -9098,32 +9158,78 @@ function mapRender() {
   $('mapScore').title = 'Medaljer: gull 3, sølv 2, bronse 1';
   $('mapPins').innerHTML = COURSE_MAP.map((c, i) => {
     const open = mapUnlocked(c), m = medalOf(c.id);
-    return `<button class="pin${open ? '' : ' locked'}${MAP.sel === c.id ? ' sel' : ''}" data-id="${c.id}" data-side="${c.side || 'r'}" style="left:${c.x / 6}%;top:${c.y / 8.6}%;font-size:inherit" aria-label="${c.name}${open ? '' : ', låst, krever ' + c.need + ' medaljer'}${m ? ', ' + MEDAL[m - 1] + 'medalje' : ''}">` +
+    return `<button class="pin${open ? '' : ' locked'}${MAP.sel === c.id ? ' sel' : ''}" data-id="${c.id}" data-side="${c.side || 'r'}" style="left:${c.x / 6}%;top:${c.y / 8.6}%;font-size:inherit" aria-label="${c.name}${open ? '' : ', låst'}${m ? ', ' + MEDAL[m - 1] + 'medalje' : ''}">` +
       `<span class="dot"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M7 10 V8 a4 4 0 0 1 8 0 V10 M6 10 h10 v8 H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>` +
       `<span class="lab">${c.name}${m ? `<i class="mdl m${m}"></i>` : ''}</span></button>`;
   }).join('');
   mapCard(); if (MAP3.ok && $('map').classList.contains('m3d')) { map3Beams(); document.querySelectorAll('#mapPins .pin').forEach(b => b.style.cssText = 'font-size:inherit'); }
 }
-function mapCard() {
-  const c = COURSE_MAP.find(c => c.id === MAP.sel); if (!c) return;
-  const open = mapUnlocked(c), m = medalOf(c.id), sc = medalScore(), el = $('mapCard');
-  el.className = 'mapCard' + (open ? '' : ' locked');
-  const stat = open ? [mapRecord(c), c.medal ? (m ? MEDAL[m - 1] + 'medalje' : 'Ingen medalje ennå (topp 3 gir medalje)') : ''].filter(Boolean).join(' · ') : '';
-  el.innerHTML = `<div class="thumb"><svg viewBox="0 0 48 48" aria-hidden="true">${MAP_ICONS[c.icon] || ''}</svg></div>` +
-    `<h3>${c.name}</h3><p class="sub">${c.place} · ${c.blurb}</p>` +
-    (open ? `<p class="mstat">${stat}</p>` : `<p class="mstat need">Krever ${c.need} medalje${c.need === 1 ? '' : 'r'} · du har ${sc}<small>Gull teller 3, sølv 2, bronse 1</small></p>`) +
-    `<button class="cta go" id="mapGo"${open ? '' : ' disabled'}>${open ? 'Start' : 'Låst'}</button>` +
-    (open && c.cfg && mpAvail() ? '<button class="ghost go mpgo" id="mapMp">Kjør mot andre</button>' : '');
-  $('mapGo').onclick = () => mapStart(c);
-  if ($('mapMp')) $('mapMp').onclick = () => mpOpen(c.id);
+function mapCard() {   // kortstokken: ett kort per bane, sveip sidelengs
+  const el = $('mapDeck');
+  const cur = COURSE_MAP.findIndex(c => c.id === MAP.sel);
+  const cards = COURSE_MAP.map((c, i) => {
+    const open = mapUnlocked(c), m = medalOf(c.id), prev = mapPrev(c);
+    const stat = open ? [mapRecord(c), c.medal ? (m ? MEDAL[m - 1] + 'medalje' : 'Topp 3 gir medalje') : ''].filter(Boolean).join(' · ')
+      : (prev ? `Klar ${prev.name}${prev.medal ? ' (topp 3)' : ''} først` : '');
+    return `<article class="dcard${open ? '' : ' locked'}${m ? ' m' + m : ''}${c.id === MAP.sel ? ' on' : ''}" data-id="${c.id}" data-i="${i}" aria-label="${c.name}${open ? '' : ', låst'}">` +
+      `<div class="dtop"><span class="dnum">Bane ${i + 1}</span>${m ? `<i class="mdl m${m}" title="${MEDAL[m - 1]}medalje"></i>` : ''}</div>` +
+      `<div class="dthumb"><svg viewBox="0 0 48 48" aria-hidden="true">${MAP_ICONS[c.icon] || ''}</svg><svg class="dlock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>` +
+      `<h3>${c.name}</h3><p class="sub">${c.place}</p><p class="blurb">${c.blurb}</p><p class="mstat${open ? '' : ' need'}">${stat}</p>` +
+      `<button class="cta go" data-act="go"${open ? '' : ' disabled'}>${open ? 'Start' : 'Låst'}</button>` +
+      (open && c.cfg && mpAvail() ? '<button class="ghost go mpgo" data-act="mp">Kjør mot andre</button>' : '') + `</article>`;
+  }).join('');
+  const trail = COURSE_MAP.map((c, i) => `<i class="${mapCleared(c) ? 'done' : mapUnlocked(c) ? 'open' : ''}${i === cur ? ' cur' : ''}"></i>`).join('');
+  el.innerHTML = `<div class="deckTrail" aria-hidden="true">${trail}</div><div class="deckTrack" role="group" aria-label="Velg bane. Sveip sidelengs.">${cards}</div>`;
+  mapDeckBind(); mapDeckTo(MAP.sel, true); mapDeckFx();
 }
-function mapSelect(id, focus) {
+function mapDeckTo(id, instant) {   // sentrer kortet; MAP.target hindrer at sveipet selv velger banene på veien
+  const tr = document.querySelector('#mapDeck .deckTrack'), cd = tr && tr.querySelector(`.dcard[data-id="${id}"]`); if (!cd) return;
+  const left = cd.offsetLeft + cd.offsetWidth / 2 - tr.clientWidth / 2;
+  if (Math.abs(tr.scrollLeft - left) < 2) { MAP.target = null; return; }
+  MAP.target = instant ? null : id;
+  tr.scrollTo({ left, behavior: instant || calmMotion() ? 'auto' : 'smooth' });
+  if (instant || calmMotion()) { MAP.target = null; mapDeckFx(); }
+}
+function mapDeckFx() {   // kortene vipper og dimmes etter avstand fra midten
+  const tr = document.querySelector('#mapDeck .deckTrack'); if (!tr) return null;
+  const mid = tr.scrollLeft + tr.clientWidth / 2; let best = null, bd = 1e9; const calm = calmMotion();
+  for (const cd of tr.children) {
+    const d = (cd.offsetLeft + cd.offsetWidth / 2 - mid) / (cd.offsetWidth + 12), ad = Math.min(1.6, Math.abs(d));
+    if (Math.abs(d) < bd) { bd = Math.abs(d); best = cd; }
+    cd.style.transform = calm ? '' : `scale(${(1 - ad * .1).toFixed(3)}) rotateY(${(-d * 16).toFixed(1)}deg)`;
+    cd.style.opacity = (1 - Math.min(.55, ad * .32)).toFixed(2);
+  }
+  return best;
+}
+function mapDeckBind() {
+  const tr = document.querySelector('#mapDeck .deckTrack'); if (!tr) return;
+  let raf = 0, tm = 0;
+  tr.addEventListener('scroll', () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0; const b = mapDeckFx(); if (!b) return;
+      if (MAP.target) { if (b.dataset.id === MAP.target) MAP.target = null; return; }
+      clearTimeout(tm);
+      tm = setTimeout(() => { if (b.dataset.id !== MAP.sel && mapOpen()) { try { sfx('slip'); buzz(8); } catch (e) {} mapSelect(b.dataset.id, false, true); } }, 70);
+    });
+  }, { passive: true });
+  tr.addEventListener('click', e => {
+    const cd = e.target.closest('.dcard'); if (!cd) return; const c = COURSE_MAP.find(c => c.id === cd.dataset.id), act = e.target.closest('button');
+    if (c.id !== MAP.sel) { mapSelect(c.id); return; }
+    if (act && act.dataset.act === 'go') mapStart(c); else if (act && act.dataset.act === 'mp') mpOpen(c.id);
+  });
+}
+function mapSelect(id, focus, fromDeck) {
   MAP.sel = id; store.set('sj_map_last', id); if (MAP3.ok) map3FlyTo(COURSE_MAP.find(c => c.id === id) || {});
   document.querySelectorAll('#mapPins .pin').forEach(b => { b.classList.toggle('sel', b.dataset.id === id); if (focus && b.dataset.id === id) b.focus({ preventScroll: false }); });
-  mapCard();
+  const ix = COURSE_MAP.findIndex(c => c.id === id);
+  document.querySelectorAll('#mapDeck .deckTrail i').forEach((t, i) => t.classList.toggle('cur', i === ix));
+  document.querySelectorAll('#mapDeck .dcard').forEach(d => d.classList.toggle('on', d.dataset.id === id));
+  if (!fromDeck) mapDeckTo(id);
 }
 function mapToast(t) { const el = $('mapToast'); el.textContent = t; el.classList.add('on'); clearTimeout(MAP.timer); MAP.timer = setTimeout(() => el.classList.remove('on'), 2600); }
 function mapUnlockShow() {   // første gang kartet vises etter at noe er åpnet: nålen tennes
+  if (store.get('sj_map_seen', null) === null) store.set('sj_map_seen', COURSE_MAP.filter(mapUnlocked).map(c => c.id));
   const seen = mapSeen(), fresh = COURSE_MAP.filter(c => mapUnlocked(c) && !seen.includes(c.id));
   if (!fresh.length) return;
   store.set('sj_map_seen', seen.concat(fresh.map(c => c.id)));
@@ -9132,10 +9238,12 @@ function mapUnlockShow() {   // første gang kartet vises etter at noe er åpnet
     if (!mapOpen()) return;
     const b = document.querySelector(`#mapPins .pin[data-id="${c.id}"]`);
     if (b) { b.classList.remove('locked'); if (!calm) { b.classList.add('unlock'); setTimeout(() => b.classList.remove('unlock'), 1500); } b.setAttribute('aria-label', c.name + ', åpnet'); }
+    const cd = document.querySelector(`#mapDeck .dcard[data-id="${c.id}"]`);
+    if (cd) { cd.classList.remove('locked'); const g = cd.querySelector('.go'); if (g) { g.disabled = false; g.textContent = 'Start'; } if (!calm) { cd.classList.add('unlockfx'); setTimeout(() => cd.classList.remove('unlockfx'), 1800); } }
     mapSelect(c.id); mapToast('Ny bane åpnet: ' + c.name); try { sfx('wave'); buzz([20, 30, 40]); } catch (e) {}
   }, (calm ? 250 : 700) + i * 1700));
   // nålene vises låst til animasjonen når dem
-  fresh.forEach(c => { const b = document.querySelector(`#mapPins .pin[data-id="${c.id}"]`); if (b) b.classList.add('locked'); });
+  fresh.forEach(c => { const b = document.querySelector(`#mapPins .pin[data-id="${c.id}"]`); if (b) b.classList.add('locked'); const cd = document.querySelector(`#mapDeck .dcard[data-id="${c.id}"]`); if (cd) { cd.classList.add('locked'); const g = cd.querySelector('.go'); if (g) { g.disabled = true; g.textContent = 'Låst'; } } });
 }
 function openMap() {
   if (state !== 'title' || PICK) return; auInit();
@@ -9149,18 +9257,17 @@ function openMap() {
 }
 function closeMap(toTitleScreen = true) { show('map', false); if (toTitleScreen && state === 'title') show('title', true); }
 function mapStart(c) {
-  if (!mapUnlocked(c)) { try { sfx('hit'); } catch (e) {} mapToast(`Krever ${c.need} medaljer`); return; }
+  if (!mapUnlocked(c)) { try { sfx('hit'); } catch (e) {} mapToast(mapPrev(c) ? `Klar ${mapPrev(c).name} først` : 'Låst'); return; }
   auInit(); MAP.ret = true;
   Promise.resolve(c.prep && c.prep()).catch(() => {}).then(() => { if (state !== 'title' || !mapOpen()) return; closeMap(true); cinematicStart(() => c.start()); });
 }
 function mapKey(e) {
   if (!mapOpen()) return;
   if (e.code === 'Escape') { closeMap(true); e.preventDefault(); e.stopImmediatePropagation(); return; }
-  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
-  if (dir && !e.altKey && !e.metaKey && !e.ctrlKey) {
-    const cur = COURSE_MAP.find(c => c.id === MAP.sel) || COURSE_MAP[0]; let best = null, bs = 1e9;
-    for (const c of COURSE_MAP) { if (c === cur) continue; const sx = c._sx !== undefined && cur._sx !== undefined, dx = sx ? c._sx - cur._sx : c.x - cur.x, dy = sx ? c._sy - cur._sy : c.y - cur.y, d = Math.hypot(dx, dy), dot = (dx * dir[0] + dy * dir[1]) / d; if (dot < .35) continue; const s = d * (2 - dot); if (s < bs) { bs = s; best = c; } }
-    if (best) mapSelect(best.id, true); e.preventDefault(); e.stopImmediatePropagation(); return;
+  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code];
+  if (step && !e.altKey && !e.metaKey && !e.ctrlKey) {
+    const i = COURSE_MAP.findIndex(c => c.id === MAP.sel), n = COURSE_MAP[Math.max(0, Math.min(COURSE_MAP.length - 1, i + step))];
+    if (n && n.id !== MAP.sel) mapSelect(n.id, true); e.preventDefault(); e.stopImmediatePropagation(); return;
   }
   if (e.code === 'Enter' || e.code === 'Space') { e.stopImmediatePropagation(); }   // knappen tar selve klikket
 }
@@ -9169,7 +9276,7 @@ $('mapBack').onclick = () => closeMap(true);
 addEventListener('keydown', mapKey, true);
 addEventListener('resize', mapLayout);
 if (window.ResizeObserver) new ResizeObserver(mapLayout).observe($('mapWrap'));
-window.__map = { COURSE_MAP, openMap, closeMap, medalScore, medalOf };
+window.__map = { COURSE_MAP, openMap, closeMap, medalScore, medalOf, mapUnlocked, unlockAll: (on = true) => { store.set('sj_unlock_all', on ? 1 : 0); if (mapOpen()) mapRender(); } };
 function startDay(n) {
   const day = (window.SJ_DAYS || [])[n - 1]; if (!day || !calOpen(n)) return;
   show('calendar', false);
@@ -9205,7 +9312,7 @@ function updateTips(dt) {
   if (!FREE || state !== 'play' || (RACE && RC.done)) { if (tipT > 0) hideTip(); return; }
   if (RACE && RC.count > 0) return;
   if (tipT > 0) { tipT -= dt; if (tipT <= 0) { hideTip(); tipGap = 2.5; } return; }
-  if ((tipGap -= dt) > 0 || $('banner').classList.contains('on')) return;   // never on top of a banner
+  if ((tipGap -= dt) > 0 || $('banner').classList.contains('on') || $('ctlHint').classList.contains('on')) return;   // never on top of a banner, nor with the key hint (they share the bottom slot)
   for (const t of TIPS) if (!tipSeen[t.id] && t.when()) { tipSeen[t.id] = 1; store.set('sj_tips', tipSeen); $('tip').innerHTML = t.text(); $('tip').classList.add('on'); tipT = 4.2; break; }
 }
 function renderHeroPick() {   // the button on the title screen
@@ -9873,7 +9980,7 @@ function mpPeerStep(p, t, dt) {
   if (!near) return;
   p.wob = Math.max(0, p.wob - dt * 1.6); if (s.f & 4) p.wob = Math.max(p.wob, .5);
   placeOnPath(p.root, p.u, p.z, p.h + .035, clamp(-Math.atan2(s.uv, Math.max(10, s.v)), -.5, .5), air ? clamp(s.vh * .018, -.18, .14) : 0);
-  p.inner.rotation.z = clamp(-s.uv * .05, -.35, .35) + Math.sin(p.wob * 20) * p.wob * .35;
+  p.inner.rotation.z = clamp(-s.uv * .05, -.35, .35) + Math.sin(p.wob * 20) * p.wob * .35 + leanOnWall(p, p.u, p.z, p.h > .05, dt);   // tipped with the ground across the slope
   p.trail.push(p.u, p.z, p.h < .05, 0);
   wpos(p.u, p.z, .04, p.blob.position); p.blob.rotation.y = pathYaw(p.z);
   // dytt: du skyver deg selv unna. Den andre gjør det samme på sin skjerm.

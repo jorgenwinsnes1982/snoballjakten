@@ -84,13 +84,13 @@ body.free.touch #boostBtn b,body.free.touch #boostBtn kbd{display:none}
 body.free.touch #boostBtn .ring{width:100%;height:100%}
 
 /* tastehint */
-body.free:not(.touch) #ctlHint{display:block;position:absolute;left:50%;top:41%;transform:translate(-50%,6px);padding:14px 26px;border-radius:20px;background:var(--gl);
+body.free:not(.touch) #ctlHint{display:block;position:absolute;left:50%;top:auto;bottom:calc(104px + var(--sab));transform:translate(-50%,6px);padding:14px 26px;border-radius:20px;background:var(--gl);
   border:1.5px solid var(--gl-b);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .5s,transform .5s;white-space:nowrap}
 body.free:not(.touch) #ctlHint.on{opacity:1;transform:translate(-50%,0)}
 #ctlHint .r{display:flex;align-items:center;gap:8px;font:500 clamp(15px,1.8vw,21px) Inter,system-ui,sans-serif}
 #ctlHint .r+.r{margin-top:8px}#ctlHint .r span{margin-left:12px}
 #ctlHint .r:nth-child(2) kbd{margin-right:0}
-body.counting #ctlHint{opacity:0}
+body.free:not(.touch).counting #ctlHint.on{opacity:0;transform:translate(-50%,6px)}   /* never under the countdown */
 
 @media (max-width:760px) and (orientation:portrait){
   body.free #spd{left:calc(16px + var(--sal));top:calc(14px + var(--sat));width:38vw}

@@ -49,7 +49,7 @@ body.post .vignette, body.post .grain{display:none}
 body.race #raceBox{display:block}
 #racePos{font:900 34px Fraunces;color:var(--gold);line-height:1.1}
 #raceList div{opacity:.85;margin-top:2px}#raceList .me{color:var(--gold);opacity:1}
-#raceCount{position:fixed;left:0;right:0;top:26%;text-align:center;font:900 92px Fraunces;color:var(--gold);text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none;display:none}
+#raceCount{position:fixed;left:0;right:0;top:26%;text-align:center;font:800 88px/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--gold);text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none;display:none}
 #raceCount small{display:block;margin-top:6px;font:700 14px Inter;color:#fff;letter-spacing:.04em}
 #raceRes{list-style:none;padding:0;margin:0 auto 22px;width:min(320px,86vw);font:700 15px Inter}
 #raceRes li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.07)}
@@ -92,7 +92,7 @@ body.race #raceClock{display:block}
 .door i{position:absolute;top:5px;right:5px;width:15px;height:15px;border-radius:50%;border:2px solid rgba(0,0,0,.25)}
 .door i.m1{background:#ffd24a}.door i.m2{background:#d7dee8}.door i.m3{background:#c98a52}
 .calfoot{display:flex;gap:10px;justify-content:center;margin-top:12px;pointer-events:auto}
-#tip{position:fixed;left:50%;top:34%;transform:translate(-50%,-6px);width:min(330px,82vw);padding:11px 16px;border-radius:14px;background:rgba(8,14,38,.82);border:1px solid rgba(255,207,135,.65);
+#tip{position:fixed;left:50%;top:auto;bottom:calc(104px + var(--sab));transform:translate(-50%,-6px);width:min(330px,82vw);padding:11px 16px;border-radius:14px;background:rgba(8,14,38,.82);border:1px solid rgba(255,207,135,.65);
   font:700 14px/1.4 Inter;color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
 #tip.on{opacity:1;transform:translate(-50%,0)}#tip b{color:var(--gold)}
 /* free run and race on a touch screen: floating stick on the left, three buttons in an arc on the right */

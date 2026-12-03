@@ -30,7 +30,7 @@ body.touch #raceCount small{margin-top:2px;font-size:11px;line-height:1.45}
   #title .levels{margin-bottom:8px}#title .lvl{padding:6px 12px 7px}#title .lvl span{display:none}
   #title .cta{padding-top:11px;padding-bottom:11px}#title .ghost{margin-top:7px;padding-top:8px;padding-bottom:8px}
   #raceList{display:none}#racePos{font-size:24px}
-  #raceClock{top:calc(8px + var(--sat,0px))}#draftTag{top:calc(62px + var(--sat,0px))}#tip{top:27%}
+  #raceClock{top:calc(8px + var(--sat,0px))}#draftTag{top:calc(62px + var(--sat,0px))}
   #raceCount{top:18%;font-size:64px}
   #raceEnd{justify-content:flex-start;overflow-y:auto;pointer-events:auto;touch-action:pan-y;padding-top:10px}
   #raceEnd h2{margin:0}#raceRes li{padding:4px 12px;margin-top:3px}#raceRes{margin-bottom:8px}
@@ -129,3 +129,8 @@ body #title #menuBtn{font:700 12px Inter,sans-serif;letter-spacing:.24em;text-tr
 body #title h1 .logoimg{display:none;width:min(80vw,740px);height:auto;max-height:34vh;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(0,0,0,.55))}
 body.has-logo #title h1 .logoimg{display:block}
 body.has-logo #title h1 b,body.has-logo #title h1 span,body.has-logo #title h1::after{display:none}
+
+/* link to the about page (om.html), under the menu and the pause buttons */
+.omlink{margin:18px 0 0;font-size:13px;text-align:center}
+.omlink a{color:inherit;opacity:.72;text-underline-offset:3px}
+.omlink a:hover{opacity:1}

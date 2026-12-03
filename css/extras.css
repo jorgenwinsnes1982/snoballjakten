@@ -69,17 +69,6 @@ body.leaving #title .langpick{opacity:0;transition:opacity .4s}
 #map .pin.unlock .dot::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid #fff;animation:pinRing 1.2s ease-out forwards}
 @keyframes pinLight{0%{filter:brightness(.25) saturate(0);transform:scale(.8)}35%{filter:brightness(3);transform:scale(1.9)}100%{filter:none;transform:scale(1)}}
 @keyframes pinRing{from{transform:scale(1);opacity:1}to{transform:scale(6);opacity:0}}
-#map .mapCard{flex:none;margin:0 auto;width:min(100%,520px);display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;padding:12px calc(16px + var(--sar,0px)) calc(12px + var(--sab,0px)) calc(16px + var(--sal,0px));background:linear-gradient(180deg,rgba(14,30,66,.2),rgba(8,18,44,.92) 30%);border-top:1px solid rgba(255,220,150,.22)}
-#map .mapCard .thumb{grid-row:1/4;width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#27508c,#12274f);border:1px solid rgba(255,255,255,.22);color:#ffe3a8}
-#map .mapCard .thumb svg{width:44px;height:44px}
-#map .mapCard.locked .thumb{filter:grayscale(.85) brightness(.55)}
-#map .mapCard h3{margin:0;font:italic 800 21px/1.1 'Playfair Display',Fraunces,serif;color:#fff}
-#map .mapCard .sub{margin:0;font:500 13px/1.3 Inter,sans-serif;opacity:.8}
-#map .mapCard .mstat{margin:0;font:600 13px/1.35 Inter,sans-serif;color:var(--gold)}
-#map .mapCard .mstat.need{color:#ffb9a8}
-#map .mapCard .mstat small{display:block;font-weight:500;opacity:.7;font-size:11px}
-#map .mapCard .go{grid-column:1/3;margin-top:8px;min-height:48px;width:100%}
-#map .mapCard .go[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
 #map.m3d .mapWrap{overflow:hidden;touch-action:none}
 #map.m3d .mapStage{width:100%!important;height:100%!important;margin:0}
 #map.m3d .mapArt{display:none}
@@ -102,8 +91,38 @@ body.leaving #title .langpick{opacity:0;transition:opacity .4s}
 #map .mapTop h2{font:800 clamp(18px,3.4vw,28px)/1 Cinzel,'Playfair Display',serif;letter-spacing:.28em;text-transform:uppercase;color:#f6e3bd;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 #mapToast{position:absolute;left:50%;top:calc(58px + var(--sat,0px));transform:translate(-50%,-8px);padding:10px 18px;border-radius:999px;background:rgba(255,220,150,.95);color:#2a1405;font:800 14px Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:3;white-space:nowrap}
 #mapToast.on{opacity:1;transform:translate(-50%,0)}
-@media (orientation:landscape) and (min-aspect-ratio:5/4){
-  #map .mapBody{flex-direction:row}
-  #map .mapCard{width:min(36vw,340px);margin:0;align-self:center;border:1px solid rgba(255,220,150,.22);border-radius:18px;margin-right:calc(14px + var(--sar,0px));background:rgba(8,18,44,.85)}
-}
 @media (prefers-reduced-motion:reduce){#map .pin.sel:not(.locked) .dot::before,#map .pin.unlock .dot,#map .pin.unlock .dot::after{animation:none}#map .pin .dot,#mapToast{transition:none}}
+
+/* ---- sveip-kortstokk (banevalg) ---- */
+#map .mapDeck{flex:none;position:relative;padding:4px 0 calc(10px + var(--sab,0px));background:linear-gradient(180deg,rgba(8,18,44,0),rgba(8,18,44,.9) 28%);perspective:900px}
+#map .deckTrail{display:flex;justify-content:center;gap:6px;padding:6px 0 8px}
+#map .deckTrail i{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);transition:background .3s,width .3s,box-shadow .3s}
+#map .deckTrail i.open{background:rgba(255,226,170,.5)}#map .deckTrail i.done{background:#ffd24a}
+#map .deckTrail i.cur{width:34px;box-shadow:0 0 10px rgba(255,214,130,.8)}
+#map .deckTrack{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;padding:6px calc(50% - min(39vw,170px)) 10px}
+#map .deckTrack::-webkit-scrollbar{display:none}
+#map .dcard{flex:none;width:min(78vw,340px);scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;padding:14px 16px 14px;border-radius:20px;border:1px solid rgba(255,220,150,.28);background:linear-gradient(170deg,rgba(40,62,110,.92),rgba(12,24,54,.96));box-shadow:0 10px 26px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:3px;text-align:left;will-change:transform,opacity;transition:border-color .3s,box-shadow .3s}
+#map .dcard.on{border-color:rgba(255,226,170,.85);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(255,200,120,.25)}
+#map .dcard .dtop{display:flex;align-items:center;gap:8px}
+#map .dcard .dnum{font:700 11px Cinzel,'Playfair Display',serif;letter-spacing:.2em;text-transform:uppercase;color:#f6e3bd;opacity:.85}
+#map .dcard .mdl{width:12px;height:12px;border-radius:50%;display:none}
+#map .dcard .mdl.m1{background:#ffd24a;display:block}#map .dcard .mdl.m2{background:#d7dee8;display:block}#map .dcard .mdl.m3{background:#c98a52;display:block}
+#map .dcard .dthumb{position:relative;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#27508c,#12274f);border:1px solid rgba(255,255,255,.18);color:#ffe2aa;margin:2px 0}
+#map .dcard .dthumb svg{width:38px;height:38px}
+#map .dcard .dlock{display:none;position:absolute;inset:0;margin:auto;width:28px;height:28px;color:#fff}
+#map .dcard h3{margin:0;font:italic 800 24px/1.1 'Playfair Display',Fraunces,serif;color:#fff}
+#map .dcard .sub{margin:0;font:600 13px/1.3 Inter,sans-serif;color:#ffe2aa}
+#map .dcard .blurb{margin:0;font:500 13px/1.35 Inter,sans-serif;opacity:.8;min-height:2.7em}
+#map .dcard .mstat{margin:2px 0 0;font:600 13px/1.35 Inter,sans-serif;color:var(--gold);min-height:1.35em}
+#map .dcard .mstat.need{color:#ffb9a8}
+#map .dcard .go{margin-top:8px;min-height:48px;width:100%}
+#map .dcard .mpgo{margin-top:6px}
+#map .dcard.locked .dthumb svg:first-child{opacity:.25}
+#map .dcard.locked .dlock{display:block}
+#map .dcard.locked .dthumb{filter:grayscale(.8) brightness(.7)}
+#map .dcard.locked h3,#map .dcard.locked .sub,#map .dcard.locked .blurb{opacity:.55}
+#map .dcard .go[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+#map .dcard.unlockfx{animation:deckUnlock 1.5s ease-out}
+@keyframes deckUnlock{0%{box-shadow:0 0 0 0 rgba(255,230,160,.9)}40%{box-shadow:0 0 0 14px rgba(255,230,160,.35),0 0 40px 10px rgba(255,200,100,.7)}100%{box-shadow:0 10px 30px rgba(0,0,0,.5)}}
+@media (max-height:720px){#map .dcard .blurb{display:none}#map .dcard .dthumb{display:none}#map .dcard{padding:10px 14px}#map .dcard .go{min-height:44px;margin-top:6px}}
+@media (prefers-reduced-motion:reduce){#map .dcard.unlockfx{animation:none}#map .dcard,#map .deckTrail i{transition:none}}

@@ -31,7 +31,6 @@
 #mp .mpact{display:grid;gap:8px}
 #mp .mpstatus{min-height:1.35em;margin:12px 0 0;font-size:13px;line-height:1.35;opacity:.92}
 #mp .mpstatus:empty{margin:0;min-height:0}
-#map .mapCard .mpgo{margin-top:6px}
 #raceAgain[disabled]{opacity:.55;cursor:default}
 @media (max-height:640px){#mp .menuhead h2{font-size:24px}#mp .lede{margin-bottom:8px;font-size:13px}#mp #mpPlayers li{padding:6px 10px}#mp .mpname{margin-bottom:10px}}
 @media (max-width:380px){#mp .mpbtns{grid-template-columns:1fr}}

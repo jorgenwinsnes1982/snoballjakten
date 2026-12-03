@@ -54,7 +54,7 @@
           #endif
           float wear=smoothstep(.40,.62,a.g*.6+b.g*.4);
           #if !defined(SNOW_FREE) && SQ>0
-          { float per=.21; float cyc=fwidth(u)/per; float fade=(1.-smoothstep(.07,.26,cyc))*onP*(1.-wear*.8)*(1.-sfxIce)*smoothstep(.5,.75,wn.y); sl.x+=cos(u*6.2831853/per)*.15*fade; sfxCav+=(sin(u*6.2831853/per))*.05*fade; }   // groomed corduroy, worn away in patches
+          { float per=.09; float cyc=fwidth(u)/per; float fade=(1.-smoothstep(.05,.14,cyc))*onP*(1.-wear*.8)*(1.-sfxIce)*smoothstep(.5,.75,wn.y); sl.x+=cos(u*6.2831853/per)*.0*fade; sfxCav+=(sin(u*6.2831853/per))*.0*fade; }   // groomed corduroy: OFF (amplitude 0) — the ribs read as scanlines and moire at every size tried (21 cm, 9 cm); raise .0 to bring them back, worn away in patches
           if(uDefZ.z>.5){ float inz=smoothstep(uDefZ.x,uDefZ.x+6.,vWP.z)*(1.-smoothstep(uDefZ.y-5.,uDefZ.y,vWP.z))*(1.-smoothstep(12.6,13.6,abs(u))); 
             if(inz>.001&&dist<48.){ vec2 t=vec2(u/28.+.5,vWP.z/80.); vec2 e=uDefT*1.1; vec4 d0=texture2D(uDef,t); vec2 l=texture2D(uDef,t-vec2(e.x,0.)).rg,r=texture2D(uDef,t+vec2(e.x,0.)).rg,n=texture2D(uDef,t-vec2(0.,e.y)).rg,s=texture2D(uDef,t+vec2(0.,e.y)).rg;
               float far=1.-smoothstep(16.,46.,dist); vec2 gd=vec2((r.y*.7-r.x)-(l.y*.7-l.x),(s.y*.7-s.x)-(n.y*.7-n.x))*vec2(1.,.6); sl-=gd*-1.55*inz*far; sfxTrk=d0.r*inz; sfxCav=mix(sfxCav,.22,sfxTrk*.8)+d0.g*.22*inz; } }
@@ -128,7 +128,7 @@
       U.uDef.value = D.rt ? D.rt.texture : null; U.uDefZ.value.z = D.rt ? 1 : 0; D.n = 0;
     };
     const put = (u, zm, hw, hl, rot, str, type, rim) => { if (D.n >= D.cap) return; const i = D.n++ * 4; aA.array[i] = u; aA.array[i + 1] = zm; aA.array[i + 2] = hw; aA.array[i + 3] = hl; aB.array[i] = rot; aB.array[i + 1] = str; aB.array[i + 2] = type; aB.array[i + 3] = rim; };
-    D.stamp = (u, z, hw, hl, rot, str, type, rim = .6) => { if (!D.rt || Math.abs(u) > 13.5) return; let zm = ((z % 80) + 80) % 80; const e = hw + hl; put(u, zm, hw, hl, rot, str, type, rim); if (zm < e) put(u, zm + 80, hw, hl, rot, str, type, rim); else if (zm > 80 - e) put(u, zm - 80, hw, hl, rot, str, type, rim); };
+    D.stamp = (u, z, hw, hl, rot, str, type, rim = .6) => { if (!D.rt || Math.abs(u) > 13.5) return; if (D.lastHead !== null && (z < U.uDefZ.value.x || z > U.uDefZ.value.y)) return; /* outside the 80 m ring window: a rival far ahead wrapped round and left grooves beside you with nobody there */ let zm = ((z % 80) + 80) % 80; const e = hw + hl; put(u, zm, hw, hl, rot, str, type, rim); if (zm < e) put(u, zm + 80, hw, hl, rot, str, type, rim); else if (zm > 80 - e) put(u, zm - 80, hw, hl, rot, str, type, rim); };
     /* a runner groove from (u0,z0) to (u1,z1) */
     D.line = (u0, z0, u1, z1, w, str, rim = .5) => { const du = u1 - u0, dz = z1 - z0, l = Math.hypot(du, dz); if (l < .002 || l > 6) return; D.stamp((u0 + u1) / 2, (z0 + z1) / 2, w * 2, l / 2 + .06, Math.atan2(du, dz), str, 0, rim); };
     D.crater = (u, z, r, str = 1, rim = .9) => D.stamp(u, z, r, r, 0, str, 1, rim);
