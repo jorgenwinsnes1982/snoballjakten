@@ -3609,11 +3609,11 @@ function lofotenChunk(chunk, index, z0, parts, fairy, fcol) {
   }
   if (R() < .5) { const z = z0 - R() * CH; put('boat', cx(z) - edge(z) - 36 - R() * 40, level(z) + .18, z, R() * 6.28, 1.3); }
   // the shore: boulders where the snow meets the water
-  for (let k = 0; k < 5; k++) { const z = z0 - (k + R()) * CH / 5, u = -(edge(z) + 5.6 + R() * 2.2); put(R() < .5 ? 'rocksA' : 'rocksB', cx(z) + u, level(z) + .25 + R() * .5, z, R() * 6.28, .9 + R() * .8); }
+  for (let k = 0; k < 5; k++) { const z = z0 - (k + R()) * CH / 5, u = -(edge(z) + 5.6 + R() * 2.2); put(R() < .5 ? 'rocksA' : 'rocksB', cx(z) + u, level(z) - .25 + R() * .3, z, R() * 6.28, .9 + R() * .8); }
   for (let k = 0; k < 10; k++) {   // the sound: heaps of snowy rock close on both sides
     const z = z0 - (k + .5) * CH / 10, part = lofPart(-z);
     if (part.id !== 'sundet' || lofHalf(-z) > 10.5) continue;
-    for (const sd of [-1, 1]) { const u = sd * (halfW(z) + 1.5 + R() * .8), up = sd > 0 ? .1 : -.1; put(R() < .5 ? 'rocksA' : 'rocksB', cx(z) + u, gY(u, z) + up, z + (R() - .5) * 2, R() * 6.28, .85 + R() * .75); }
+    for (const sd of [-1, 1]) { const u = sd * (halfW(z) + 1.5 + R() * .8), up = -.15; put(R() < .5 ? 'rocksA' : 'rocksB', cx(z) + u, gY(u, z) + up, z + (R() - .5) * 2, R() * 6.28, .85 + R() * .75); }
   }
   for (const [sd_, su] of SKERRIES) {   // an island in the middle of the run: solid, so choose your side
     if (-sd_ > z0 || -sd_ <= z0 - CH) continue;
@@ -5929,7 +5929,7 @@ class Chunk {
         }
       }
       // groves of firs, with a snowman, a rock or a log between them; nothing stands near the open line
-      const clearOf = (u, z, m) => !nearHeng(-z) && !nearJump(-z, 24, 62) && !(tsMode() && (-z < 60 || -z > RACE_LEN - 80 || tsNearBridge(-z, 45) || tsBendy(-z, 14) || tsGroomZone(-z))) && !(flMode() && (Math.abs(-z - FL_BRIDGE) < 16 || -z > 1196 || (u < 0 && flOpen(-z) > .5 && Math.abs(u) > halfW(z) - 2))) && !(zmMode() && (-z < 60 || -z > 1740)) && !(niMode() && (-z < 60 || -z > 1900)) && !(gwMode() && (-z < 60 || -z > 1900)) && !(dlMode() && (-z < 60 || -z > 1740 || dlChute(-z) > .02)) && Math.abs(u - freeLine(z)) > m && !this.ramps.some(r => Math.abs(r.z - z) < 14 && Math.abs(r.u - u) < 5);
+      const clearOf = (u, z, m) => !nearHeng(-z) && !(RACE && -z > RACE_LEN - 60) && !nearJump(-z, 24, 62) && !(tsMode() && (-z < 60 || -z > RACE_LEN - 80 || tsNearBridge(-z, 45) || tsBendy(-z, 14) || tsGroomZone(-z))) && !(flMode() && (Math.abs(-z - FL_BRIDGE) < 16 || -z > 1196 || (u < 0 && flOpen(-z) > .5 && Math.abs(u) > halfW(z) - 2))) && !(zmMode() && (-z < 60 || -z > 1740)) && !(niMode() && (-z < 60 || -z > 1900)) && !(gwMode() && (-z < 60 || -z > 1900)) && !(dlMode() && (-z < 60 || -z > 1740 || dlChute(-z) > .02)) && Math.abs(u - freeLine(z)) > m && !this.ramps.some(r => Math.abs(r.z - z) < 14 && Math.abs(r.u - u) < 5);
       const spot = (m, tries = 8) => { for (let t = 0; t < tries; t++) { const z = z0 - 2 - R() * (CH - 4), u = (R() - .5) * 2 * (halfW(z) - 1.2); if (clearOf(u, z, m) && busy.every(b => Math.hypot(b.z - z, b.u - u) > 5)) return { z, u }; } return null; };
       if (d >= 1) {
         for (let g = 0, ng = { start: 2, skog: 7, hopp: 1, vidda: 0, slalam: 1, havna: 1, sundet: 0, skjaer: 0, bratta: 2, vaer: 0, moloen: 0, spurt: 0, f_start: 0, f_utsikt: 1, f_gran: 5, f_stein: 2, f_sving: 2, f_eventyr: 4, f_hus: 0, f_marked: 0, ts_plata: 0, ts_ovre: 0, ts_hyller: 0, ts_foss: 0, ts_heng: 0, ts_nedre: 0, ts_skog: 0, ts_dal: 0, z_topp: 0, z_rygg: 1, z_sjo: 1, z_stup: 2, z_lerk: 7, z_alp: 3, z_findeln: 4, z_skog: 7, z_by: 1, z_marked: 0, g_faulhorn: 1, g_bachlager: 1, g_waldspitz: 2, g_svingene: 4, g_nodhalten: 1, g_granskogen: 5, g_plataet: 2, g_bort: 1, g_chapf: 4, g_milchbach: 0, n_hirafu: 0, n_green: 3, n_birk1: 6, n_birk2: 6, n_konayuki: 5, n_pudder: 4, n_boyoso: 3, n_kogen: 5, n_kogen2: 5, n_boyo: 1, d_locatelli: 1, d_skred: 2, d_plato: 3, d_stein: 2, d_opp: 2 }[part]; g < ng; g++) {
@@ -5951,7 +5951,7 @@ class Chunk {
           else if (zmMode() && ZERM && t < .62) { const big = t < .3, kk = (R() * 2) | 0, g = ZERM[(big ? 'blokk' : 'stein') + kk].clone(); xf(g, cx(z) + u, gY(u, z) - .1, z, 0, R() * 6, 0, 1.15); parts.push(g); this.colliders.push(big ? { z, u, r: 1.5, hgt: 9, kind: 'stein' } : { z, u, r: .95, hgt: 1.0, kind: 'stein' }); }
           else if (t < .3) { add(logProto, u, z, pathYaw(z) + (R() - .5) * .12, 1); this.colliders.push({ z, u, r: .55, w: 2.7, hgt: .9, log: true, kind: 'tømmerstokk' }); }
           else if (t < .7) { if (TREES.kinds.snowman) addTree('snowman', u, z, pathYaw(z) + (R() - .5) * .8, 2.4, 2.4, -.1); else add(PROTO.snowman, u, z, pathYaw(z) + (R() - .5) * .8, .9); this.colliders.push({ z, u, r: .8, hgt: 2.4, kind: 'snømann' }); }
-          else { add(PROTO.rock, u, z, R() * 6, .9 + R() * .3); this.colliders.push({ z, u, r: 1.0, hgt: 1.0, kind: 'stein' }); }
+          else { add(PROTO.rock, u, z, R() * 6, .9 + R() * .3, -.22); this.colliders.push({ z, u, r: 1.0, hgt: 1.0, kind: 'stein' }); }
         }
       }
       // a trail of gifts hidden off the open line, now and then
@@ -7906,7 +7906,7 @@ function pop(text, p, cls = '') {
 function updatePops(dt) {
   const W = innerWidth, H = innerHeight;
   // keep clear of the other centre texts: below the stretch name while it shows, and below the jump length
-  let floor = 0; if (pops.length) { for (const id of ['banner', 'jumpLen']) { const e = $(id); if (e && (id === 'banner' ? e.classList.contains('on') : !e.classList.contains('hidden'))) floor = Math.max(floor, e.getBoundingClientRect().bottom + 22); } }
+  let floor = 0; if (pops.length) { const rc = $('raceClock'); if (rc && rc.offsetParent) floor = rc.getBoundingClientRect().bottom + 30; /* never up over the race clock either */ for (const id of ['banner', 'jumpLen']) { const e = $(id); if (e && (id === 'banner' ? e.classList.contains('on') : !e.classList.contains('hidden'))) floor = Math.max(floor, e.getBoundingClientRect().bottom + 22); } }
   for (let i = pops.length - 1; i >= 0; i--) {
     const o = pops[i]; o.t += dt; o.p.y += dt * 1.6;
     _pv.copy(o.p).project(camera);
@@ -8232,7 +8232,7 @@ function switchLevel(id) {
   document.querySelectorAll('.lvl').forEach(b => b.classList.toggle('on', b.dataset.lv === LV.id));
   $('eyebrowT').textContent = 'Winsen.no presents';
   best.v = store.get(LV.bestKey, 0); updateBestLabels();
-  if (GFX) sfxBackdrop(); else skyline.visible = true;
+  if (GFX) sfxBackdrop(); else skyline.visible = !LV.theme;
 }
 document.querySelectorAll('.lvl').forEach(b => b.onclick = () => { auInit(); if (state === 'title') calReturnLv = null; if (b.dataset.lv === LV.id) return; switchLevel(b.dataset.lv); if (state === 'title') resetWorld(false); });
 function updateNisseLabel() { const n = store.get('sj_nisse', { n: 0 }).n, el = $('nisseT'); el.textContent = 'Nissepakker samlet: ' + n; el.classList.toggle('hidden', !n); }
@@ -10753,7 +10753,7 @@ function updateCamera(dt, rdt) {
   if (onSplash) splashCam(rdt);
   if (onSplash !== SPL.on) {   // the poster has its own sky and mountains: hide the game's while it is up
     SPL.on = onSplash; if (onSplash) { SPL.hold = 0; SPL.ready = splashReady(); if (SPL.ready) posterReplay(); else document.body.classList.add('holding'); }
-    sky.visible = !onSplash; if (onSplash) skyline.visible = cityGlow.visible = false; else if (!PICK) skyline.visible = cityGlow.visible = true;
+    sky.visible = !onSplash; if (onSplash) skyline.visible = cityGlow.visible = false; else if (!PICK) { skyline.visible = !LV.theme; cityGlow.visible = true; }
     if (!onSplash && !(GFX && GFX.on) && SPL.keep) { hemiL.color.copy(SPL.keep.hc); hemiL.groundColor.copy(SPL.keep.hg); hemiL.intensity = SPL.keep.hi; moon.color.copy(SPL.keep.mc); moon.intensity = SPL.keep.mi; renderer.toneMappingExposure = SPL.keep.ex; }
     if (onSplash && !(GFX && GFX.on)) SPL.keep = { hc: hemiL.color.clone(), hg: hemiL.groundColor.clone(), hi: hemiL.intensity, mc: moon.color.clone(), mi: moon.intensity, ex: renderer.toneMappingExposure };
   }
@@ -10944,7 +10944,7 @@ function frame(now) {
 }
 /* ---- SnowFX: start the graphics engine (read-only towards the game: it never touches physics, spawns or the random stream) ---- */
 const sfxLegacy = { cone: coneMat.uniforms.uCol.value.clone(), pool: poolMat.opacity, glow: lampGlowMat.opacity, core: lampCoreMat.color.clone(), glowC: lampGlowMat.color.clone(), win: 1, spl: 1 };
-function sfxBackdrop() { const on = GFX && GFX.on; skyline.visible = !(on && LV.id !== 'park'); }   // Tirol and Lofoten get SnowFX's own distant ridges
+function sfxBackdrop() { const on = GFX && GFX.on; skyline.visible = !(LV.theme || (on && LV.id !== 'park')); }   // the themed courses never show the park's city   // Tirol and Lofoten get SnowFX's own distant ridges
 const sfxG = { P, G, get state() { return state; }, get rivals() { return PICK ? chooser3d.riders : RC.rivals; }, get picking() { return PICK; }, runners, teams, groomers, chunks, chaser, wpos, laneU, cx, gY, splash: false, splashKid: null, speedK: 0, hit: 0, slope: 0, groundY: (sp, z) => sp ? SPL.c.y : gY(0, z),
   nearTree() { const i = Math.floor(-P.z / CH) + 1, c = chunkMap.get(i); if (!c || !c.trees.length) return null; const t = c.trees[(Math.random() * c.trees.length) | 0]; if (t.k !== 'big' && t.k !== 'mid') return null; const e = t.m.elements; if (Math.abs(e[12] - cx(e[14])) > 17) return null; return { x: e[12], y: e[13], z: e[14] }; } };
 function sfxUpdate(dt, rdt) {
