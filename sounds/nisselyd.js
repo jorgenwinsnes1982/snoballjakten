@@ -37,12 +37,12 @@
   const tracks = {}; let song = null, pace = 0, duckUntil = 0;
   const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   function loadMusic(id) {   // each song is fetched the first time its course is ridden
-    id = TRACKS[id] ? id : 'park'; if (tracks[id]) return; const T = tracks[id] = { stems: {} };
+    id = TRACKS[id] ? id : 'park'; if (tracks[id]) return; const T = tracks[id] = { stems: {}, t0: performance.now(), failed: false };
     for (const name of STEMS) fetch('sounds/spill/' + TRACKS[id].f + '_' + name + '.mp3')
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(data => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)))
       .then(buf => { T.stems[name] = buf; })
-      .catch(e => console.warn('[musikk]', id, name, e.message || e));
+      .catch(e => { T.failed = true; console.warn('[musikk]', id, name, e.message || e); });
   }
   const ready = id => !!tracks[id] && STEMS.every(n => tracks[id].stems[n]);
   function startMusic(id) {
@@ -218,7 +218,8 @@
       if (!on || !musicOn || !ctx) return;
       this.alive();
       const want = TRACKS[m.level] ? m.level : 'park'; loadMusic(want);
-      const pick = ready(want) ? want : ready('park') ? 'park' : null;   // the course's own song, or the park song until it has loaded (or if it has no files)
+      const W = tracks[want], late = !W || W.failed || performance.now() - W.t0 > 5000;
+      const pick = ready(want) ? want : late && ready('park') ? 'park' : null;   // the course's own song; the park song only if it is missing or very slow
       if (song && pick && song.id !== pick) stopMusic();
       if (!song) { if (!pick) return; startMusic(pick); }
       pace += (m.speed - pace) * Math.min(1, m.dt * 1.8);   // follows the speed calmly, so a bump does not pull the drums
