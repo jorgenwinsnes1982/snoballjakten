@@ -9972,9 +9972,9 @@ function mpPeerStep(p, t, dt) {
   const s = p.s;
   if (!s || MP.lost || performance.now() - p.seen > 5000) { if (p.shown) mpPeerHide(p); return; }
   const age = MP.goAt && t > 0 ? clamp(t - s.t, 0, .6) : 0, air = s.f & 1;
-  const ez = s.z - s.v * age, eu = s.u + s.uv * age * .5, eh = air ? Math.max(0, s.h + s.vh * age - .5 * PHYS.gravity * age * age) : s.h;
+  const ez = s.z - s.v * age, lm = latMax(ez), eu = clamp(s.u + s.uv * age, -lm, lm), eh = air ? Math.max(0, s.h + s.vh * age - .5 * PHYS.gravity * age * age) : s.h;
   if (!p.shown || Math.abs(ez - p.z) > 12) { p.z = ez; p.u = eu; p.h = eh; p.shown = true; p.trail.reset(); }
-  else { const k = 1 - Math.exp(-10 * dt); p.z -= s.v * dt; p.z += (ez - p.z) * k; p.u += (eu - p.u) * k; p.h += (eh - p.h) * k; }
+  else { const k = 1 - Math.exp(-10 * dt); p.z -= s.v * dt; p.u = clamp(p.u + s.uv * dt, -lm, lm); p.z += (ez - p.z) * k; p.u += (eu - p.u) * k; p.h += (eh - p.h) * k; }   // kjører videre med siste fart mellom meldingene, og trekkes mot der den skal være
   p.v = s.v; p.uv = s.uv;
   const near = Math.abs(p.z - P.z) < 260; p.root.visible = p.blob.visible = near;
   if (!near) return;
